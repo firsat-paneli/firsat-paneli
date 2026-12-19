@@ -5,7 +5,6 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 
 export function VerilerimiSil() {
@@ -27,7 +26,7 @@ export function VerilerimiSil() {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive">Verilerimi sil</Button>
+        <button type="button" className="flex h-12 w-full items-center px-4 text-left text-[15px] font-semibold text-[var(--kirmizi)] hover:bg-red-50/60">Verilerimi sil</button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -36,7 +35,7 @@ export function VerilerimiSil() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Vazgeç</AlertDialogCancel>
-          <AlertDialogAction onClick={sil}>Sil</AlertDialogAction>
+          <AlertDialogAction onClick={sil} className="bg-[var(--kirmizi)] text-white hover:bg-[var(--kirmizi)]/90">Verilerimi sil</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
