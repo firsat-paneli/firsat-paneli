@@ -1,0 +1,28 @@
+import { Check } from "lucide-react";
+import type { FirsatTuru } from "@/lib/tipler";
+import { TUR_ETIKET } from "@/lib/yardimcilar";
+
+/** Tür başına nokta rengi ve kartın köşesindeki hafif ton (r, g, b). */
+export const TUR_NOKTA: Record<FirsatTuru, string> = {
+  erasmus: "#2563EB", staj: "#0D9488", hackathon: "#7C3AED", burs: "#16A34A",
+  yarisma: "#DB2777", etkinlik: "#EA580C", sinav: "#4F46E5", duyuru: "#DC2626",
+};
+export const TUR_TON: Record<FirsatTuru, string> = {
+  erasmus: "37,99,235", staj: "13,148,136", hackathon: "124,58,237", burs: "22,163,74",
+  yarisma: "219,39,119", etkinlik: "234,88,12", sinav: "79,70,229", duyuru: "220,38,38",
+};
+
+export function TurEtiketi({ tur, sanaUygun = false }: { tur: FirsatTuru; sanaUygun?: boolean }) {
+  return (
+    <div className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-[var(--ikincil)]">
+      <i className="size-1.5 shrink-0 rounded-full" style={{ background: TUR_NOKTA[tur] }} aria-hidden />
+      <span className="truncate">{TUR_ETIKET[tur]}</span>
+      {sanaUygun && (
+        <span className="inline-flex items-center text-[var(--vurgu)]" title="Sana uygun">
+          <Check className="size-3.5" strokeWidth={2.6} aria-hidden />
+          <span className="sr-only">Sana uygun</span>
+        </span>
+      )}
+    </div>
+  );
+}
