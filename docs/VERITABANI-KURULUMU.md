@@ -18,6 +18,7 @@ Aşağıdaki dosyaların içeriğini repodan kopyalayıp **sırayla, her birini 
 | 2 | `supabase/01-kadro-yukseklisans-sema.sql` | "Akademik kadro" ve "Yüksek lisans" türlerini ve alanlarını ekler. | Önerilir |
 | 3 | `supabase/02-kadro-yukseklisans-veri.sql` | Örnek kadro ve yüksek lisans ilanları. 2. adımdan sonra çalıştırılmalı. | İsteğe bağlı |
 | 4 | `supabase/demo-verisi.sql` | ÖSYM sınavları, BANÜ sınavları, İŞKUR gibi elle doğrulanmış ilanlar. | İsteğe bağlı |
+| 5 | `supabase/04-kullanici-ozellikleri.sql` | "Yeni" etiketi, not ortalaması şartı, profilde bölüm adı ve ortalama, kayıt notları, "Hata bildir" ve "İlan öner" tabloları, e-posta hatırlatma alanları, bilinen veri düzeltmeleri. | **Evet** (bu özellikler için) |
 
 Dosyalar: https://github.com/firsat-paneli/firsat-paneli/tree/main/supabase
 
@@ -58,6 +59,28 @@ https://github.com/firsat-paneli/firsat-paneli/settings/secrets/actions adresini
 4. https://firsat-paneli.vercel.app adresinde yeni ilanların göründüğünü kontrol et.
 
 Bundan sonra toplayıcı kendiliğinden her 6 saatte bir çalışır (İstanbul saatiyle 03:17, 09:17, 15:17, 21:17).
+
+## 5. E-postayla hesap bağlama ve giriş (Supabase Auth)
+
+Profil > Hesap bölümü anonim hesabı e-postaya bağlar ve başka cihazda giriş yaptırır. Bunun için:
+
+1. Supabase → **Authentication** → **Sign In / Providers** → **Email** açık olmalı ("Confirm email" açık kalabilir).
+2. **Authentication** → **URL Configuration**:
+   - **Site URL:** `https://firsat-paneli.vercel.app`
+   - **Redirect URLs:** `https://firsat-paneli.vercel.app/auth/geri` ve önizlemeler için `https://*-xenon-0850.vercel.app/auth/geri`
+3. (Önerilir) **Authentication** → **Emails** → "Magic Link" ve "Change Email Address" şablonlarına `{{ .Token }}` ekleyin. Böylece e-postada bağlantının yanında 6 haneli kod da çıkar; öğrenci bağlantıyı başka cihazda açsa bile kodu yazarak devam eder.
+4. Supabase'in yerleşik e-posta servisi saatte birkaç e-postayla sınırlıdır. Gerçek kullanımda **Authentication** → **Emails** → **SMTP Settings** ile kendi SMTP'nizi (ör. Resend) bağlayın.
+
+## 6. E-posta hatırlatmaları (isteğe bağlı)
+
+`.github/workflows/hatirlat.yml` her sabah 08:43'te (İstanbul) çalışır ve hatırlatma tercihi "E-posta" olan öğrencilere son tarihi 7 ve 1 gün kalan kayıtlarını tek e-postada gönderir. Ek olarak iki secret gerekir:
+
+| Name | Secret |
+| --- | --- |
+| `RESEND_API_KEY` | https://resend.com hesabından API anahtarı (ücretsiz katman yeterli) |
+| `HATIRLATMA_GONDEREN` | Doğrulanmış alan adından gönderen, ör. `Fırsat Radarı <hatirlatma@alanadi.com>` |
+
+Bu iki secret yoksa iş akışı hata vermez, kimlere e-posta gideceğini yalnızca loga yazar (kuru çalışma).
 
 ## Sorun çıkarsa
 

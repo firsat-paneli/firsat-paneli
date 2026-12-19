@@ -12,11 +12,13 @@ Bir öğrenci için önemli fırsatlar onlarca yere dağılmış durumda: ÖSYM 
 
 ## Ne yapıyor?
 
-- **Bugün:** profiline uyan fırsat sayısı, 14 gün içinde biten başvurular, yaklaşan sınav ve etkinlikler, başvuru takibin.
-- **Fırsatlar:** kare kart ızgarası; arama, tür çipleri (Erasmus, Staj, Burs, Sınav, Duyuru…), şehir/biçim/“son tarihi yaklaşanlar” filtreleri. “Sana uygun” sekmesi okul, bölüm ve sınıf şartlarına göre süzer.
+- **Bugün:** profiline uyan fırsat sayısı, son ziyaretten beri eklenen ilanlar, 14 gün içinde biten başvurular, yaklaşan sınav ve etkinlikler, başvuru takibin.
+- **Fırsatlar:** kare kart ızgarası; arama, tür çipleri, şehir/biçim/“son tarihi yaklaşanlar”/“süresi geçenler” filtreleri; son tarihe, eklenme zamanına ya da uygunluğa göre sıralama; yeni ilanlarda “Yeni” etiketi. “Sana uygun” sekmesi okul, seviye, bölüm, sınıf, not ortalaması ve dil şartlarına göre süzer. Şartı bilinmeyen ilanlar “uygun” değil “kontrol gerekli” olarak işaretlenir.
+- **İlan öner:** kulüpler ve öğrenciler etkinlik ya da fırsat önerir; kontrol edildikten sonra yayınlanır.
 - **Detay:** son başvuru ve sınav/etkinlik günü yan yana; okul, bölüm, sınıf ve dil şartı için tek tek **uygunluk kontrolü** (✓ / ✗ / şart yok / bilinmiyor). “Detaylar” ve “Başvuruya git” ayrı bağlantılardır.
-- **Kaydettiklerim:** liste ve takvim görünümü; her ilan için durum (Kaydedildi, Başvurdum, Sonuç bekliyor). Son tarihten 7 gün ve 1 gün önce tarayıcı bildirimi.
-- **Profil:** okul, bölüm, sınıf, şehir, dil seviyesi, ilgi alanları. Hesap anonimdir; e-posta veya telefon istenmez. “Verilerimi sil” ile her şey silinir.
+- **Detay:** paylaş (WhatsApp/sistem paylaşımı), Google Takvim ya da .ics ile takvime ekle, “Hata bildir”.
+- **Kaydettiklerim:** liste ve takvim görünümü; her ilan için durum (Kaydedildi, Başvurdum, Sonuç bekliyor) ve not; tümünü takvime aktarma. Son tarihten 7 gün ve 1 gün önce e-posta ya da tarayıcı bildirimi.
+- **Profil:** okul, öğrenim durumu, bölüm, sınıf, not ortalaması, şehir, dil seviyesi, ilgi alanları; açık/koyu tema. Hesap anonim başlar; istenirse e-postaya bağlanır ve başka cihazlarda aynı kayıtlarla açılır (şifre yok). “Verilerimi sil” ile her şey silinir.
 - **Mobil:** aynı uygulama telefonda alt sekme çubuklu mobil arayüze dönüşür; ana ekrana eklenebilir (PWA).
 
 ### İlkeler
@@ -34,7 +36,7 @@ Bir öğrenci için önemli fırsatlar onlarca yere dağılmış durumda: ÖSYM 
 | Veri ve kimlik | Supabase (Postgres, Row Level Security, anonim oturum) |
 | Yayın | Vercel |
 
-Veri modeli: `firsatlar` (ilanlar), `profiller` (öğrenci profili), `kaydedilenler` (kayıtlar ve başvuru durumu). Uygunluk hesabı `src/lib/yardimcilar.ts` içinde; tarih hesapları İstanbul saatine göre yapılır.
+Veri modeli: `firsatlar` (ilanlar), `profiller` (öğrenci profili), `kaydedilenler` (kayıtlar ve başvuru durumu), `ilan_bildirimleri`, `ilan_onerileri`. Uygunluk hesabı `src/lib/uygunluk.ts` içinde; tarih hesapları İstanbul saatine göre yapılır.
 
 ## Kurulum
 

@@ -96,9 +96,10 @@ export function uygunlukSatirlari(f: Firsat, p: Profil | null): UygunlukSatiri[]
   }
 
   if (f.min_gano != null) {
-    if (p.gano == null) satirlar.push({ anahtar: "gano", durum: "bilinmiyor", metin: `En az ${f.min_gano} not ortalaması isteniyor; profilinde ortalama yok` });
-    else if (p.gano >= f.min_gano) satirlar.push({ anahtar: "gano", durum: "uygun", metin: `Not ortalaman yeterli (en az ${f.min_gano})` });
-    else satirlar.push({ anahtar: "gano", durum: "uygun_degil", metin: `En az ${f.min_gano} not ortalaması isteniyor (sen: ${p.gano})` });
+    const ort = (n: number) => n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (p.gano == null) satirlar.push({ anahtar: "gano", durum: "bilinmiyor", metin: `En az ${ort(f.min_gano)} not ortalaması isteniyor; profilinde ortalama yok` });
+    else if (p.gano >= f.min_gano) satirlar.push({ anahtar: "gano", durum: "uygun", metin: `Not ortalaman yeterli (en az ${ort(f.min_gano)})` });
+    else satirlar.push({ anahtar: "gano", durum: "uygun_degil", metin: `En az ${ort(f.min_gano)} not ortalaması isteniyor (sen: ${ort(p.gano)})` });
   }
 
   if (!f.dil_sarti_dil) satirlar.push({ anahtar: "dil", durum: "sart_yok", metin: "Dil şartı yok" });

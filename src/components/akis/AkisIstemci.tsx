@@ -108,7 +108,7 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler, ilkSiralama }: { 
       <>
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-sm text-[var(--soluk)]" aria-live="polite">
-            {sonuc.length} fırsat{kontrolSayisi > 0 && <> · <span className="text-[var(--turuncu)]">{kontrolSayisi} tanesinde şartları kontrol et</span></>}
+            {sonuc.length} fırsat{kontrolSayisi > 0 && <> · <span className="text-[var(--turuncu)]">{kontrolSayisi} tanesinde kontrol gerekli</span></>}
           </p>
           <label className="flex shrink-0 items-center gap-1.5 text-sm text-[var(--ikincil)]">
             <span className="hidden sm:inline">Sırala:</span>

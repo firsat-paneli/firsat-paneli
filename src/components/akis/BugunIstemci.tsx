@@ -49,7 +49,7 @@ export function BugunIstemci({ firsatlar, profil, kayitlar }: { firsatlar: Firsa
           <div className="flex-1">
             <div className="text-[28px] font-bold tracking-tight">{uygun.length} fırsat</div>
             <div className="text-sm text-[var(--ikincil)]">
-              sana uygun{uygun.length > kesinUygun && <> · <span className="text-[var(--turuncu)]">{uygun.length - kesinUygun} tanesinde şartları kontrol et</span></>}
+              sana uygun{uygun.length > kesinUygun && <> · <span className="text-[var(--turuncu)]">{uygun.length - kesinUygun} tanesinde kontrol gerekli</span></>}
             </div>
           </div>
           <ChevronRight className="size-5 text-[var(--soluk)] transition-transform group-hover:translate-x-0.5" />

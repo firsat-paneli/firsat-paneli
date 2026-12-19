@@ -85,10 +85,12 @@ async function Detay({ params }: Props) {
       <SonTarihKutusu firsat={f} />
       <UygunlukKutusu firsat={f} profil={profil} />
 
-      <section className="mt-7">
-        <h2 className="mb-2 text-lg font-semibold tracking-tight">Açıklama</h2>
-        <p className="leading-relaxed text-slate-700">{f.aciklama ?? <span className="belirsiz">Açıklama: Belirsiz</span>}</p>
-      </section>
+      {f.aciklama && (
+        <section className="mt-7">
+          <h2 className="mb-2 text-lg font-semibold tracking-tight">Açıklama</h2>
+          <p className="leading-relaxed text-slate-700">{f.aciklama}</p>
+        </section>
+      )}
 
       <section className="mt-7">
         <h2 className="mb-3 text-lg font-semibold tracking-tight">Bilgiler</h2>

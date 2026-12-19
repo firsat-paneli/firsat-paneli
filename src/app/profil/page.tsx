@@ -13,7 +13,7 @@ async function Icerik({ searchParams }: { searchParams: Promise<{ hesap?: string
   await connection(); // Supabase oturum kontrolü saat okur: her istekte çalışsın
   const profil = await profilGetir();
   const bas = profil?.ad?.trim()?.[0]?.toLocaleUpperCase("tr") ?? "?";
-  const alt = profil ? [profil.universite, profil.bolum, profil.universite ? (profil.sinif ? `${profil.sinif}. sınıf` : profil.ogrenim_durumu === "lisans" || profil.ogrenim_durumu === "onlisans" ? "Hazırlık" : null) : null].filter(Boolean).join(" · ") : "";
+  const alt = profil ? [profil.universite, profil.bolum_adi || profil.bolum, profil.universite ? (profil.sinif ? `${profil.sinif}. sınıf` : profil.ogrenim_durumu === "lisans" || profil.ogrenim_durumu === "onlisans" ? "Hazırlık" : null) : null].filter(Boolean).join(" · ") : "";
   return (
     <>
       <header className="mb-6 flex items-center gap-4">
