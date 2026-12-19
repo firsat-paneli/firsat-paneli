@@ -189,16 +189,18 @@ export function genelDetay(html, url, beklenenBaslik = "") {
       // Başlığın hemen üstündeki kısa satırlar (rozetler: "Son başvuru: …") ve başlıktan sonrası;
       // "benzer yarışmalar", "diğer haberler" gibi kenar bloklarında kesilir
       const once = [];
-      for (let j = i - 1; j >= Math.max(0, i - 6) && tum[j].length < 80; j--) once.unshift(tum[j]);
+      for (let j = i - 1; j >= Math.max(0, i - 6) && tum[j].length < 80; j--) if (/\d{4}|başvuru|tarih/i.test(tum[j])) once.unshift(tum[j]);
       const sonra = tum.slice(i + 1);
       const kes = sonra.findIndex((t) => KENAR.test(t));
       satirlar = [...once, ...(kes >= 0 ? sonra.slice(0, kes) : sonra)].filter((t) => (uz += t.length) <= 3500);
       if (satirlar.join(" ").length < 40) satirlar = [];
     }
   }
-  if (!satirlar.length) satirlar = satirlariTopla(icerik).filter((t) => t !== h1Metni);
   let metin = satirlar.join("\n");
-  if (metin.length < 80) metin = temiz(icerik.text());
+  if (!satirlar.length) {
+    metin = satirlariTopla(icerik).filter((t) => t !== h1Metni).join("\n");
+    if (metin.length < 80) metin = temiz(icerik.text());
+  }
   const aciklama = temiz($("meta[name='description'], meta[property='og:description']").first().attr("content"));
   if (metin.length < 80 && aciklama) metin = `${aciklama}\n${metin}`;
 
