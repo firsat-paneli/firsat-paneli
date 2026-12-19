@@ -40,11 +40,10 @@ export default function ProfilSayfasi() {
       </Suspense>
       <Bolum baslik="Gizlilik">
         <div className="cam overflow-hidden rounded-[20px]">
-          <p className="p-4 text-sm text-[var(--ikincil)]">Profil bilgilerin yalnızca sana uygun fırsatları göstermek için kullanılır ve başkasıyla paylaşılmaz. Hesabın anonimdir; e-posta veya telefon istenmez.</p>
+          <p className="p-4 text-sm text-[var(--ikincil)]">Hesabın anonimdir, bilgilerin paylaşılmaz.</p>
           <div className="border-t border-slate-900/5"><VerilerimiSil /></div>
         </div>
       </Bolum>
-      <p className="mt-8 text-center text-xs text-[var(--soluk)]">Fırsat Radarı (geçici ad) · sürüm 0.1 · Hackathon projesi</p>
     </main>
   );
 }

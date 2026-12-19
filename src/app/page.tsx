@@ -30,7 +30,7 @@ async function Bugun() {
 
   return (
     <>
-      <SayfaBasligi ust={bugunYazisi()} baslik={profil?.ad ? `Merhaba ${profil.ad}` : "Merhaba"} alt="Takip etmen gerekenler burada." />
+      <SayfaBasligi ust={bugunYazisi()} baslik={profil?.ad ? `Merhaba ${profil.ad}` : "Merhaba"} />
       {error ? <HataKutusu>Fırsatlar alınamadı: {error.message}</HataKutusu>
         : <BugunIstemci firsatlar={(firsatlar ?? []) as Firsat[]} profil={profil} kayitlar={kayitlar} />}
     </>
@@ -40,7 +40,7 @@ async function Bugun() {
 export default function AnaSayfa() {
   return (
     <main className="sayfa-gir">
-      <Suspense fallback={<><SayfaBasligi baslik="Merhaba" alt="Takip etmen gerekenler burada." /><KartIskeleti adet={3} /></>}>
+      <Suspense fallback={<><SayfaBasligi baslik="Merhaba" /><KartIskeleti adet={3} /></>}>
         <Bugun />
       </Suspense>
     </main>

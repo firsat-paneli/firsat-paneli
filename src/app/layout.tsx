@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin",
 export const viewport = { themeColor: "#F5F7FB", viewportFit: "cover" as const };
 
 export const metadata: Metadata = {
-  title: "Fırsat Radarı (geçici ad)",
+  title: "Fırsat Radarı",
   description: "Üniversite öğrencileri için fırsatlar",
   applicationName: "Fırsat Radarı",
   appleWebApp: { capable: true, title: "Fırsat Radarı", statusBarStyle: "default" },

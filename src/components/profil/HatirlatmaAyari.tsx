@@ -34,7 +34,7 @@ export function HatirlatmaAyari({ tercih }: { tercih: "eposta" | "tarayici" | "k
         <Label htmlFor="bildirim">Tarayıcı bildirimi</Label>
       </div>
       {izin === "denied" && <p className="text-sm text-orange-600">Tarayıcı ayarlarından bildirim iznini açman gerekiyor.</p>}
-      <p className="text-sm text-[var(--ikincil)]">Son başvuru tarihinden 7 gün ve 1 gün önce hatırlatılır. Hatırlatmalar uygulamayı açtığında gösterilir.</p>
+      <p className="text-sm text-[var(--ikincil)]">Son tarihten 7 gün ve 1 gün önce hatırlatılır.</p>
     </div>
   );
 }

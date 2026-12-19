@@ -33,7 +33,7 @@ async function Akis() {
 export default function FirsatlarSayfasi() {
   return (
     <main className="sayfa-gir">
-      <SayfaBasligi baslik="Fırsatlar" alt="Son başvuru tarihine göre sıralı." />
+      <SayfaBasligi baslik="Fırsatlar" />
       <Suspense fallback={<KartIskeleti />}>
         <Akis />
       </Suspense>
