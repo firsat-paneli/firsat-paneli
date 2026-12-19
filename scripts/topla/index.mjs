@@ -1,0 +1,128 @@
+// Fırsat toplayıcı: BANÜ duyurularını okur, fırsat bilgisini çıkarır, firsatlar tablosuna yazar.
+//   node index.mjs           -> topla ve yaz (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY gerekir)
+//   node index.mjs --kuru    -> topla, yazmadan sonuçları göster (anahtar gerekmez)
+//   --sinir 8                -> her kaynaktan en fazla kaç duyuru incelensin (varsayılan 12)
+import { appendFileSync } from "node:fs";
+import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
+import { detayAyristir, listeAyristir, sayfaGetir } from "./banu.mjs";
+import { ilgiliMi, kuralIleAyristir } from "./kural.mjs";
+import { yzAcik, yzIleAyristir } from "./yz.mjs";
+import { istemci, kaydet } from "./kaydet.mjs";
+
+const arg = process.argv.slice(2);
+const KURU = arg.includes("--kuru") || process.env.TOPLA_KURU === "1";
+const SINIR = Number(arg[arg.indexOf("--sinir") + 1]) || 12;
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+const bugun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+const gunFarki = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86_400_000);
+const normal = (s) => s.toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9]/g, "");
+
+function satirYap(kaynak, d, k, yz) {
+  const sec = (alan) => (yz && yz[alan] != null ? yz[alan] : k[alan] ?? null);
+  const aciklama = yz?.aciklama || (d.metin ? d.metin.slice(0, 320).replace(/\s+\S*$/, "") + (d.metin.length > 320 ? "…" : "") : null);
+  const satir = {
+    baslik: d.baslik,
+    tur: yz?.tur ?? k.tur,
+    kurum: kaynak.ad,
+    aciklama,
+    detay_linki: d.url,
+    basvuru_linki: sec("basvuru_linki"),
+    son_basvuru_tarihi: sec("son_basvuru_tarihi"),
+    basvuru_baslangic_tarihi: sec("basvuru_baslangic_tarihi"),
+    etkinlik_tarihi: sec("etkinlik_tarihi"),
+    yer: sec("yer"),
+    sehir: sec("sehir"),
+    online: sec("online"),
+    universite: yz?.universite ?? "tumu",
+    uygun_bolumler: yz?.uygun_bolumler ?? [],
+    uygun_siniflar: yz?.uygun_siniflar ?? [],
+    dil_sarti_dil: yz?.dil_sarti_dil ?? null,
+    dil_sarti_seviye: yz?.dil_sarti_seviye ?? null,
+    kaynak_id: kaynak.id,
+    son_kontrol_tarihi: bugun,
+    kaynak_url: d.url,
+    otomatik: true,
+  };
+  if (yz?.seviyeler?.length) satir.seviyeler = yz.seviyeler;
+  if (yz?.kurum_tipi) satir.kurum_tipi = yz.kurum_tipi;
+  if (yz?.sinav_sarti) satir.sinav_sarti = yz.sinav_sarti;
+  if (satir.basvuru_baslangic_tarihi && satir.son_basvuru_tarihi && satir.basvuru_baslangic_tarihi > satir.son_basvuru_tarihi) satir.basvuru_baslangic_tarihi = null;
+  return satir;
+}
+
+/** Süresi geçmiş ya da artık güncel olmayan duyuruları ele. */
+function guncelMi(s, yayin) {
+  if (s.son_basvuru_tarihi) return s.son_basvuru_tarihi >= bugun;
+  if (s.etkinlik_tarihi) return s.etkinlik_tarihi >= bugun;
+  return !yayin || gunFarki(bugun, yayin) <= 21; // tarihsiz duyuru: yalnızca son 3 hafta
+}
+
+async function main() {
+  const sb = KURU ? null : istemci();
+  if (!KURU && !sb) {
+    console.log("SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY tanımlı değil; yazmadan (kuru) çalışılıyor.");
+  }
+  console.log(`Fırsat toplayıcı · ${bugun} · ${yzAcik() ? "yapay zekâ + kural" : "kural tabanlı"} ayrıştırma · kaynak başına ${SINIR} duyuru${sb ? "" : " · KURU"}`);
+
+  const satirlar = [], basliklar = new Set(), ozet = [];
+  for (const kaynak of KAYNAKLAR) {
+    let liste;
+    try {
+      liste = listeAyristir(await sayfaGetir(kaynak.liste), kaynak.liste);
+    } catch (e) {
+      console.log(`✗ ${kaynak.ad}: ${e.message}`);
+      ozet.push([kaynak.ad, "hata", 0]);
+      continue;
+    }
+    let alinan = 0;
+    for (const oge of liste.slice(0, SINIR)) {
+      if (oge.yayin && gunFarki(bugun, oge.yayin) > EN_ESKI_GUN) continue;
+      if (basliklar.has(normal(oge.baslik))) continue;
+      if (!ilgiliMi(oge.baslik, oge.ozet)) continue;
+      let d;
+      try {
+        const detay = detayAyristir(await sayfaGetir(oge.url), oge.url);
+        d = { ...oge, baslik: detay.baslik || oge.baslik, metin: detay.metin || oge.ozet, baglantilar: detay.baglantilar };
+      } catch (e) {
+        console.log(`  ! ${oge.baslik}: ${e.message}`);
+        continue;
+      }
+      await bekle(400);
+      if (!ilgiliMi(d.baslik, d.metin)) continue;
+      const girdi = { baslik: d.baslik, metin: d.metin, yayin: d.yayin, baglantilar: d.baglantilar, kaynakId: kaynak.id, kaynakAd: kaynak.ad };
+      const k = kuralIleAyristir(girdi);
+      let yz = null;
+      if (yzAcik()) {
+        try { yz = await yzIleAyristir(girdi); } catch (e) { console.log(`  ! YZ: ${e.message} (kural sonucu kullanılıyor)`); }
+        if (yz && !yz.ilgili) continue;
+      }
+      const satir = satirYap(kaynak, d, k, yz);
+      if (!guncelMi(satir, d.yayin)) continue;
+      basliklar.add(normal(oge.baslik));
+      satirlar.push(satir);
+      alinan++;
+      console.log(`  + [${satir.tur}] ${satir.baslik} · son: ${satir.son_basvuru_tarihi ?? "Belirsiz"} · gün: ${satir.etkinlik_tarihi ?? "-"}`);
+    }
+    console.log(`✓ ${kaynak.ad}: ${liste.length} duyuru, ${alinan} fırsat`);
+    ozet.push([kaynak.ad, liste.length, alinan]);
+  }
+
+  let sonuc = { yazilan: 0, atlanan: 0 };
+  if (sb) {
+    sonuc = await kaydet(sb, satirlar);
+    console.log(`Veritabanı: ${sonuc.yazilan} satır eklendi/güncellendi, ${sonuc.atlanan} elle düzenlenmiş satır atlandı.`);
+  } else {
+    console.log(JSON.stringify(satirlar, null, 2));
+  }
+
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const md = [`### Fırsat toplayıcı · ${bugun}`, "", `Ayrıştırma: ${yzAcik() ? "yapay zekâ + kural" : "kural tabanlı"} · ${sb ? `${sonuc.yazilan} satır yazıldı` : "kuru çalıştırma (yazılmadı)"}`, "",
+      "| Kaynak | Duyuru | Fırsat |", "| --- | --- | --- |", ...ozet.map((o) => `| ${o.join(" | ")} |`), "",
+      "| Tür | Başlık | Son başvuru | Gün |", "| --- | --- | --- | --- |",
+      ...satirlar.map((s) => `| ${s.tur} | [${s.baslik.replace(/\|/g, "/")}](${s.detay_linki}) | ${s.son_basvuru_tarihi ?? "Belirsiz"} | ${s.etkinlik_tarihi ?? "-"} |`)].join("\n");
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
+  }
+  if (ozet.every((o) => o[1] === "hata")) process.exit(1);
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });
