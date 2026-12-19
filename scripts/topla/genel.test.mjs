@@ -1,0 +1,79 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { adrestenTarih, genelDetay, genelListe, ingilizceyiCevir, yayinTarihi } from "./genel.mjs";
+import { kuralIleAyristir } from "./kural.mjs";
+
+test("yayın tarihi biçimleri", () => {
+  assert.equal(yayinTarihi("16 Ara 2026"), "2026-12-16");
+  assert.equal(yayinTarihi("ARA 17 2026"), "2026-12-17");
+  assert.equal(yayinTarihi("KAS 30 2026"), "2026-11-30");
+  assert.equal(yayinTarihi("19 Kasım 2026 15:03"), "2026-11-19");
+  assert.equal(yayinTarihi("10.12.2026 16:10:17"), "2026-12-10");
+  assert.equal(yayinTarihi("tarih yok"), null);
+  assert.equal(adrestenTarih("https://kariyer.balikesir.edu.tr/duyurular/sisecam-ilk-adim-myo-staj-programi-202611301555"), "2026-11-30");
+  assert.equal(adrestenTarih("https://uludag.edu.tr/erasmus/2026-1-erasmus-staj-hareketliligi-basvuru-ilani-100784"), null);
+});
+
+test("İngilizce tarihler Türkçeye çevrilir ve ayrıştırılır", () => {
+  const t = ingilizceyiCevir("Application Deadline 4 January 2027 - 18:30. Start & end 27 March 09:00 - 27 March 21:30");
+  assert.match(t, /son başvuru 4 ocak 2027/i);
+  const k = kuralIleAyristir({ baslik: "AI Career Days", metin: t, yayin: "2026-12-19" });
+  assert.equal(k.son_basvuru_tarihi, "2027-01-04");
+});
+
+// MCBÜ arşiv sayfası (sadeleştirilmiş)
+const MCBU = `<html><body><nav><a href="/Duyuru/menu-linki">Menü</a></nav><ul class="arsiv">
+  <li><a href="https://www.mcbu.edu.tr/Duyuru/bilimsel-alt-yapi-proje-basvurulari-duyurusu#baslangic"><span class="t">19 Kas 2026</span> Bilimsel Alt Yapı Proje Başvuruları Duyurusu</a></li>
+  <li><a href="https://ogrenciisleri.mcbu.edu.tr/Duyuru/yaz-okulu-basvurulari#baslangic">Yaz Okulu Başvuruları</a><small>03 Ara 2026</small></li>
+  <li><a href="https://www.mcbu.edu.tr/Sayfa/iletisim">İletişim</a></li>
+</ul></body></html>`;
+
+test("liste: desene uyan bağlantılar, kart tarihi, # temizliği", () => {
+  const l = genelListe(MCBU, "https://www.mcbu.edu.tr/Arsiv/1/1", /^https:\/\/[a-z]+\.mcbu\.edu\.tr\/Duyuru\//);
+  const bilimsel = l.find((o) => o.url.endsWith("bilimsel-alt-yapi-proje-basvurulari-duyurusu"));
+  assert.ok(bilimsel, "duyuru bulunmalı");
+  assert.equal(bilimsel.yayin, "2026-11-19");
+  const yaz = l.find((o) => o.url === "https://ogrenciisleri.mcbu.edu.tr/Duyuru/yaz-okulu-basvurulari");
+  assert.equal(yaz.baslik, "Yaz Okulu Başvuruları");
+  assert.equal(yaz.yayin, "2026-12-03");
+  assert.ok(!l.some((o) => o.url.includes("/Sayfa/")));
+});
+
+// Coderspace benzeri kartlar: kapanmış olan işaretlenir
+const KARTLAR = `<html><body>
+  <div class="kart"><a href="/etkinlikler/ai-engineering-career-days-2027/"><h3>AI &amp; Engineering Career Days 2027</h3></a><p>Son başvuru 4 Ocak</p></div>
+  <div class="kart"><a href="/etkinlikler/yenilikci-fikirler-kampi/"><h3>Yenilikçi Fikirler Kampı</h3></a><p>Başvurular Tamamlandı</p></div>
+</body></html>`;
+
+test("liste: kapanmış ilanlar işaretlenir", () => {
+  const l = genelListe(KARTLAR, "https://coderspace.io/etkinlikler", /coderspace\.io\/etkinlikler\/[^/?#]+\/?$/);
+  assert.equal(l.length, 2);
+  assert.equal(l[0].kapandi, false);
+  assert.equal(l[1].kapandi, true);
+  assert.equal(l[0].baslik, "AI & Engineering Career Days 2027");
+});
+
+// Uludağ detay sayfası: menü metni ana içeriğe karışmamalı
+const ULUDAG = `<html><head><title>Bursa Uludağ Üniversitesi</title></head><body>
+  <header><ul><li>Erasmus</li><li>Staj</li><li>Burs</li></ul></header>
+  <div class="menu"><ul><li><a href="/oidb/a">Tanıtım ve yasal dayanak sayfası bağlantısı</a></li></ul></div>
+  <div class="icerik"><h1>Ozel Ogrenci Basvurulari</h1><h2>Duyuru - Öğrenci Duyuruları</h2><span class="date">10.12.2026 16:10:17</span>
+    <div class="metin"><h3>Özel Öğrenci Başvuruları</h3>
+      <p>Deprem bölgesindeki üniversitelerde kayıtlı öğrenciler özel öğrenci olarak başvurabilir.</p>
+      <p>Başvurular 5 Ocak 2027 tarihine kadar Öğrenci İşleri Daire Başkanlığına şahsen yapılacaktır. Başvuru formu için <a href="/dosyalar/form.pdf">tıklayınız</a>.</p>
+    </div></div>
+  <footer><p>Görükle Kampüsü, Nilüfer / Bursa · Tüm hakları saklıdır · 2026</p></footer>
+</body></html>`;
+
+test("detay: ana içerik, yayın tarihi, bağlantılar", () => {
+  const d = genelDetay(ULUDAG, "https://uludag.edu.tr/oidb/ozel-ogrenci-basvurulari-101259");
+  assert.equal(d.baslik, "Ozel Ogrenci Basvurulari");
+  assert.match(d.metin, /5 Ocak 2027 tarihine kadar/);
+  assert.doesNotMatch(d.metin, /Tüm hakları saklıdır/);
+  assert.doesNotMatch(d.metin, /yasal dayanak/);
+  assert.equal(d.yayin, "2026-12-10");
+  assert.equal(d.baglantilar[0].url, "https://uludag.edu.tr/dosyalar/form.pdf");
+  assert.equal(d.kapandi, false);
+  const k = kuralIleAyristir({ baslik: d.baslik, metin: d.metin, yayin: d.yayin, baglantilar: d.baglantilar });
+  assert.equal(k.son_basvuru_tarihi, "2027-01-05");
+});

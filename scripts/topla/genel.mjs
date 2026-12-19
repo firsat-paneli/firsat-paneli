@@ -1,0 +1,140 @@
+// Farklı yapıdaki siteler için genel ayrıştırıcı (MCBÜ, Balıkesir Üniversitesi, Uludağ, hackathon siteleri).
+// Siteye özel seçici yazmak yerine:
+//   liste: sayfadaki bağlantılardan kaynağın "detay" desenine uyanları alır,
+//   detay: en çok paragraf metni içeren bloğu ana içerik sayılır (menü ve alt bilgi dışarıda kalır).
+// Site tasarımı değişse bile bağlantı adresi deseni genellikle aynı kaldığı için bu yöntem dayanıklıdır.
+import * as cheerio from "cheerio";
+
+const temiz = (s) => (s ?? "").replace(/\s+/g, " ").trim();
+const iki = (n) => String(n).padStart(2, "0");
+
+const AYLAR = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"];
+const KISA = ["oca", "şub", "mar", "nis", "may", "haz", "tem", "ağu", "eyl", "eki", "kas", "ara"];
+const ING = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+
+function iso(g, a, y) {
+  const d = new Date(Date.UTC(+y, a - 1, +g));
+  if (+y < 2020 || +y > 2100 || d.getUTCMonth() !== a - 1) return null;
+  return `${y}-${iki(a)}-${iki(g)}`;
+}
+const ayNo = (s) => {
+  const k = s.toLocaleLowerCase("tr").replace(/\.$/, "");
+  const i = AYLAR.indexOf(k);
+  if (i >= 0) return i + 1;
+  const j = KISA.indexOf(k.slice(0, 3));
+  return j >= 0 ? j + 1 : 0;
+};
+
+/** Kısa yayın tarihi biçimleri: "16.12.2026", "16 Ara 2026", "ARA 17 2026", "19 Kasım 2026". */
+export function yayinTarihi(s) {
+  const t = s ?? "";
+  let m = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(t);
+  if (m) return iso(m[1], +m[2], m[3]);
+  m = /(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]{3,8})\.?\s+(\d{4})/.exec(t);
+  if (m && ayNo(m[2])) return iso(m[1], ayNo(m[2]), m[3]);
+  m = /([A-Za-zÇĞİÖŞÜçğıöşü]{3,8})\.?\s+(\d{1,2})\s+(\d{4})/.exec(t);
+  if (m && ayNo(m[1])) return iso(m[2], ayNo(m[1]), m[3]);
+  return null;
+}
+
+/** Adresteki zaman damgası: ".../duyuru-adi-202612171443" -> "2026-12-17" (Balıkesir Üniversitesi). */
+export function adrestenTarih(url) {
+  const m = /-(20\d{2})(\d{2})(\d{2})\d{4}\/?$/.exec(url);
+  return m ? iso(m[3], +m[2], m[1]) : null;
+}
+
+/** İngilizce sayfalardaki tarihleri ve kalıpları Türkçe ayrıştırıcının anlayacağı biçime çevirir. */
+export function ingilizceyiCevir(metin) {
+  let t = metin ?? "";
+  t = t.replace(new RegExp(`\\b(${ING.join("|")})\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})`, "gi"), (_, a, g, y) => `${g} ${AYLAR[ING.indexOf(a.toLowerCase())]} ${y}`);
+  t = t.replace(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${ING.join("|")})\\b`, "gi"), (_, g, a) => `${g} ${AYLAR[ING.indexOf(a.toLowerCase())]}`);
+  t = t.replace(/application deadline|deadline/gi, "son başvuru").replace(/applications? (?:are )?closed/gi, "başvurular tamamlandı");
+  return t;
+}
+
+/** Başvurusu kapanmış ilan mı? (Liste kartında ya da detay sayfasında yazar.) */
+export const KAPANDI = /başvurular(ı)? (tamamlandı|kapandı|sona erdi)|başvuruya kapandı|başvuru süresi (doldu|sona erdi)|etkinlik sona erdi|applications closed/i;
+
+/** Liste sayfası: kaynağın detay desenine uyan bağlantılar. { baslik, url, yayin, kapandi } */
+export function genelListe(html, tabanUrl, desen) {
+  const $ = cheerio.load(html);
+  const sonuc = new Map();
+  $("a[href]").each((_, a) => {
+    let url;
+    try { url = new URL($(a).attr("href"), tabanUrl); } catch { return; }
+    url.hash = "";
+    const adres = url.toString();
+    if (!desen.test(adres)) return;
+    // Kartı bul: bağlantıdan yukarı çıkarken metni 400 karakteri aşmayan en geniş kutu
+    let kutu = $(a);
+    for (let i = 0; i < 4; i++) {
+      const ust = kutu.parent();
+      if (!ust.length || temiz(ust.text()).length > 400) break;
+      const baskaIlan = ust.find("a[href]").toArray().some((b) => {
+        try { const u = new URL($(b).attr("href"), tabanUrl); u.hash = ""; return u.toString() !== adres && desen.test(u.toString()); } catch { return false; }
+      });
+      if (baskaIlan) break; // kutu başka bir ilanı da içeriyorsa kart sınırı aşıldı
+      kutu = ust;
+    }
+    const kutuMetni = temiz(kutu.text());
+    const baslik = temiz($(a).attr("title")) || temiz($(a).find("h1,h2,h3,h4,h5,h6").first().text()) || temiz($(a).text())
+      || temiz(kutu.find("h1,h2,h3,h4,h5,h6").first().text());
+    const onceki = sonuc.get(adres);
+    const oge = {
+      baslik: baslik.length > (onceki?.baslik.length ?? 0) ? baslik : onceki.baslik,
+      url: adres,
+      yayin: adrestenTarih(adres) ?? yayinTarihi(kutuMetni) ?? onceki?.yayin ?? null,
+      kapandi: KAPANDI.test(kutuMetni) || !!onceki?.kapandi,
+    };
+    sonuc.set(adres, oge);
+  });
+  return [...sonuc.values()].filter((o) => o.baslik.length > 3 && !/^(devamı|detay|incele|görüntüle|tümü|daha fazla)/i.test(o.baslik));
+}
+
+/** Detay sayfası: başlık, ana metin, bağlantılar, yayın tarihi. */
+export function genelDetay(html, url) {
+  const $ = cheerio.load(html);
+  $("script, style, noscript, nav, header, footer, aside, form, iframe, svg").remove();
+  const ogBaslik = temiz($("meta[property='og:title']").attr("content"));
+  const baslik = temiz($("h1").first().text()) || ogBaslik.replace(/\s*[|–-]\s*[^|–-]+$/, "") || temiz($("title").text());
+
+  // Ana içerik: paragraf metinlerinin toplandığı en yoğun kutu
+  const puan = new Map();
+  $("p, li, td").each((_, e) => {
+    const uz = temiz($(e).text()).length;
+    if (uz < 25) return;
+    const ust = $(e).closest("article, main, section, div, td");
+    if (!ust.length) return;
+    puan.set(ust[0], (puan.get(ust[0]) ?? 0) + uz);
+  });
+  let kap = null, enIyi = 0;
+  for (const [e, p] of puan) if (p > enIyi) { enIyi = p; kap = e; }
+  let icerik = kap ? $(kap) : $("main, article, body").first();
+  // Ana kutu tek bir paragraf grubuysa bir üst kutuya çık (tarih, başlık ve diğer bloklar orada olabilir)
+  if (kap && temiz(icerik.parent().text()).length < temiz(icerik.text()).length * 1.8) icerik = icerik.parent();
+
+  const satirlar = [];
+  icerik.find("h2, h3, h4, h5, p, li, td, dt, dd, span.date, time").each((_, e) => {
+    if ($(e).find("p, li").length) return; // iç içe tekrar etmesin
+    const t = temiz($(e).text());
+    if (t && !satirlar.includes(t)) satirlar.push(t);
+  });
+  let metin = satirlar.join("\n");
+  if (metin.length < 80) metin = temiz(icerik.text());
+  const aciklama = temiz($("meta[name='description'], meta[property='og:description']").first().attr("content"));
+  if (metin.length < 80 && aciklama) metin = `${aciklama}\n${metin}`;
+
+  const baglantilar = [];
+  icerik.find("a[href]").each((_, a) => {
+    const h = $(a).attr("href");
+    if (!h || h.startsWith("#") || h.startsWith("mailto:") || h.startsWith("tel:")) return;
+    try { baglantilar.push({ metin: temiz($(a).text()), url: new URL(h, url).toString() }); } catch { /* geçersiz bağlantı */ }
+  });
+
+  const tumMetin = temiz(cheerio.load(html).root().text());
+  const yayin = yayinTarihi($("meta[property='article:published_time']").attr("content")?.replace(/^(\d{4})-(\d{2})-(\d{2}).*/, "$3.$2.$1"))
+    ?? yayinTarihi(/(?:eklenme|yayın(?:lanma)?|oluşturulma) tarihi\s*:?\s*([^\n]{6,24})/i.exec(tumMetin)?.[1])
+    ?? yayinTarihi(/\d{1,2}[./]\d{1,2}[./]\d{4}\s+\d{1,2}:\d{2}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\s+\d{4}\s+\d{1,2}:\d{2}/.exec(tumMetin)?.[0]);
+
+  return { baslik, metin, baglantilar, yayin, kapandi: KAPANDI.test(`${baslik}\n${metin}`) };
+}
