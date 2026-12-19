@@ -6,7 +6,7 @@ import { FirsatKarti } from "./FirsatKarti";
 import { BOS_FILTRE, FiltrePaneli, panelFiltreSayisi, type FiltreDurumu } from "./Filtreler";
 import { BosDurum } from "@/components/tasarim/Sayfa";
 import { TUR_NOKTA } from "@/components/tasarim/tur";
-import { TURLER } from "@/lib/secenekler";
+import { TURLER, UNIVERSITELER, universiteninMi } from "@/lib/secenekler";
 import { kalanGun, suresiGectiMi } from "@/lib/yardimcilar";
 import { SEVIYE_SIRASI, sanaUygunMuSeviyeli as sanaUygunMu } from "@/lib/seviye";
 import type { Firsat, FirsatTuru, KurumTipi, Profil } from "@/lib/tipler";
@@ -18,6 +18,7 @@ function filtrele(liste: Firsat[], f: FiltreDurumu, q: string) {
   return liste.filter((x) => {
     if (f.turler.length && !f.turler.includes(x.tur)) return false;
     if (f.sehir && x.sehir !== f.sehir) return false;
+    if (f.universite && !universiteninMi(x, f.universite)) return false;
     if (f.seviyeler.length && !(x.seviyeler ?? []).some((s) => f.seviyeler.includes(s))) return false;
     if (f.kurumlar.length && (!x.kurum_tipi || !f.kurumlar.includes(x.kurum_tipi))) return false;
     if (f.bicim === "online" && x.online !== true) return false;
@@ -47,6 +48,8 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler }: { firsatlar: Fi
   const kapat = useCallback(() => setPanel(false), []);
   const aktifler = useMemo(() => sirala(firsatlar.filter((f) => !suresiGectiMi(f))), [firsatlar]);
   const sehirler = useMemo(() => [...new Set(firsatlar.map((f) => f.sehir).filter((s): s is string => !!s))].sort((a, b) => a.localeCompare(b, "tr")), [firsatlar]);
+  // Yalnızca en az bir ilanı olan üniversiteler listelenir (boş sonuç veren seçenek olmasın)
+  const universiteler = useMemo(() => UNIVERSITELER.filter((u) => u.deger !== "Diğer" && firsatlar.some((f) => universiteninMi(f, u.deger))), [firsatlar]);
   const seviyeler = useMemo(() => SEVIYE_SIRASI.filter((s) => firsatlar.some((f) => f.seviyeler?.includes(s))), [firsatlar]);
   const kurumlar = useMemo(() => [...new Set(firsatlar.map((f) => f.kurum_tipi).filter((k): k is KurumTipi => !!k))], [firsatlar]);
   // Kadro ve Yüksek lisans çipleri yalnızca bu türde ilan varsa görünür
@@ -114,7 +117,7 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler }: { firsatlar: Fi
         ))}
       </div>
       {govde}
-      <FiltrePaneli acik={panel} kapat={kapat} deger={filtre} degistir={setFiltre} sehirler={sehirler} seviyeler={seviyeler} kurumlar={kurumlar} sonucSayisi={sonuc.length} />
+      <FiltrePaneli acik={panel} kapat={kapat} deger={filtre} degistir={setFiltre} sehirler={sehirler} universiteler={universiteler} seviyeler={seviyeler} kurumlar={kurumlar} sonucSayisi={sonuc.length} />
     </div>
   );
 }

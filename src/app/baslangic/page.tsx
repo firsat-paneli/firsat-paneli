@@ -15,7 +15,7 @@ export default function Baslangic() {
     <main className="sayfa-gir mx-auto max-w-[560px] md:-mt-12">
       <Logo />
       <h1 className="buyuk-baslik mt-8">Sana uygun fırsatları bulalım</h1>
-      <p className="mt-2 mb-6 text-[15px] text-[var(--ikincil)]">Birkaç bilgi ver; burs, staj, Erasmus ve sınav tarihlerinden sana uyanları öne çıkaralım. İstediğin zaman değiştirebilirsin.</p>
+      <p className="mt-2 mb-6 text-[15px] text-[var(--ikincil)]">Birkaç bilgi yeter, istediğin zaman değiştirebilirsin.</p>
       <Suspense fallback={<div className="cam h-96 animate-pulse rounded-[20px]" aria-label="Yükleniyor" />}>
         <Form />
       </Suspense>

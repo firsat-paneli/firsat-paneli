@@ -1,0 +1,169 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { adrestenTarih, genelDetay, genelListe, ingilizceyiCevir, yayinTarihi } from "./genel.mjs";
+import { kuralIleAyristir } from "./kural.mjs";
+
+test("yayın tarihi biçimleri", () => {
+  assert.equal(yayinTarihi("16 Ara 2026"), "2026-12-16");
+  assert.equal(yayinTarihi("ARA 17 2026"), "2026-12-17");
+  assert.equal(yayinTarihi("KAS 30 2026"), "2026-11-30");
+  assert.equal(yayinTarihi("19 Kasım 2026 15:03"), "2026-11-19");
+  assert.equal(yayinTarihi("10.12.2026 16:10:17"), "2026-12-10");
+  assert.equal(yayinTarihi("tarih yok"), null);
+  assert.equal(adrestenTarih("https://kariyer.balikesir.edu.tr/duyurular/sisecam-ilk-adim-myo-staj-programi-202611301555"), "2026-11-30");
+  assert.equal(adrestenTarih("https://uludag.edu.tr/erasmus/2026-1-erasmus-staj-hareketliligi-basvuru-ilani-100784"), null);
+});
+
+test("İngilizce tarihler Türkçeye çevrilir ve ayrıştırılır", () => {
+  const t = ingilizceyiCevir("Application Deadline 4 January 2027 - 18:30. Start & end 27 March 09:00 - 27 March 21:30");
+  assert.match(t, /son başvuru 4 ocak 2027/i);
+  const k = kuralIleAyristir({ baslik: "AI Career Days", metin: t, yayin: "2026-12-19" });
+  assert.equal(k.son_basvuru_tarihi, "2027-01-04");
+});
+
+// MCBÜ arşiv sayfası (sadeleştirilmiş)
+const MCBU = `<html><body><nav><a href="/Duyuru/menu-linki">Menü</a></nav><ul class="arsiv">
+  <li><a href="https://www.mcbu.edu.tr/Duyuru/bilimsel-alt-yapi-proje-basvurulari-duyurusu#baslangic"><span class="t">19 Kas 2026</span> Bilimsel Alt Yapı Proje Başvuruları Duyurusu</a></li>
+  <li><a href="https://ogrenciisleri.mcbu.edu.tr/Duyuru/yaz-okulu-basvurulari#baslangic">Yaz Okulu Başvuruları</a><small>03 Ara 2026</small></li>
+  <li><a href="https://www.mcbu.edu.tr/Sayfa/iletisim">İletişim</a></li>
+</ul></body></html>`;
+
+test("liste: desene uyan bağlantılar, kart tarihi, # temizliği", () => {
+  const l = genelListe(MCBU, "https://www.mcbu.edu.tr/Arsiv/1/1", /^https:\/\/[a-z]+\.mcbu\.edu\.tr\/Duyuru\//);
+  const bilimsel = l.find((o) => o.url.endsWith("bilimsel-alt-yapi-proje-basvurulari-duyurusu"));
+  assert.ok(bilimsel, "duyuru bulunmalı");
+  assert.equal(bilimsel.yayin, "2026-11-19");
+  const yaz = l.find((o) => o.url === "https://ogrenciisleri.mcbu.edu.tr/Duyuru/yaz-okulu-basvurulari");
+  assert.equal(yaz.baslik, "Yaz Okulu Başvuruları");
+  assert.equal(yaz.yayin, "2026-12-03");
+  assert.ok(!l.some((o) => o.url.includes("/Sayfa/")));
+});
+
+// Coderspace benzeri kartlar: kapanmış olan işaretlenir
+const KARTLAR = `<html><body>
+  <div class="kart"><a href="/etkinlikler/ai-engineering-career-days-2027/"><h3>AI &amp; Engineering Career Days 2027</h3></a><p>Son başvuru 4 Ocak</p></div>
+  <div class="kart"><a href="/etkinlikler/yenilikci-fikirler-kampi/"><h3>Yenilikçi Fikirler Kampı</h3></a><p>Başvurular Tamamlandı</p></div>
+</body></html>`;
+
+test("liste: kapanmış ilanlar işaretlenir", () => {
+  const l = genelListe(KARTLAR, "https://coderspace.io/etkinlikler", /coderspace\.io\/etkinlikler\/[^/?#]+\/?$/);
+  assert.equal(l.length, 2);
+  assert.equal(l[0].kapandi, false);
+  assert.equal(l[1].kapandi, true);
+  assert.equal(l[0].baslik, "AI & Engineering Career Days 2027");
+});
+
+// Uludağ detay sayfası: menü metni ana içeriğe karışmamalı
+const ULUDAG = `<html><head><title>Bursa Uludağ Üniversitesi</title></head><body>
+  <header><ul><li>Erasmus</li><li>Staj</li><li>Burs</li></ul></header>
+  <div class="menu"><ul><li><a href="/oidb/a">Tanıtım ve yasal dayanak sayfası bağlantısı</a></li></ul></div>
+  <div class="icerik"><h1>Ozel Ogrenci Basvurulari</h1><h2>Duyuru - Öğrenci Duyuruları</h2><span class="date">10.12.2026 16:10:17</span>
+    <div class="metin"><h3>Özel Öğrenci Başvuruları</h3>
+      <p>Deprem bölgesindeki üniversitelerde kayıtlı öğrenciler özel öğrenci olarak başvurabilir.</p>
+      <p>Başvurular 5 Ocak 2027 tarihine kadar Öğrenci İşleri Daire Başkanlığına şahsen yapılacaktır. Başvuru formu için <a href="/dosyalar/form.pdf">tıklayınız</a>.</p>
+    </div></div>
+  <footer><p>Görükle Kampüsü, Nilüfer / Bursa · Tüm hakları saklıdır · 2026</p></footer>
+</body></html>`;
+
+test("detay: ana içerik, yayın tarihi, bağlantılar", () => {
+  const d = genelDetay(ULUDAG, "https://uludag.edu.tr/oidb/ozel-ogrenci-basvurulari-101259");
+  assert.equal(d.baslik, "Ozel Ogrenci Basvurulari");
+  assert.match(d.metin, /5 Ocak 2027 tarihine kadar/);
+  assert.doesNotMatch(d.metin, /Tüm hakları saklıdır/);
+  assert.doesNotMatch(d.metin, /yasal dayanak/);
+  assert.equal(d.yayin, "2026-12-10");
+  assert.equal(d.baglantilar[0].url, "https://uludag.edu.tr/dosyalar/form.pdf");
+  assert.equal(d.kapandi, false);
+  const k = kuralIleAyristir({ baslik: d.baslik, metin: d.metin, yayin: d.yayin, baglantilar: d.baglantilar });
+  assert.equal(k.son_basvuru_tarihi, "2027-01-05");
+});
+
+test("kaynak desenleri: ilan bağlantıları seçilir, menü ve sayfalama bağlantıları seçilmez", async () => {
+  const { KAYNAKLAR } = await import("./kaynaklar.mjs");
+  const desen = (id) => KAYNAKLAR.find((k) => k.id === id).desen;
+  const uyar = (id, ornekler) => ornekler.forEach(([u, beklenen]) => assert.equal(desen(id).test(u), beklenen, `${id}: ${u}`));
+  uyar("mcbu-duyurular", [
+    ["https://www.mcbu.edu.tr/Duyuru/bilimsel-alt-yapi-proje-basvurulari-duyurusu", true],
+    ["https://ika.mcbu.edu.tr/Duyuru/hugo-boss-isletmede-mesleki-egitim-kapsaminda-stajyer-ogrenci-talebi", true],
+    ["https://ika.mcbu.edu.tr/Sayfa/iskur", false],
+    ["https://www.mcbu.edu.tr/Arsiv/1/1?page=2&pageSize=10", false],
+  ]);
+  uyar("baun-duyurular", [
+    ["https://kariyer.balikesir.edu.tr/duyurular/sisecam-ilk-adim-myo-staj-programi-202611301555", true],
+    ["https://balikesir.edu.tr/duyurular/erasmus-personel-hareketliligi-202612030836", true],
+    ["https://balikesir.edu.tr/duyurular?page=2", false],
+    ["https://library.balikesir.edu.tr/blog-detay?id=36", false],
+  ]);
+  uyar("buu-erasmus", [
+    ["https://uludag.edu.tr/erasmus/2026-1-erasmus-staj-hareketliligi-basvuru-ilani-100784", true],
+    ["https://uludag.edu.tr/oidb/ozel-ogrenci-basvurulari-deprem-bolgesi2026-2027-bahar-yariyili-101259", true],
+    ["https://uludag.edu.tr/erasmus/duyuru", false],
+    ["https://uludag.edu.tr/saglikkultur", false],
+  ]);
+  uyar("coderspace", [
+    ["https://coderspace.io/etkinlikler/ai-engineering-career-days-2027/", true],
+    ["https://coderspace.io/etkinlikler?page=2", false],
+    ["https://coderspace.io/etkinlikler/bootcamp", false],
+    ["https://coderspace.io/etkinlikler/hackathon/", false],
+  ]);
+  uyar("techcareer", [
+    ["https://www.techcareer.net/hackathon/ai-builder-challenge-v2", true],
+    ["https://www.techcareer.net/hackathon?cpage=2", false],
+  ]);
+  uyar("competeradar", [
+    ["https://www.competeradar.com.tr/yarisma/cosmo-hacks-2026", true],
+    ["https://www.competeradar.com.tr/yarismalar/hackathon", false],
+  ]);
+});
+
+test("hackathon sitesinde tür ve tarih: CompeteRadar benzeri sayfa", async () => {
+  const html = `<html><body><nav>Yarışmalar Hackathon Burs</nav><main><h1>Cosmo Hacks 2026</h1>
+    <div class="bilgi"><dl><dt>Son başvuru</dt><dd>18 Ocak 2027</dd><dt>Etkinlik tarihi</dt><dd>19 Aralık 2026 – 18 Ocak 2027</dd></dl>
+    <p>Online olarak düzenlenen öğrenci hackathonu; lisans ve lisansüstü öğrenciler en fazla 4 kişilik takımlarla katılabilir.</p>
+    <p>Projeler son teslim 18 Ocak 16.00 CST (Türkiye saatiyle 19 Ocak 01.00) tarihine kadar gönderilmelidir.</p></div></main></body></html>`;
+  const d = genelDetay(html, "https://www.competeradar.com.tr/yarisma/cosmo-hacks-2026");
+  assert.equal(d.baslik, "Cosmo Hacks 2026");
+  const k = kuralIleAyristir({ baslik: d.baslik, metin: d.metin, yayin: "2026-12-19", sehir: null });
+  assert.equal(k.son_basvuru_tarihi, "2027-01-18");
+  assert.equal(k.tur, "hackathon");
+  assert.equal(k.online, true);
+});
+
+test("başlık temizliği ve kenar çubuğu tarihleri", async () => {
+  const { baslikTemizle } = await import("./genel.mjs");
+  assert.equal(baslikTemizle("ARA 17 2026 Milli Teknoloji Uzmanlık Programları Başvuruları"), "Milli Teknoloji Uzmanlık Programları Başvuruları");
+  assert.equal(baslikTemizle("16 Ara 2026 Yaz Okulu Başvuruları Detaylı bilgi için tıklayınız"), "Yaz Okulu Başvuruları");
+  assert.equal(baslikTemizle("Gençlik 2053 Hackathonu 10 Aralık 2026"), "Gençlik 2053 Hackathonu");
+  // Kenar çubuğu ana içerikten önce gelse ve daha uzun olsa bile h1'den sonraki tarih alınır
+  const html = `<html><body><div class="yan"><p>Benzer yarışmalar listesi burada yer alır, ilgini çekebilir.</p><p>Codegeist 2026 son başvuru 22 Aralık 2026 tarihine kadar devam ediyor, kaçırma.</p><p>Başka bir yarışma için son başvuru 22 Aralık 2026, uzun bir açıklama metni burada.</p></div>
+    <div class="ana"><h1>Cosmo Hacks 2026</h1><dl><dt>Son başvuru</dt><dd>18 Ocak 2027</dd></dl><p>Online öğrenci hackathonu; lisans ve lisansüstü öğrenciler takım halinde katılabilir.</p></div></body></html>`;
+  const d = genelDetay(html, "https://www.competeradar.com.tr/yarisma/cosmo-hacks-2026");
+  const k = kuralIleAyristir({ baslik: d.baslik, metin: d.metin, yayin: "2026-12-19", sehir: null });
+  assert.equal(k.son_basvuru_tarihi, "2027-01-18");
+});
+
+test("liste: boş başlıklı bağlantı hata vermez, kart metnindeki tarih ayrılır", () => {
+  const html = `<div><a href="/etkinlikler/bos/"></a></div><div><a href="/etkinlikler/bos/"><img></a><a href="/etkinlikler/bos/"><span>ARA</span><span>17</span><span>2026</span><b>Gerçek Başlık Burada</b></a></div>`;
+  const l = genelListe(html, "https://coderspace.io/etkinlikler", /coderspace\.io\/etkinlikler\/[a-z0-9-]+\/?$/);
+  assert.equal(l.length, 1);
+  assert.equal(l[0].baslik, "Gerçek Başlık Burada");
+  assert.equal(l[0].yayin, "2026-12-17");
+});
+
+test("detay: div/span içindeki bilgi alanları da okunur (Coderspace/MCBÜ benzeri)", () => {
+  const html = `<html><body><div class="logo"><h1>Coderspace</h1></div><div class="ust"><h2>AI &amp; Engineering Career Days 2027</h2>
+    <div class="alanlar"><div><span>Son Başvuru</span><span>4 Ocak 2027 - 18:30</span></div><div><span>Konum</span><span>Four Seasons Hotel Bosphorus, İstanbul</span></div></div></div>
+    <div class="yan"><div>Benzer etkinlik son başvuru 22 Aralık 2026</div></div></body></html>`;
+  const d = genelDetay(html, "https://coderspace.io/etkinlikler/ai-engineering-career-days-2027/", "AI & Engineering Career Days 2027");
+  assert.equal(d.baslik, "AI & Engineering Career Days 2027");
+  const k = kuralIleAyristir({ baslik: d.baslik, metin: d.metin, yayin: "2026-12-19", sehir: null });
+  assert.equal(k.son_basvuru_tarihi, "2027-01-04");
+  assert.equal(k.sehir, "İstanbul");
+});
+
+test("detay: 'benzer yarışmalar' bloğundaki tarih alınmaz", () => {
+  const html = `<html><body><main><h1>Arbiter Hacks V1</h1><p>Online, herkese açık bir hackathon. Ödül havuzu 7.800 dolar.</p>
+    <h3>Başvurusu açık benzer yarışmalar</h3><div>Codegeist 2026 · son başvuru 22 Aralık 2026</div></main></body></html>`;
+  const d = genelDetay(html, "https://www.competeradar.com.tr/yarisma/arbiter-hacks-v1", "Arbiter Hacks V1");
+  assert.doesNotMatch(d.metin, /22 Aralık/);
+});

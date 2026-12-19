@@ -86,7 +86,7 @@ export function tarihleriSinifla(metin, yayin) {
   return { son_basvuru_tarihi: son, basvuru_baslangic_tarihi: bas, etkinlik_tarihi: etk };
 }
 
-export const ALAKASIZ_BASLIK = /(sonuçları(?![a-zçğıöşü])|sonuç ilanı|sonuçlar açıklandı|listesi(?![a-zçğıöşü])|ihale|satın alma|kiraya|iptal ilanı|vefat|taziye|başsağlığı|tebrik|kutlarız|anma|yemek menüsü|sözleşmeli personel|temizlik görevlisi|güvenlik görevlisi|4\/b|akademik genel kurul|senato|seçim sonuç|bayram)/;
+export const ALAKASIZ_BASLIK = /(sonuçları(?![a-zçğıöşü])|sonuç ilanı|sonuçlar açıklandı|listesi(?![a-zçğıöşü])|ihale|satın alma|kiraya|iptal ilanı|vefat|taziye|başsağlığı|tebrik|kutlarız|anma|yemek menüsü|sözleşmeli personel|temizlik görevlisi|güvenlik görevlisi|4\/b|akademik genel kurul|senato|seçim sonuç|bayram|personel (ders verme|eğitim alma|hareketliliği)|kvkk|çerez politika|aydınlatma metni|kişisel verilerin korunması)/;
 
 /** Duyuru öğrenciler için bir fırsat mı? Kural: alakasız anahtar kelime yoksa ve fırsat sinyali varsa. */
 export function ilgiliMi(baslik, metin) {
@@ -98,9 +98,10 @@ export function ilgiliMi(baslik, metin) {
 /** Tür tahmini (anahtar kelime). Öncelik sırası önemlidir. */
 export function turBul(baslik, metin, kaynakId) {
   const b = kucuk(baslik), t = kucuk(`${baslik}\n${metin}`);
-  if (/araştırma görevlisi|öğretim elemanı alım|öğretim görevlisi alım|öğretim üyesi alım|akademik kadro/.test(t)) return "kadro";
+  if (/araştırma görevlisi|öğretim (elemanı|görevlisi|üyesi) (alım|ilan)|akademik kadro/.test(t)) return "kadro";
+  if (/erasmus|mevlana|farabi|değişim programı/.test(b)) return /sınav/.test(b) ? "sinav" : "erasmus";
   if (/(lisansüstü|yüksek lisans|doktora)\s+(\S+\s+){0,4}(başvuru|öğrenci alım|kontenjan)/.test(t) || kaynakId === "banu-lee" && /başvuru/.test(t)) return "yukseklisans";
-  if (/erasmus|mevlana|farabi|değişim programı/.test(b) || kaynakId === "banu-erasmus" && /erasmus/.test(t)) return /sınav/.test(b) ? "sinav" : "erasmus";
+  if (kaynakId === "banu-erasmus" && /erasmus/.test(t) && !/sınav/.test(b)) return "erasmus";
   if (/\bburs/.test(b)) return "burs";
   if (/staj/.test(b)) return "staj";
   if (/hackathon|hackaton|ideathon|datathon/.test(t)) return "hackathon";
@@ -111,11 +112,15 @@ export function turBul(baslik, metin, kaynakId) {
   return "duyuru";
 }
 
-export function konumBul(metin) {
+const SEHIRLER = ["İstanbul", "Ankara", "İzmir", "Bursa", "Manisa", "Balıkesir", "Bandırma", "Antalya", "Eskişehir", "Kocaeli", "Konya", "Kayseri", "Trabzon", "Samsun", "Gaziantep"];
+
+/** Konum: online mı, hangi şehir? kaynakSehir: üniversitenin şehri (kampüs/salon geçiyorsa o şehir sayılır). */
+export function konumBul(metin, kaynakSehir = "Bandırma") {
   const t = kucuk(metin);
   if (/(online|çevrim ?içi|uzaktan|zoom|teams|youtube canlı|webinar)/.test(t) && !/yüz yüze/.test(t)) return { online: true, sehir: null };
-  if (/(bandırma|yerleşke|kampüs|salonu|amfi|fakültemiz|yüksekokulumuz|merkezimiz)/.test(t)) return { online: false, sehir: "Bandırma" };
-  return { online: null, sehir: null };
+  if (kaynakSehir && new RegExp(`(${kucuk(kaynakSehir)}|yerleşke|kampüs|salonu|amfi|fakültemiz|yüksekokulumuz|merkezimiz)`).test(t)) return { online: false, sehir: kaynakSehir };
+  const sehir = SEHIRLER.find((s) => t.includes(kucuk(s)));
+  return sehir ? { online: false, sehir } : { online: null, sehir: null };
 }
 
 /** "Rektörlük Konferans Salonu", "... Salonunda" gibi yer bilgisi. */
@@ -130,9 +135,9 @@ export function basvuruLinkiBul(baglantilar) {
   return aday?.url ?? null;
 }
 
-export function kuralIleAyristir({ baslik, metin, yayin, baglantilar = [], kaynakId }) {
+export function kuralIleAyristir({ baslik, metin, yayin, baglantilar = [], kaynakId, sehir }) {
   const tarihler = tarihleriSinifla(`${baslik}. ${metin}`, yayin);
-  const konum = konumBul(metin);
+  const konum = konumBul(metin, sehir === undefined ? "Bandırma" : sehir);
   return {
     tur: turBul(baslik, metin, kaynakId),
     ...tarihler,
@@ -140,4 +145,13 @@ export function kuralIleAyristir({ baslik, metin, yayin, baglantilar = [], kayna
     yer: yerBul(metin),
     basvuru_linki: basvuruLinkiBul(baglantilar),
   };
+}
+
+const IL = ["adana", "adıyaman", "afyon", "ağrı", "aksaray", "amasya", "ankara", "antalya", "ardahan", "artvin", "aydın", "balıkesir", "bandırma", "bartın", "batman", "bayburt", "bilecik", "bingöl", "bitlis", "bolu", "burdur", "bursa", "çanakkale", "çankırı", "çorum", "denizli", "diyarbakır", "düzce", "edirne", "elazığ", "erzincan", "erzurum", "eskişehir", "gaziantep", "giresun", "gümüşhane", "hakkari", "hatay", "ığdır", "isparta", "istanbul", "izmir", "kahramanmaraş", "karabük", "karaman", "kars", "kastamonu", "kayseri", "kilis", "kırıkkale", "kırklareli", "kırşehir", "kocaeli", "konya", "kütahya", "malatya", "manisa", "mardin", "mersin", "muğla", "muş", "nevşehir", "niğde", "ordu", "osmaniye", "rize", "sakarya", "samsun", "siirt", "sinop", "sivas", "şanlıurfa", "şırnak", "tekirdağ", "tokat", "trabzon", "tunceli", "uşak", "van", "yalova", "yozgat", "zonguldak"];
+const TURKIYE = new RegExp(`türkiye|turkey|türk|t\\.c\\.|üniversitesi|tübitak|teknofest|gençlik ve spor|bakanlığı|belediye|(?<![a-zçğıöşü])(${IL.join("|")})`); // il adı kelime başında olmalı ("prize" ≠ Rize)
+
+/** İlan Türkiye'de / Türkiye'den bir kurumca mı düzenleniyor? (Başlıkta Türkçe harf, metinde Türkiye, il ya da kurum adı.) */
+export function turkiyeMi(baslik, metin) {
+  if (/[çğıöşüÇĞİÖŞÜ]/.test(baslik ?? "")) return true;
+  return TURKIYE.test(kucuk(`${baslik}\n${metin}`));
 }

@@ -93,3 +93,13 @@ test("yılsız 'Aralık'ta' etkinlik günü", () => {
   assert.equal(r.etkinlik_tarihi, "2026-12-18");
   assert.equal(r.online, true);
 });
+
+test("yalnızca Türkiye: yurt dışı hackathonlar elenir", async () => {
+  const { turkiyeMi } = await import("./kural.mjs");
+  assert.equal(turkiyeMi("Gençlik 2053 Hackathonu", ""), true);
+  assert.equal(turkiyeMi("Fırat Üniversitesi BİLTAG Hackathon 2026", ""), true);
+  assert.equal(turkiyeMi("AI Hackathon Istanbul", "Kadıköy, İstanbul"), true);
+  assert.equal(turkiyeMi("TechEx Global London Hackathon 2027", "Hybrid event in London"), false);
+  assert.equal(turkiyeMi("Arbiter Hacks V1", "Online, open worldwide. Prize pool 7,800 USD."), false);
+  assert.equal(turkiyeMi("Cosmo Hacks 2026", "Online olarak düzenlenen uluslararası öğrenci hackathonu"), false);
+});

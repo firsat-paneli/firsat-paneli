@@ -18,7 +18,7 @@ async function Icerik() {
 export default function Kaydettiklerim() {
   return (
     <main className="sayfa-gir">
-      <SayfaBasligi baslik="Kaydettiklerim" alt="Başvurularını ve son tarihleri tek yerden takip et." />
+      <SayfaBasligi baslik="Kaydettiklerim" />
       <BildirimDurumu />
       <Suspense fallback={<div className="cam h-64 animate-pulse rounded-[20px]" aria-label="Yükleniyor" />}>
         <Icerik />

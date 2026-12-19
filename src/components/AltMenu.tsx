@@ -19,7 +19,7 @@ function aktifMi(yol: string, href: string) {
 /** Masaüstünde üstte cam menü, telefonda altta yüzen sekme çubuğu. */
 export function AltMenu() {
   const yol = usePathname();
-  if (yol.startsWith("/baslangic")) return null;
+  if (yol.startsWith("/baslangic") || yol.startsWith("/tanitim")) return null;
   const detay = yol.startsWith("/firsat/");
   return (
     <>

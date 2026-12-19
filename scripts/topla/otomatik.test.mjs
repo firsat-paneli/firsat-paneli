@@ -1,0 +1,70 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { ilanDeseni, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
+import { genelListe } from "./genel.mjs";
+
+test("üniversite listesi: tekrar yok, alanlar geçerli", () => {
+  const l = universiteListesi();
+  assert.ok(l.length > 150);
+  assert.equal(new Set(l.map((u) => u.alan)).size, l.length);
+  assert.equal(new Set(l.map((u) => u.ad)).size, l.length);
+  for (const u of l) assert.match(u.alan, /^[a-z0-9.-]+\.(edu\.tr|edu)$/, u.ad);
+  assert.equal(new Set(l.map((u) => otomatikKaynak(u).id)).size, l.length);
+});
+
+test("ilan deseni: yaygın adres biçimleri", () => {
+  const d = ilanDeseni("ege.edu.tr");
+  const uyar = [
+    "https://ege.edu.tr/tr-1234/duyuru/erasmus-basvurulari-basladi.html",
+    "https://www.ege.edu.tr/duyuru/2026-bahar-donemi-yatay-gecis-basvurulari",
+    "https://muhendislik.ege.edu.tr/duyurular/staj-basvurulari-1234",
+    "https://www.ege.edu.tr/Duyuru/Detay/4567",
+    "https://www.ege.edu.tr/duyuru-detay/hackathon-2027",
+    "https://www.ege.edu.tr/tr/www/d/Ulusal-Staj-Programi-96020",
+    "https://www.ege.edu.tr/duyurular.aspx?id=8899",
+  ];
+  const uymaz = [
+    "https://www.ege.edu.tr/duyurular",
+    "https://www.ege.edu.tr/duyurular?page=2",
+    "https://www.ege.edu.tr/haberler/rektor-ziyareti-1234",
+    "https://www.baska.edu.tr/duyuru/erasmus-basvurulari",
+    "https://www.ege.edu.tr/duyuru/",
+  ];
+  for (const u of uyar) assert.ok(d.test(u), `uymalı: ${u}`);
+  for (const u of uymaz) assert.ok(!d.test(u), `uymamalı: ${u}`);
+});
+
+test("liste sayfası bulma", () => {
+  const html = `<nav><a href="/">Ana Sayfa</a><a href="/haberler">Haberler</a><a href="https://www.facebook.com/duyurular">Facebook</a></nav>
+    <section><h2>Duyurular</h2><a href="/duyuru/erasmus-basvurulari-basladi">Erasmus başvuruları başladı</a>
+    <a href="/duyurular">Tüm Duyurular</a></section>
+    <a href="https://mf.ornek.edu.tr/duyurular">Fakülte Duyuruları</a>`;
+  assert.equal(listeSayfasiBul(html, "https://www.ornek.edu.tr/", "ornek.edu.tr"), "https://www.ornek.edu.tr/duyurular");
+  assert.equal(listeSayfasiBul(`<a href="/haberler">Haberler</a>`, "https://www.ornek.edu.tr/", "ornek.edu.tr"), null);
+});
+
+test("otomatik kaynakla liste ayrıştırma", () => {
+  const k = otomatikKaynak({ ad: "Örnek Üniversitesi", sehir: "İzmir", alan: "ornek.edu.tr" });
+  const html = `<ul><li><a href="/duyuru/ulusal-staj-programi-basvurulari">Ulusal Staj Programı Başvuruları</a><span>14.12.2026</span></li>
+    <li><a href="/duyurular?page=2">2</a></li><li><a href="/sayfa/iletisim">İletişim</a></li></ul>`;
+  const l = genelListe(html, "https://www.ornek.edu.tr/duyurular", k.desen);
+  assert.equal(l.length, 1);
+  assert.equal(l[0].yayin, "2026-12-14");
+});
+
+test("geniş desen ve otomatik başlık süzgeci", async () => {
+  const { genisDesen, OTO_FIRSAT, OTO_ALAKASIZ } = await import("./otomatik.mjs");
+  const d = genisDesen("cu.edu.tr");
+  assert.ok(d.test("https://www.cu.edu.tr/duyurudetay/erasmus-basvurulari-1234"));
+  assert.ok(d.test("https://www.cu.edu.tr/Notice/Detail/5521"));
+  assert.ok(d.test("https://www.cu.edu.tr/haberduyuru.aspx?id=4421"));
+  assert.ok(!d.test("https://www.cu.edu.tr/tumduyurular"));
+  assert.ok(!d.test("https://www.cu.edu.tr/tumduyurular?page=3"));
+  const fir = (b) => OTO_FIRSAT.test(b) && !OTO_ALAKASIZ.test(b);
+  assert.ok(fir("2026 Yılı 1416 Bursları Başvuru Süreci Devam Ediyor"));
+  assert.ok(fir("TÜBİTAK 4008 Destekleme Programı 5. Çağrısı Başvuruları Başladı!"));
+  assert.ok(!fir("Erkek Voleybol Takımımızın Müsabaka Programı"));
+  assert.ok(!fir("2026-2027 Güz Dönemi Final Sınav Programları"));
+  assert.ok(!fir("Kütüphane Güncel Çalışma Saatleri"));
+  assert.ok(!fir("Lojman Başvuruları"));
+});

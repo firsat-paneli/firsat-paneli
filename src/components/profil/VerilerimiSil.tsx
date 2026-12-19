@@ -18,6 +18,7 @@ export function VerilerimiSil() {
       if (error) { toast.error("Silinemedi: " + error.message); return; }
     }
     document.cookie = "profil_atlandi=; path=/; max-age=0";
+    document.cookie = "tanitim_goruldu=; path=/; max-age=0";
     await supabase.auth.signOut();
     router.push("/baslangic");
     router.refresh();
