@@ -9,7 +9,7 @@ import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
 import { detayAyristir, listeAyristir, sayfaGetir } from "./banu.mjs";
 import { genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { OTO_ALAKASIZ, OTO_FIRSAT, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
-import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir } from "./kural.mjs";
+import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, turkiyeMi } from "./kural.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
 import { istemci, kaydet } from "./kaydet.mjs";
 
@@ -164,6 +164,7 @@ async function main() {
       await bekle(400);
       if (d.yayin && gunFarki(bugun, d.yayin) > EN_ESKI_GUN) { ele("eski (detay)", d.baslik); continue; }
       if (!kaynak.hepsiIlgili && !ilgiliMi(d.baslik, d.metin)) { ele("ilgisiz (detay)", d.baslik); continue; }
+      if (kaynak.yalnizTurkiye && !turkiyeMi(d.baslik, d.metin)) { ele("yurt dışı", d.baslik); continue; }
       // Yılı yazılmamış tarihler ("4 Ocak") yayın tarihine, o da yoksa bugüne göre tamamlanır
       const girdi = { baslik: d.baslik, metin: d.metin, yayin: d.yayin ?? bugun, baglantilar: d.baglantilar, kaynakId: kaynak.id, kaynakAd: kaynak.ad, sehir: kaynak.sehir, universite: kaynak.universite };
       const k = kuralIleAyristir(girdi);

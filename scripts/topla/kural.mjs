@@ -146,3 +146,12 @@ export function kuralIleAyristir({ baslik, metin, yayin, baglantilar = [], kayna
     basvuru_linki: basvuruLinkiBul(baglantilar),
   };
 }
+
+const IL = ["adana", "adıyaman", "afyon", "ağrı", "aksaray", "amasya", "ankara", "antalya", "ardahan", "artvin", "aydın", "balıkesir", "bandırma", "bartın", "batman", "bayburt", "bilecik", "bingöl", "bitlis", "bolu", "burdur", "bursa", "çanakkale", "çankırı", "çorum", "denizli", "diyarbakır", "düzce", "edirne", "elazığ", "erzincan", "erzurum", "eskişehir", "gaziantep", "giresun", "gümüşhane", "hakkari", "hatay", "ığdır", "isparta", "istanbul", "izmir", "kahramanmaraş", "karabük", "karaman", "kars", "kastamonu", "kayseri", "kilis", "kırıkkale", "kırklareli", "kırşehir", "kocaeli", "konya", "kütahya", "malatya", "manisa", "mardin", "mersin", "muğla", "muş", "nevşehir", "niğde", "ordu", "osmaniye", "rize", "sakarya", "samsun", "siirt", "sinop", "sivas", "şanlıurfa", "şırnak", "tekirdağ", "tokat", "trabzon", "tunceli", "uşak", "van", "yalova", "yozgat", "zonguldak"];
+const TURKIYE = new RegExp(`türkiye|turkey|türk|t\\.c\\.|üniversitesi|tübitak|teknofest|gençlik ve spor|bakanlığı|belediye|(?<![a-zçğıöşü])(${IL.join("|")})`); // il adı kelime başında olmalı ("prize" ≠ Rize)
+
+/** İlan Türkiye'de / Türkiye'den bir kurumca mı düzenleniyor? (Başlıkta Türkçe harf, metinde Türkiye, il ya da kurum adı.) */
+export function turkiyeMi(baslik, metin) {
+  if (/[çğıöşüÇĞİÖŞÜ]/.test(baslik ?? "")) return true;
+  return TURKIYE.test(kucuk(`${baslik}\n${metin}`));
+}
