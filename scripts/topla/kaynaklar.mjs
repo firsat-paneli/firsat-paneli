@@ -59,6 +59,9 @@ export const KAYNAKLAR = [
   buu("buu-erasmus", "Bursa Uludağ Üniversitesi Erasmus", "https://uludag.edu.tr/erasmus", { okulaOzel: true }),
   buu("buu-sks", "Bursa Uludağ Üniversitesi Sağlık, Kültür ve Spor", "https://uludag.edu.tr/saglikkultur", { okulaOzel: true }),
 
+  // TÜBİTAK lisans/önlisans bursları (2205, 2209, 2248), 2247-C STAR stajı ve öğrenci duyuruları (tubitak.mjs)
+  { id: "tubitak", ad: "TÜBİTAK", liste: "https://tubitak.gov.tr/tr/burslar/lisans-onlisans", tip: "tubitak" },
+
   // Türkiye'deki hackathon ve teknoloji etkinliği siteleri (her ilan öğrencilere yönelik; üniversite şartı yok)
   { id: "coderspace", ad: "Coderspace", liste: "https://coderspace.io/etkinlikler", tip: "genel", hepsiIlgili: true, sinir: 16,
     // kategori sayfaları (/etkinlikler/bootcamp, /hackathon…) ilan değil
