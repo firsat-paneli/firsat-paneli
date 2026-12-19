@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { FirsatKarti } from "./FirsatKarti";
+import { HaftalikOzet } from "./HaftalikOzet";
 import { Bolum, BosDurum } from "@/components/tasarim/Sayfa";
 import { TurEtiketi } from "@/components/tasarim/tur";
 import { kalanGun, suresiGectiMi } from "@/lib/yardimcilar";
@@ -45,6 +46,8 @@ export function BugunIstemci({ firsatlar, profil, kayitlar }: { firsatlar: Firsa
           <Link href="/baslangic" className="btn-vurgu inline-flex h-11 items-center rounded-[14px] px-5 font-semibold">Profilini doldur</Link>
         </BosDurum>
       )}
+
+      <div className="mt-4"><HaftalikOzet uygun={profil ? uygun : aktif} tumu={aktif} kayitli={kayitli} /></div>
 
       <Bolum baslik="Son tarihi yaklaşanlar" sag={<Link href="/firsatlar" className="text-sm font-semibold text-[var(--vurgu)]">Tümü</Link>}>
         {yakin.length ? (
