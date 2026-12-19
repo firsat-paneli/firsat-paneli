@@ -14,9 +14,10 @@ export interface FiltreDurumu {
   yaklasanlar: boolean;
   seviyeler: OgrenimDurumu[];
   kurumlar: KurumTipi[];
+  arsiv: boolean;
 }
 
-export const BOS_FILTRE: FiltreDurumu = { turler: [], sehir: null, universite: null, bicim: "hepsi", yaklasanlar: false, seviyeler: [], kurumlar: [] };
+export const BOS_FILTRE: FiltreDurumu = { turler: [], sehir: null, universite: null, bicim: "hepsi", yaklasanlar: false, seviyeler: [], kurumlar: [], arsiv: false };
 
 function degistirDizi<T>(dizi: T[], x: T) {
   return dizi.includes(x) ? dizi.filter((y) => y !== x) : [...dizi, x];
@@ -24,7 +25,7 @@ function degistirDizi<T>(dizi: T[], x: T) {
 
 /** Panelde seçilen (tür dışındaki) filtre sayısı. */
 export function panelFiltreSayisi(f: FiltreDurumu) {
-  return (f.sehir ? 1 : 0) + (f.universite ? 1 : 0) + (f.bicim !== "hepsi" ? 1 : 0) + (f.yaklasanlar ? 1 : 0) + f.seviyeler.length + f.kurumlar.length;
+  return (f.sehir ? 1 : 0) + (f.universite ? 1 : 0) + (f.bicim !== "hepsi" ? 1 : 0) + (f.yaklasanlar ? 1 : 0) + (f.arsiv ? 1 : 0) + f.seviyeler.length + f.kurumlar.length;
 }
 
 /** Telefonda alttan açılan, masaüstünde ortada duran filtre paneli. */
@@ -114,6 +115,14 @@ export function FiltrePaneli({ acik, kapat, deger, degistir, sehirler, universit
             <label htmlFor="yaklasan" className="block text-[15px] font-semibold">14 gün içinde bitenler</label>
           </div>
           <Switch id="yaklasan" checked={deger.yaklasanlar} onCheckedChange={(v) => degistir({ ...deger, yaklasanlar: v })} />
+        </div>
+
+        <div className="cam mt-3 flex items-center gap-3 rounded-[16px] p-4">
+          <div className="flex-1">
+            <label htmlFor="arsiv" className="block text-[15px] font-semibold">Süresi geçenleri de göster</label>
+            <p className="text-[13px] text-[var(--ikincil)]">Her yıl tekrarlanan burs ve programların geçen dönem tarihlerini görmek için</p>
+          </div>
+          <Switch id="arsiv" checked={deger.arsiv} onCheckedChange={(v) => degistir({ ...deger, arsiv: v })} />
         </div>
 
         <div className="mt-6 flex gap-3">

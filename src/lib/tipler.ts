@@ -14,6 +14,8 @@ export interface Firsat {
   kaynak_id: string | null; son_kontrol_tarihi: string | null;
   // supabase/01-kadro-yukseklisans-sema.sql çalıştırılmadan bu alanlar gelmez
   seviyeler?: OgrenimDurumu[] | null; kurum_tipi?: KurumTipi | null; sinav_sarti?: string | null;
+  // supabase/04-kullanici-ozellikleri.sql ile gelir
+  min_gano?: number | null; eklenme_tarihi?: string | null;
 }
 
 export interface Profil {
@@ -22,9 +24,12 @@ export interface Profil {
   dil: string | null; dil_seviyesi: CefrSeviye | null;
   hatirlatma_tercihi: "eposta" | "tarayici" | "kapali";
   ogrenim_durumu?: OgrenimDurumu | null;
+  // supabase/04-kullanici-ozellikleri.sql ile gelir
+  bolum_adi?: string | null; gano?: number | null;
 }
 
 export interface Kayit {
   ogrenci_id: string; firsat_id: string; kaydetme_tarihi: string; durum: KayitDurumu;
   hatirlatma_7g_gonderildi: boolean; hatirlatma_1g_gonderildi: boolean;
+  not?: string | null;
 }

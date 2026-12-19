@@ -8,8 +8,8 @@ import type { Firsat, Kayit } from "@/lib/tipler";
 
 export type KayitliFirsat = Kayit & { firsatlar: Firsat };
 
-export function KaydettiklerimIstemci({ kayitlar }: { kayitlar: KayitliFirsat[] }) {
-  const [gorunum, setGorunum] = useState<"liste" | "takvim">("liste");
+export function KaydettiklerimIstemci({ kayitlar, ilkGorunum = "liste" }: { kayitlar: KayitliFirsat[]; ilkGorunum?: "liste" | "takvim" }) {
+  const [gorunum, setGorunum] = useState<"liste" | "takvim">(ilkGorunum);
   if (!kayitlar.length) {
     return (
       <BosDurum baslik="Henüz fırsat kaydetmedin" aciklama="Kartlardaki yer imine dokun; son tarihleri burada takip et.">
