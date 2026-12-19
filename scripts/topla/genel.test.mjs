@@ -77,3 +77,15 @@ test("detay: ana içerik, yayın tarihi, bağlantılar", () => {
   const k = kuralIleAyristir({ baslik: d.baslik, metin: d.metin, yayin: d.yayin, baglantilar: d.baglantilar });
   assert.equal(k.son_basvuru_tarihi, "2027-01-05");
 });
+
+test("kaynak desenleri: ilan bağlantıları seçilir, menü ve sayfalama bağlantıları seçilmez", async () => {
+  const { KAYNAKLAR } = await import("./kaynaklar.mjs");
+  const desen = (id) => KAYNAKLAR.find((k) => k.id === id).desen;
+  const uyar = (id, ornekler) => ornekler.forEach(([u, beklenen]) => assert.equal(desen(id).test(u), beklenen, `${id}: ${u}`));
+  uyar("mcbu-duyurular", [
+    ["https://www.mcbu.edu.tr/Duyuru/bilimsel-alt-yapi-proje-basvurulari-duyurusu", true],
+    ["https://ika.mcbu.edu.tr/Duyuru/hugo-boss-isletmede-mesleki-egitim-kapsaminda-stajyer-ogrenci-talebi", true],
+    ["https://ika.mcbu.edu.tr/Sayfa/iskur", false],
+    ["https://www.mcbu.edu.tr/Arsiv/1/1?page=2&pageSize=10", false],
+  ]);
+});

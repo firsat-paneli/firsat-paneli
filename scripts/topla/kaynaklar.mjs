@@ -11,6 +11,11 @@
 
 const banu = (id, ad, liste, ek = {}) => ({ id, ad, liste, tip: "banu", universite: "BANÜ", sehir: "Bandırma", ...ek });
 
+const mcbu = (id, ad, liste, ek = {}) => ({
+  id, ad, liste, tip: "genel", universite: "MCBÜ", sehir: "Manisa",
+  desen: /^https:\/\/[a-z0-9-]+\.mcbu\.edu\.tr\/Duyuru\/[^/?#]+$/i, ...ek,
+});
+
 export const KAYNAKLAR = [
   banu("banu-duyurular", "BANÜ Duyurular", "https://www.bandirma.edu.tr/tr/www/Duyuru/Liste?k=-1"),
   banu("banu-kagem", "BANÜ Kariyer Merkezi (KAGEM)", "https://kagem.bandirma.edu.tr/tr/kagem/Duyuru/Liste?k=-1"),
@@ -19,6 +24,13 @@ export const KAYNAKLAR = [
   banu("banu-lee", "BANÜ Lisansüstü Eğitim Enstitüsü", "https://lee.bandirma.edu.tr/tr/lee/Duyuru/Liste?k=-1"),
   banu("banu-sksdb", "BANÜ Sağlık, Kültür ve Spor", "https://sksdb.bandirma.edu.tr/tr/sksdb/Duyuru/Liste?k=-1", { okulaOzel: true }),
   banu("banu-oidb", "BANÜ Öğrenci İşleri", "https://oidb.bandirma.edu.tr/tr/oidb/Duyuru/Liste?k=-1", { okulaOzel: true }),
+
+  // Manisa Celal Bayar Üniversitesi: bütün birimler aynı sistem; duyuru adresi <birim>.mcbu.edu.tr/Duyuru/<ad>
+  mcbu("mcbu-duyurular", "MCBÜ Duyurular", "https://www.mcbu.edu.tr/Arsiv/1/1"),
+  mcbu("mcbu-ika", "MCBÜ İstihdam ve Kariyer", "https://ika.mcbu.edu.tr/", { okulaOzel: true }),
+  mcbu("mcbu-uluslararasi", "MCBÜ Uluslararası İlişkiler (Erasmus)", "https://international.mcbu.edu.tr/", { okulaOzel: true }),
+  mcbu("mcbu-oidb", "MCBÜ Öğrenci İşleri", "https://ogrenciisleri.mcbu.edu.tr/", { okulaOzel: true }),
+  mcbu("mcbu-sks", "MCBÜ Sağlık, Kültür ve Spor", "https://sks.mcbu.edu.tr/", { okulaOzel: true }),
 ];
 
 /** Bir duyurunun yayın tarihinden kaç gün eskisine kadar bakılacağı. */
