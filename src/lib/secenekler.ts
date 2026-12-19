@@ -14,6 +14,16 @@ export const UNIVERSITELER = [
   ...[...KISA_ADLI, ...universiteler.map((u) => ({ deger: u.ad, etiket: u.ad }))].sort((a, b) => a.etiket.localeCompare(b.etiket, "tr")),
   { deger: "Diğer", etiket: "Diğer" },
 ];
+/**
+ * İlan bu üniversitenin mi? Okula özel ilanlarda universite alanı, diğerlerinde kurum adı
+ * ("MCBÜ İstihdam ve Kariyer", "Ege Üniversitesi") bakılır.
+ */
+export function universiteninMi(f: { universite: string; kurum: string | null }, deger: string) {
+  if (f.universite === deger) return true;
+  const etiket = UNIVERSITELER.find((u) => u.deger === deger)?.etiket.replace(/\s*\([^)]*\)$/, "") ?? deger;
+  return !!f.kurum && (f.kurum.startsWith(deger) || f.kurum.startsWith(etiket));
+}
+
 export const ALANLAR = ["Mühendislik", "Bilişim", "Teknoloji", "Fen Bilimleri", "Matematik", "Tıp", "Sağlık Bilimleri", "Hukuk", "Ekonomi", "İşletme", "Sosyal Bilimler", "İletişim", "Eğitim", "Denizcilik", "Güzel Sanatlar", "Diğer"];
 export const SINIFLAR: { deger: number | null; etiket: string }[] = [
   { deger: null, etiket: "Hazırlık" },

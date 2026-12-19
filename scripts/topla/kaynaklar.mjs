@@ -10,6 +10,7 @@
 //   siralama     "numara": listedeki sıra yerine adresin sonundaki numaraya göre (yeniden eskiye) incele
 //   tarihZorunlu true: son başvuru ya da etkinlik tarihi olmayan duyuru alınmaz (haber ağırlıklı siteler)
 //   kartTuru     [desen, tür] çiftleri: liste kartındaki kategori etiketine göre tür
+//   yalnizTurkiye true: yurt dışında düzenlenen / yabancı kurumların ilanları alınmaz (Türkiye işareti aranır)
 //   sinir        kaynaktan en fazla kaç ilan incelensin (varsayılan --sinir, 12)
 
 const banu = (id, ad, liste, ek = {}) => ({ id, ad, liste, tip: "banu", universite: "BANÜ", sehir: "Bandırma", ...ek });
@@ -65,7 +66,7 @@ export const KAYNAKLAR = [
     desen: /^https:\/\/coderspace\.io\/etkinlikler\/(?!(bootcamp|hackathon|hackathon-datathon|datathon|meet-up|web3|yetenek-programi|hiring-challenge|coding-challenge)\/?$)[a-z0-9-]+\/?$/i },
   { id: "techcareer", ad: "Techcareer.net", liste: "https://www.techcareer.net/hackathon", tip: "genel", hepsiIlgili: true, varsayilanTur: "hackathon",
     desen: /^https:\/\/www\.techcareer\.net\/hackathon\/[a-z0-9-]+\/?$/i },
-  { id: "competeradar", ad: "CompeteRadar", liste: "https://www.competeradar.com.tr/yarismalar/hackathon", tip: "genel", hepsiIlgili: true, varsayilanTur: "hackathon", sinir: 20,
+  { id: "competeradar", ad: "CompeteRadar", liste: "https://www.competeradar.com.tr/yarismalar/hackathon", tip: "genel", hepsiIlgili: true, varsayilanTur: "hackathon", sinir: 25, yalnizTurkiye: true,
     desen: /^https:\/\/www\.competeradar\.com\.tr\/yarisma\/[a-z0-9-]+\/?$/i },
 ];
 

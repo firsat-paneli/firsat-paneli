@@ -36,12 +36,12 @@ export function BugunIstemci({ firsatlar, profil, kayitlar }: { firsatlar: Firsa
         <Link href="/firsatlar" className="cam group flex items-center gap-4 rounded-[20px] p-5 transition-transform active:scale-[0.99]">
           <div className="flex-1">
             <div className="text-[28px] font-bold tracking-tight">{uygun.length} fırsat</div>
-            <div className="text-sm text-[var(--ikincil)]">profiline uyuyor ve süresi geçmemiş</div>
+            <div className="text-sm text-[var(--ikincil)]">sana uygun</div>
           </div>
           <ChevronRight className="size-5 text-[var(--soluk)] transition-transform group-hover:translate-x-0.5" />
         </Link>
       ) : (
-        <BosDurum baslik="Sana uygun fırsatları gör" aciklama="Okul, bölüm ve sınıf bilgini ekle; şartlarına uyan ilanları öne çıkaralım.">
+        <BosDurum baslik="Sana uygun fırsatları gör" aciklama="Okul ve bölümünü ekle, uyanları öne çıkaralım.">
           <Link href="/baslangic" className="btn-vurgu inline-flex h-11 items-center rounded-[14px] px-5 font-semibold">Profilini doldur</Link>
         </BosDurum>
       )}
