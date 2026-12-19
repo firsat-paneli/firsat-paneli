@@ -1,11 +1,14 @@
 // Fırsat toplayıcı: üniversite duyurularını ve hackathon sitelerini okur, fırsat bilgisini çıkarır, firsatlar tablosuna yazar.
 //   node index.mjs           -> topla ve yaz (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY gerekir)
 //   node index.mjs --kuru    -> topla, yazmadan sonuçları göster (anahtar gerekmez)
+//   --sabit                  -> yalnızca elle tanımlı kaynaklar (src/lib/universiteler.json'daki otomatik üniversiteler atlanır)
+//   TOPLA_PARALEL=8          -> aynı anda kaç kaynak taransın
 //   --sinir 8                -> her kaynaktan en fazla kaç duyuru incelensin (varsayılan 12)
 import { appendFileSync } from "node:fs";
 import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
 import { detayAyristir, listeAyristir, sayfaGetir } from "./banu.mjs";
 import { genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
+import { listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
 import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir } from "./kural.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
 import { istemci, kaydet } from "./kaydet.mjs";
@@ -13,12 +16,26 @@ import { istemci, kaydet } from "./kaydet.mjs";
 const arg = process.argv.slice(2);
 const KURU = arg.includes("--kuru") || process.env.TOPLA_KURU === "1";
 const SINIR = Number(arg[arg.indexOf("--sinir") + 1]) || 12;
+const SADECE_SABIT = arg.includes("--sabit") || process.env.TOPLA_SABIT === "1"; // otomatik üniversiteleri atla
+const PARALEL = Number(process.env.TOPLA_PARALEL) || 8;
+// Elle tanımlı kaynakları olan üniversitelerin alan adları (otomatik taramaya tekrar girmesin)
+const ELLE_ALANLAR = new Set(["bandirma.edu.tr", "mcbu.edu.tr", "balikesir.edu.tr", "uludag.edu.tr"]);
 const AYRINTI = arg.includes("--ayrinti") || process.env.TOPLA_AYRINTI === "1";
-const ele = (neden, baslik) => { if (AYRINTI) console.log(`  - ${neden}: ${baslik}`); };
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 const bugun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
 const gunFarki = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86_400_000);
 const normal = (s) => s.toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9]/g, "");
+
+/** Üniversite ana sayfası: https://www. olmazsa www'siz, o da olmazsa http denenir. */
+async function anaSayfaGetir(ana) {
+  const u = new URL(ana);
+  const alan = u.hostname.replace(/^www\./, "");
+  let son;
+  for (const aday of [`https://www.${alan}/`, `https://${alan}/`, `http://www.${alan}/`]) {
+    try { return { html: await sayfaGetir(aday, { deneme: 0, sure: 15_000 }), url: aday }; } catch (e) { son = e; }
+  }
+  throw son;
+}
 
 /** Hackathon sitelerinde "duyuru"/"etkinlik" çıkan ilanlar sitenin varsayılan türünü alır. */
 function turSec(kaynak, tur) {
@@ -41,7 +58,7 @@ function satirYap(kaynak, d, k, yz) {
     yer: sec("yer"),
     sehir: sec("sehir"),
     online: sec("online"),
-    universite: yz?.universite ?? (kaynak.okulaOzel && kaynak.universite ? kaynak.universite : "tumu"),
+    universite: yz?.universite ?? (kaynak.universite && (kaynak.okulaOzel || (kaynak.erasmusOkulaOzel && turSec(kaynak, yz?.tur ?? k.tur) === "erasmus")) ? kaynak.universite : "tumu"),
     uygun_bolumler: yz?.uygun_bolumler ?? [],
     uygun_siniflar: yz?.uygun_siniflar ?? [],
     dil_sarti_dil: yz?.dil_sarti_dil ?? null,
@@ -77,16 +94,35 @@ async function main() {
 
   const satirlar = [], basliklar = new Set(), adresler = new Set(), ozet = [];
   const ornekGosterildi = new Set();
-  for (const kaynak of KAYNAKLAR) {
+  /** Bir kaynağı tarar. Çıktı kaynak bitince toplu yazılır (kaynaklar paralel işlendiği için karışmasın). */
+  async function kaynakIsle(kaynak) {
+    const cikti = [];
+    const yaz = (s) => cikti.push(s);
+    const ele = (neden, baslik) => { if (AYRINTI) yaz(`  - ${neden}: ${baslik}`); };
+    const getir = (url) => sayfaGetir(url, kaynak.otomatik ? { deneme: 0, sure: 12_000 } : undefined);
     let liste;
     try {
-      liste = kaynak.tip === "genel"
-        ? genelListe(await sayfaGetir(kaynak.liste), kaynak.liste, kaynak.desen)
-        : listeAyristir(await sayfaGetir(kaynak.liste), kaynak.liste);
+      if (kaynak.otomatik) {
+        // Ana sayfayı aç, duyuru listesini bul; bulunamazsa ana sayfadaki duyuru bağlantıları kullanılır
+        const { html, url } = await anaSayfaGetir(kaynak.ana);
+        const listeUrl = listeSayfasiBul(html, url, kaynak.alan);
+        liste = genelListe(html, url, kaynak.desen);
+        if (listeUrl) {
+          try {
+            const l2 = genelListe(await getir(listeUrl), listeUrl, kaynak.desen);
+            if (l2.length) liste = [...l2, ...liste.filter((o) => !l2.some((x) => x.url === o.url))];
+          } catch (e) { yaz(`  ! liste sayfası (${listeUrl}): ${e.message}`); }
+        }
+        if (AYRINTI) yaz(`  · liste: ${listeUrl ?? "(bulunamadı, ana sayfa)"} · ${liste.length} ilan bağlantısı`);
+      } else {
+        liste = kaynak.tip === "genel"
+          ? genelListe(await getir(kaynak.liste), kaynak.liste, kaynak.desen)
+          : listeAyristir(await getir(kaynak.liste), kaynak.liste);
+      }
     } catch (e) {
-      console.log(`✗ ${kaynak.ad}: ${e.message}`);
+      yaz(`✗ ${kaynak.ad}: ${e.message}`);
       ozet.push([kaynak.ad, "hata", 0]);
-      continue;
+      return cikti;
     }
     let alinan = 0;
     // Numaralı adreslerde (…-101448) büyük numara daha yeni ilandır: önce onlara bakılır
@@ -100,8 +136,8 @@ async function main() {
       let d;
       try {
         if (kaynak.tip === "genel") {
-          const detay = genelDetay(await sayfaGetir(oge.url), oge.url, oge.baslik);
-          if (AYRINTI && !ornekGosterildi.has(kaynak.id)) { ornekGosterildi.add(kaynak.id); console.log(`  · örnek metin (${oge.baslik}): ${detay.metin.slice(0, 400).replace(/\n/g, " ¶ ")}`); }
+          const detay = genelDetay(await getir(oge.url), oge.url, oge.baslik);
+          if (AYRINTI && !ornekGosterildi.has(kaynak.id)) { ornekGosterildi.add(kaynak.id); yaz(`  · örnek metin (${oge.baslik}): ${detay.metin.slice(0, 400).replace(/\n/g, " ¶ ")}`); }
           if (detay.kapandi) { ele("başvurular kapandı (detay)", oge.baslik); continue; }
           // Listedeki başlık genellikle daha düzgündür; kısaltılmışsa sayfadakini kullan
           const baslik = oge.baslik.length >= 10 && !/(\.\.\.|…)$/.test(oge.baslik) ? oge.baslik : detay.baslik || oge.baslik;
@@ -112,11 +148,11 @@ async function main() {
           if (!detay.baslikBulundu) ele("ilan başlığı sayfada yok, yalnızca kart metni kullanılıyor", oge.baslik);
           d = { ...oge, baslik, metin: ingilizceyiCevir(metin), baglantilar: detay.baslikBulundu ? detay.baglantilar : [], yayin: oge.yayin ?? detay.yayin };
         } else {
-          const detay = detayAyristir(await sayfaGetir(oge.url), oge.url, oge.baslik);
+          const detay = detayAyristir(await getir(oge.url), oge.url, oge.baslik);
           d = { ...oge, baslik: detay.baslik || oge.baslik, metin: detay.metin || oge.ozet, baglantilar: detay.baglantilar };
         }
       } catch (e) {
-        console.log(`  ! ${oge.baslik}: ${e.message}`);
+        yaz(`  ! ${oge.baslik}: ${e.message}`);
         continue;
       }
       await bekle(400);
@@ -127,7 +163,7 @@ async function main() {
       const k = kuralIleAyristir(girdi);
       let yz = null;
       if (yzAcik()) {
-        try { yz = await yzIleAyristir(girdi); } catch (e) { console.log(`  ! YZ: ${e.message} (kural sonucu kullanılıyor)`); }
+        try { yz = await yzIleAyristir(girdi); } catch (e) { yaz(`  ! YZ: ${e.message} (kural sonucu kullanılıyor)`); }
         if (yz && !yz.ilgili) { ele("YZ: ilgisiz", d.baslik); continue; }
       }
       const satir = satirYap(kaynak, d, k, yz);
@@ -139,11 +175,26 @@ async function main() {
       adresler.add(oge.url);
       satirlar.push(satir);
       alinan++;
-      console.log(`  + [${satir.tur}] ${satir.baslik} · son: ${satir.son_basvuru_tarihi ?? "Belirsiz"} · gün: ${satir.etkinlik_tarihi ?? "-"}${AYRINTI ? ` · ${d.url}` : ""}`);
+      yaz(`  + [${satir.tur}] ${satir.baslik} · son: ${satir.son_basvuru_tarihi ?? "Belirsiz"} · gün: ${satir.etkinlik_tarihi ?? "-"}${AYRINTI ? ` · ${d.url}` : ""}`);
     }
-    console.log(`✓ ${kaynak.ad}: ${liste.length} duyuru, ${alinan} fırsat`);
+    yaz(`✓ ${kaynak.ad}: ${liste.length} duyuru, ${alinan} fırsat`);
     ozet.push([kaynak.ad, liste.length, alinan]);
+    return cikti;
   }
+
+  // Sabit kaynaklar + listedeki bütün üniversiteler (elle tanımlı olanlar hariç); aynı anda PARALEL kaynak
+  const elle = new Set(KAYNAKLAR.map((k) => k.universite).filter(Boolean));
+  const otomatikler = SADECE_SABIT ? [] : universiteListesi().filter((u) => !elle.has(u.ad) && !ELLE_ALANLAR.has(u.alan)).map((u) => ({ ...otomatikKaynak(u), alan: u.alan }));
+  const tumKaynaklar = [...KAYNAKLAR, ...otomatikler];
+  console.log(`${KAYNAKLAR.length} sabit kaynak, ${otomatikler.length} üniversite (otomatik)`);
+  let sira = 0;
+  await Promise.all(Array.from({ length: PARALEL }, async () => {
+    while (sira < tumKaynaklar.length) {
+      const kaynak = tumKaynaklar[sira++];
+      const cikti = await kaynakIsle(kaynak);
+      if (cikti.length) console.log(cikti.join("\n"));
+    }
+  }));
 
   let sonuc = { yazilan: 0, atlanan: 0 };
   if (sb) {
@@ -160,7 +211,7 @@ async function main() {
       ...satirlar.map((s) => `| ${s.tur} | [${s.baslik.replace(/\|/g, "/")}](${s.detay_linki}) | ${s.son_basvuru_tarihi ?? "Belirsiz"} | ${s.etkinlik_tarihi ?? "-"} |`)].join("\n");
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
   }
-  if (ozet.every((o) => o[1] === "hata")) process.exit(1);
+  if (ozet.filter((o) => o[1] !== "hata").length === 0) process.exit(1);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
