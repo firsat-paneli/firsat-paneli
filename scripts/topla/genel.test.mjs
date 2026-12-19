@@ -143,7 +143,7 @@ test("başlık temizliği ve kenar çubuğu tarihleri", async () => {
 });
 
 test("liste: boş başlıklı bağlantı hata vermez, kart metnindeki tarih ayrılır", () => {
-  const html = `<div><a href="/etkinlikler/bos/"><img></a><a href="/etkinlikler/bos/"><span>ARA</span><span>17</span><span>2026</span><b>Gerçek Başlık Burada</b></a></div>`;
+  const html = `<div><a href="/etkinlikler/bos/"></a></div><div><a href="/etkinlikler/bos/"><img></a><a href="/etkinlikler/bos/"><span>ARA</span><span>17</span><span>2026</span><b>Gerçek Başlık Burada</b></a></div>`;
   const l = genelListe(html, "https://coderspace.io/etkinlikler", /coderspace\.io\/etkinlikler\/[a-z0-9-]+\/?$/);
   assert.equal(l.length, 1);
   assert.equal(l[0].baslik, "Gerçek Başlık Burada");

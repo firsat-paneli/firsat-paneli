@@ -101,7 +101,7 @@ export function genelListe(html, tabanUrl, desen) {
       url: adres,
       yayin: adrestenTarih(adres) ?? yayinTarihi(kutuMetni) ?? onceki?.yayin ?? null,
       kapandi: KAPANDI.test(kutuMetni) || !!onceki?.kapandi,
-      ozet: kutuMetni.length > (onceki?.ozet.length ?? 0) ? kutuMetni.slice(0, 500) : onceki.ozet,
+      ozet: onceki && onceki.ozet.length >= kutuMetni.length ? onceki.ozet : kutuMetni.slice(0, 500),
     };
     sonuc.set(adres, oge);
   });
