@@ -68,3 +68,7 @@ test("tür: yüksek lisans ve burs", () => {
   assert.equal(turBul("2026-2027 Bahar Yarıyılı Lisansüstü Başvuruları", "Yüksek lisans programlarına öğrenci alımı başvuruları", "banu-lee"), "yukseklisans");
   assert.equal(turBul("TEV Burs Başvuruları Açıldı", "", "banu-duyurular"), "burs");
 });
+
+test("sonuç duyuruları fırsat sayılmaz", () => {
+  assert.equal(ilgiliMi("Yeterlik (Muafiyet) Sınavı Sonuçları", "sınav sonuçları"), false);
+});

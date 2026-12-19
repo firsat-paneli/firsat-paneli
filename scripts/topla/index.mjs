@@ -12,6 +12,8 @@ import { istemci, kaydet } from "./kaydet.mjs";
 const arg = process.argv.slice(2);
 const KURU = arg.includes("--kuru") || process.env.TOPLA_KURU === "1";
 const SINIR = Number(arg[arg.indexOf("--sinir") + 1]) || 12;
+const AYRINTI = arg.includes("--ayrinti") || process.env.TOPLA_AYRINTI === "1";
+const ele = (neden, baslik) => { if (AYRINTI) console.log(`  - ${neden}: ${baslik}`); };
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 const bugun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
 const gunFarki = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86_400_000);
@@ -76,9 +78,9 @@ async function main() {
     }
     let alinan = 0;
     for (const oge of liste.slice(0, SINIR)) {
-      if (oge.yayin && gunFarki(bugun, oge.yayin) > EN_ESKI_GUN) continue;
-      if (basliklar.has(normal(oge.baslik))) continue;
-      if (!ilgiliMi(oge.baslik, oge.ozet)) continue;
+      if (oge.yayin && gunFarki(bugun, oge.yayin) > EN_ESKI_GUN) { ele("eski", oge.baslik); continue; }
+      if (basliklar.has(normal(oge.baslik))) { ele("tekrar", oge.baslik); continue; }
+      if (!ilgiliMi(oge.baslik, oge.ozet)) { ele("ilgisiz (liste)", oge.baslik); continue; }
       let d;
       try {
         const detay = detayAyristir(await sayfaGetir(oge.url), oge.url);
@@ -88,20 +90,20 @@ async function main() {
         continue;
       }
       await bekle(400);
-      if (!ilgiliMi(d.baslik, d.metin)) continue;
+      if (!ilgiliMi(d.baslik, d.metin)) { ele("ilgisiz (detay)", d.baslik); continue; }
       const girdi = { baslik: d.baslik, metin: d.metin, yayin: d.yayin, baglantilar: d.baglantilar, kaynakId: kaynak.id, kaynakAd: kaynak.ad };
       const k = kuralIleAyristir(girdi);
       let yz = null;
       if (yzAcik()) {
         try { yz = await yzIleAyristir(girdi); } catch (e) { console.log(`  ! YZ: ${e.message} (kural sonucu kullanılıyor)`); }
-        if (yz && !yz.ilgili) continue;
+        if (yz && !yz.ilgili) { ele("YZ: ilgisiz", d.baslik); continue; }
       }
       const satir = satirYap(kaynak, d, k, yz);
-      if (!guncelMi(satir, d.yayin)) continue;
+      if (!guncelMi(satir, d.yayin)) { ele(`güncel değil (son ${satir.son_basvuru_tarihi ?? "-"}, gün ${satir.etkinlik_tarihi ?? "-"}, yayın ${d.yayin})`, d.baslik); continue; }
       basliklar.add(normal(oge.baslik));
       satirlar.push(satir);
       alinan++;
-      console.log(`  + [${satir.tur}] ${satir.baslik} · son: ${satir.son_basvuru_tarihi ?? "Belirsiz"} · gün: ${satir.etkinlik_tarihi ?? "-"}`);
+      console.log(`  + [${satir.tur}] ${satir.baslik} · son: ${satir.son_basvuru_tarihi ?? "Belirsiz"} · gün: ${satir.etkinlik_tarihi ?? "-"}${AYRINTI ? ` · ${d.url}` : ""}`);
     }
     console.log(`✓ ${kaynak.ad}: ${liste.length} duyuru, ${alinan} fırsat`);
     ozet.push([kaynak.ad, liste.length, alinan]);
