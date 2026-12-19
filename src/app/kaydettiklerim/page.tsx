@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { HataKutusu, SayfaBasligi } from "@/components/tasarim/Sayfa";
 import { BildirimDurumu } from "@/components/BildirimDurumu";
 import { KaydettiklerimIstemci, type KayitliFirsat } from "@/components/kayit/KaydettiklerimIstemci";
 
@@ -10,16 +11,16 @@ async function Icerik() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return <KaydettiklerimIstemci kayitlar={[]} />;
   const { data, error } = await supabase.from("kaydedilenler").select("*, firsatlar(*)").eq("ogrenci_id", user.id);
-  if (error) return <p className="text-red-600">Kayıtlar alınamadı: {error.message}</p>;
+  if (error) return <HataKutusu>Kayıtlar alınamadı: {error.message}</HataKutusu>;
   return <KaydettiklerimIstemci kayitlar={(data ?? []) as KayitliFirsat[]} />;
 }
 
 export default function Kaydettiklerim() {
   return (
-    <main className="space-y-4">
-      <h1 className="text-2xl font-bold">Kaydettiklerim</h1>
+    <main className="sayfa-gir">
+      <SayfaBasligi baslik="Kaydettiklerim" alt="Başvurularını ve son tarihleri tek yerden takip et." />
       <BildirimDurumu />
-      <Suspense fallback={<p>Yükleniyor…</p>}>
+      <Suspense fallback={<div className="cam h-64 animate-pulse rounded-[20px]" aria-label="Yükleniyor" />}>
         <Icerik />
       </Suspense>
     </main>

@@ -3,14 +3,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Button } from "@/components/ui/button";
+import { ArrowUpRight, ChevronLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { profilGetir } from "@/lib/profil";
-import { TurRozeti } from "@/components/TurRozeti";
 import { KaydetButonu } from "@/components/KaydetButonu";
 import { SonTarihKutusu } from "@/components/detay/SonTarihKutusu";
 import { UygunlukKutusu } from "@/components/detay/UygunlukKutusu";
-import { basvuruAcilisYazisi, konumYazisi, tarihYaz } from "@/lib/yardimcilar";
+import { TurEtiketi } from "@/components/tasarim/tur";
+import { konumYazisi, tarihYaz } from "@/lib/yardimcilar";
+import { KURUM_TIPI_ETIKET, SEVIYE_ETIKET } from "@/lib/seviye";
 import type { Firsat } from "@/lib/tipler";
 
 type Props = { params: Promise<{ id: string }> };
@@ -28,8 +29,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: f?.baslik ?? "Fırsat bulunamadı" };
 }
 
-function Bilgi({ ad, deger }: { ad: string; deger: string }) {
-  return <li><span className="text-muted-foreground">{ad}: </span>{deger}</li>;
+function Bilgi({ ad, deger }: { ad: string; deger: string | null }) {
+  return (
+    <li className="flex justify-between gap-4 px-4 py-3 text-[15px]">
+      <span className="shrink-0 text-[var(--ikincil)]">{ad}</span>
+      <span className="text-right font-medium">{deger ?? <span className="belirsiz font-normal">Belirsiz</span>}</span>
+    </li>
+  );
+}
+
+function GeriDugmesi() {
+  return (
+    <Link href="/firsatlar" aria-label="Fırsatlara dön" className="cam flex size-11 items-center justify-center rounded-full transition-transform active:scale-90">
+      <ChevronLeft className="size-[22px]" />
+    </Link>
+  );
 }
 
 async function Detay({ params }: Props) {
@@ -47,52 +61,68 @@ async function Detay({ params }: Props) {
   }
   const siniflar = f.uygun_siniflar.length ? f.uygun_siniflar.map((n) => `${n}.`).join(", ").replace(/, ([^,]*)$/, " ve $1") + " sınıf" : "Herkes";
   const dil = !f.dil_sarti_dil ? "Yok" : `${f.dil_sarti_dil} (seviye: ${f.dil_sarti_seviye ?? "Belirsiz"})`;
+  const konum = konumYazisi(f);
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-1">
-        <TurRozeti tur={f.tur} />
-        <h1 className="text-2xl font-bold">{f.baslik}</h1>
-        {f.kurum && <p className="text-muted-foreground">{f.kurum}</p>}
+    <>
+      <div className="flex items-center justify-between">
+        <GeriDugmesi />
+        <KaydetButonu firsatId={f.id} kayitliMi={kayitliMi} gorunum="cam" baslik={f.baslik} />
       </div>
-      <SonTarihKutusu tarih={f.son_basvuru_tarihi} />
-      <section>
-        <h2 className="mb-1 font-semibold">Bilgiler</h2>
-        <ul className="space-y-1 text-sm">
-          <Bilgi ad="Başvuru başlangıcı" deger={tarihYaz(f.basvuru_baslangic_tarihi) + (basvuruAcilisYazisi(f) ? ` (${basvuruAcilisYazisi(f)})` : "")} />
-          {f.etkinlik_tarihi && <Bilgi ad={f.tur === "sinav" ? "Sınav tarihi" : "Etkinlik tarihi"} deger={tarihYaz(f.etkinlik_tarihi)} />}
-          <Bilgi ad="Konum" deger={konumYazisi(f)} />
-          <Bilgi ad="Yer" deger={f.yer ?? "Belirsiz"} />
+
+      <div className="mt-5">
+        <TurEtiketi tur={f.tur} />
+        <h1 className="mt-1.5 text-[26px] leading-tight font-bold tracking-tight md:text-[34px]">{f.baslik}</h1>
+        {f.kurum && <p className="mt-1 text-[15px] text-[var(--ikincil)]">{f.kurum}</p>}
+      </div>
+
+      <SonTarihKutusu firsat={f} />
+      <UygunlukKutusu firsat={f} profil={profil} />
+
+      <section className="mt-7">
+        <h2 className="mb-2 text-lg font-semibold tracking-tight">Açıklama</h2>
+        <p className="leading-relaxed text-slate-700">{f.aciklama ?? <span className="belirsiz">Açıklama: Belirsiz</span>}</p>
+      </section>
+
+      <section className="mt-7">
+        <h2 className="mb-3 text-lg font-semibold tracking-tight">Bilgiler</h2>
+        <ul className="cam divide-y divide-slate-900/5 overflow-hidden rounded-[20px]">
+          <Bilgi ad="Konum" deger={konum.includes("elirsiz") ? null : konum} />
+          <Bilgi ad="Yer" deger={f.yer} />
+          {!!f.seviyeler?.length && <Bilgi ad="Öğrenim seviyesi" deger={f.seviyeler.map((s) => SEVIYE_ETIKET[s]).join(", ")} />}
+          {(f.tur === "kadro" || f.tur === "yukseklisans") && <Bilgi ad="Sınav şartı" deger={f.sinav_sarti ?? null} />}
+          {f.kurum_tipi && <Bilgi ad="Kurum tipi" deger={KURUM_TIPI_ETIKET[f.kurum_tipi]} />}
           <Bilgi ad="Uygun bölümler" deger={f.uygun_bolumler.length ? f.uygun_bolumler.join(", ") : "Herkes"} />
           <Bilgi ad="Uygun sınıflar" deger={siniflar} />
           <Bilgi ad="Okul" deger={f.universite === "tumu" ? "Tüm üniversiteler" : f.universite} />
           <Bilgi ad="Dil şartı" deger={dil} />
         </ul>
       </section>
-      <UygunlukKutusu firsat={f} profil={profil} />
-      <section>
-        <h2 className="mb-1 font-semibold">Açıklama</h2>
-        <p className="text-sm">{f.aciklama ?? "Açıklama: Belirsiz"}</p>
-      </section>
-      <div className="flex flex-col gap-2">
-        <KaydetButonu firsatId={f.id} kayitliMi={kayitliMi} gorunum="dugme" />
-        <Button asChild variant="outline"><a href={f.detay_linki} target="_blank" rel="noopener noreferrer">Detaylar</a></Button>
-        {f.basvuru_linki ? (
-          <Button asChild><a href={f.basvuru_linki} target="_blank" rel="noopener noreferrer">Başvuruya git</a></Button>
-        ) : (
-          <p className="text-center text-sm text-muted-foreground">Başvuru adresi: Belirsiz</p>
-        )}
+
+      <p className="mt-5 text-xs text-[var(--soluk)]">Kaynak: {f.kaynak_id ?? "Belirsiz"} · Son kontrol: {tarihYaz(f.son_kontrol_tarihi)}</p>
+
+      <div className="cam-bar fixed inset-x-0 bottom-0 z-30 border-t border-white/70 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] md:sticky md:bottom-4 md:mt-8 md:rounded-[20px] md:border md:p-3 md:shadow-[0_10px_30px_-14px_rgba(15,23,42,0.3)]">
+        <div className="mx-auto flex max-w-[760px] gap-3">
+          <a href={f.detay_linki} target="_blank" rel="noopener noreferrer"
+            className="cam flex h-12 flex-1 items-center justify-center rounded-[14px] font-semibold transition-transform active:scale-[0.98]">Detaylar</a>
+          {f.basvuru_linki ? (
+            <a href={f.basvuru_linki} target="_blank" rel="noopener noreferrer"
+              className="btn-vurgu flex h-12 flex-[1.6] items-center justify-center gap-1.5 rounded-[14px] font-semibold">
+              Başvuruya git<ArrowUpRight className="size-4" aria-hidden />
+            </a>
+          ) : (
+            <span className="belirsiz flex h-12 flex-[1.6] items-center justify-center rounded-[14px] border border-dashed border-slate-300 text-sm">Başvuru adresi: Belirsiz</span>
+          )}
+        </div>
       </div>
-      <p className="text-xs text-muted-foreground">Kaynak: {f.kaynak_id ?? "Belirsiz"} · Son kontrol: {tarihYaz(f.son_kontrol_tarihi)}</p>
-    </div>
+    </>
   );
 }
 
 export default function FirsatSayfasi(props: Props) {
   return (
-    <main className="space-y-4">
-      <Link href="/" className="text-sm text-muted-foreground">← Geri</Link>
-      <Suspense fallback={<p>Yükleniyor…</p>}>
+    <main className="ileri-gir mx-auto max-w-[760px] pb-24 md:pb-0">
+      <Suspense fallback={<div className="flex items-center justify-between"><GeriDugmesi /></div>}>
         <Detay params={props.params} />
       </Suspense>
     </main>

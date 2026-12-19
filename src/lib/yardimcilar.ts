@@ -4,6 +4,7 @@ export const TUR_ETIKET: Record<FirsatTuru, string> = {
   erasmus: "Erasmus", staj: "Staj", hackathon: "Hackathon",
   burs: "Burs", yarisma: "Yarışma", etkinlik: "Etkinlik",
   sinav: "Sınav", duyuru: "Duyuru",
+  kadro: "Akademik kadro", yukseklisans: "Yüksek lisans",
 };
 
 export const TUR_RENK: Record<FirsatTuru, string> = {
@@ -15,6 +16,8 @@ export const TUR_RENK: Record<FirsatTuru, string> = {
   etkinlik: "bg-teal-100 text-teal-800",
   sinav: "bg-red-100 text-red-800",
   duyuru: "bg-gray-100 text-gray-800",
+  kadro: "bg-violet-100 text-violet-800",
+  yukseklisans: "bg-indigo-100 text-indigo-800",
 };
 
 const SEVIYE_SIRASI: CefrSeviye[] = ["A1", "A2", "B1", "B2", "C1", "C2"];

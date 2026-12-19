@@ -6,9 +6,8 @@ import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { profilSatiriGarantile } from "@/lib/kullanici";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 
-export function KaydetButonu({ firsatId, kayitliMi, gorunum = "simge" }: { firsatId: string; kayitliMi: boolean; gorunum?: "simge" | "dugme" }) {
+export function KaydetButonu({ firsatId, kayitliMi, gorunum = "simge", baslik }: { firsatId: string; kayitliMi: boolean; gorunum?: "simge" | "cam"; baslik?: string }) {
   const router = useRouter();
   const [kayitli, setKayitli] = useState(kayitliMi);
   const [bekliyor, setBekliyor] = useState(false);
@@ -36,19 +35,13 @@ export function KaydetButonu({ firsatId, kayitliMi, gorunum = "simge" }: { firsa
     }
   }
 
-  if (gorunum === "dugme") {
-    return (
-      <Button type="button" variant="secondary" onClick={tikla} disabled={bekliyor}>
-        <Bookmark className={cn("size-4", kayitli && "fill-current")} />
-        {kayitli ? "Kaydedildi" : "Kaydet"}
-      </Button>
-    );
-  }
-
+  const etiket = (kayitli ? "Kaydedilenlerden çıkar" : "Kaydet") + (baslik ? `: ${baslik}` : "");
   return (
-    <button type="button" onClick={tikla} disabled={bekliyor} aria-label={kayitli ? "Kaydedilenlerden çıkar" : "Kaydet"}
-      className="rounded-full p-1 hover:bg-muted disabled:opacity-50">
-      <Bookmark className={cn("size-5", kayitli && "fill-current")} />
+    <button type="button" onClick={tikla} disabled={bekliyor} aria-pressed={kayitli} aria-label={etiket}
+      className={cn("inline-flex items-center justify-center rounded-full transition-[transform,background] duration-200 active:scale-90 disabled:opacity-60",
+        gorunum === "cam" ? "cam size-11 text-[var(--metin)]" : "size-10 text-[var(--ikincil)] hover:bg-slate-900/5",
+        kayitli && "text-[var(--vurgu)]")}>
+      <Bookmark className={cn("size-[19px]", kayitli && "fill-current")} strokeWidth={1.9} />
     </button>
   );
 }

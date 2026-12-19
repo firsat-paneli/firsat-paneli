@@ -10,6 +10,7 @@ const NOKTA: Record<FirsatTuru, string> = {
   erasmus: "after:bg-blue-500", staj: "after:bg-green-500", hackathon: "after:bg-purple-500",
   burs: "after:bg-yellow-500", yarisma: "after:bg-pink-500", etkinlik: "after:bg-teal-500",
   sinav: "after:bg-red-500", duyuru: "after:bg-gray-500",
+  kadro: "after:bg-violet-500", yukseklisans: "after:bg-sky-500",
 };
 
 function gun(tarih: string) {
@@ -37,13 +38,13 @@ export function KayitTakvimi({ kayitlar }: { kayitlar: KayitliFirsat[] }) {
 
   return (
     <div className="space-y-3">
-      <Calendar mode="single" selected={secili} onSelect={setSecili} locale={tr}
-        modifiers={modifiers} modifiersClassNames={modifiersClassNames} className="mx-auto rounded-lg border" />
+      <div className="cam rounded-[20px] p-2 md:max-w-sm"><Calendar mode="single" selected={secili} onSelect={setSecili} locale={tr}
+        modifiers={modifiers} modifiersClassNames={modifiersClassNames} className="mx-auto rounded-[16px] bg-transparent" /></div>
       {!secili ? (
         <p className="text-sm text-muted-foreground">Bir güne dokun, o günün son başvurularını gör</p>
       ) : oGun.length ? (
-        <ul className="space-y-1">
-          {oGun.map((k) => <li key={k.firsat_id}><Link href={`/firsat/${k.firsat_id}`} className="underline">{k.firsatlar.baslik}</Link></li>)}
+        <ul className="cam divide-y divide-slate-900/5 overflow-hidden rounded-[20px]">
+          {oGun.map((k) => <li key={k.firsat_id}><Link href={`/firsat/${k.firsat_id}`} className="block px-4 py-3 font-semibold hover:bg-white/50">{k.firsatlar.baslik}</Link></li>)}
         </ul>
       ) : (
         <p className="text-sm text-muted-foreground">Bu gün son başvurusu olan kayıt yok</p>

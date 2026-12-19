@@ -1,4 +1,6 @@
-export type FirsatTuru = "erasmus" | "staj" | "hackathon" | "burs" | "yarisma" | "etkinlik" | "sinav" | "duyuru";
+export type FirsatTuru = "erasmus" | "staj" | "hackathon" | "burs" | "yarisma" | "etkinlik" | "sinav" | "duyuru" | "kadro" | "yukseklisans";
+export type OgrenimDurumu = "onlisans" | "lisans" | "mezun" | "yukseklisans" | "doktora";
+export type KurumTipi = "devlet_universitesi" | "vakif_universitesi" | "kamu" | "ozel_sektor" | "vakif_dernek" | "diger";
 export type CefrSeviye = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 export type KayitDurumu = "kaydedildi" | "basvurdum" | "sonuc_bekliyor";
 
@@ -10,6 +12,8 @@ export interface Firsat {
   uygun_bolumler: string[]; uygun_siniflar: number[];
   dil_sarti_dil: string | null; dil_sarti_seviye: CefrSeviye | null;
   kaynak_id: string | null; son_kontrol_tarihi: string | null;
+  // supabase/01-kadro-yukseklisans-sema.sql çalıştırılmadan bu alanlar gelmez
+  seviyeler?: OgrenimDurumu[] | null; kurum_tipi?: KurumTipi | null; sinav_sarti?: string | null;
 }
 
 export interface Profil {
@@ -17,6 +21,7 @@ export interface Profil {
   sinif: number | null; sehir: string | null; ilgi_alanlari: FirsatTuru[];
   dil: string | null; dil_seviyesi: CefrSeviye | null;
   hatirlatma_tercihi: "eposta" | "tarayici" | "kapali";
+  ogrenim_durumu?: OgrenimDurumu | null;
 }
 
 export interface Kayit {
