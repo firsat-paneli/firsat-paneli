@@ -16,6 +16,11 @@ const mcbu = (id, ad, liste, ek = {}) => ({
   desen: /^https:\/\/[a-z0-9-]+\.mcbu\.edu\.tr\/Duyuru\/[^/?#]+$/i, ...ek,
 });
 
+const baun = (id, ad, liste, ek = {}) => ({
+  id, ad, liste, tip: "genel", universite: "BAÜN", sehir: "Balıkesir",
+  desen: /^https:\/\/([a-z0-9-]+\.)?balikesir\.edu\.tr\/duyurular\/[a-z0-9-]+-\d{12}\/?$/i, ...ek,
+});
+
 export const KAYNAKLAR = [
   banu("banu-duyurular", "BANÜ Duyurular", "https://www.bandirma.edu.tr/tr/www/Duyuru/Liste?k=-1"),
   banu("banu-kagem", "BANÜ Kariyer Merkezi (KAGEM)", "https://kagem.bandirma.edu.tr/tr/kagem/Duyuru/Liste?k=-1"),
@@ -31,6 +36,13 @@ export const KAYNAKLAR = [
   mcbu("mcbu-uluslararasi", "MCBÜ Uluslararası İlişkiler (Erasmus)", "https://international.mcbu.edu.tr/", { okulaOzel: true }),
   mcbu("mcbu-oidb", "MCBÜ Öğrenci İşleri", "https://ogrenciisleri.mcbu.edu.tr/", { okulaOzel: true }),
   mcbu("mcbu-sks", "MCBÜ Sağlık, Kültür ve Spor", "https://sks.mcbu.edu.tr/", { okulaOzel: true }),
+
+  // Balıkesir Üniversitesi: duyuru adresi <birim>.balikesir.edu.tr/duyurular/<ad>-<YYYYAAGGSSDD>
+  baun("baun-duyurular", "Balıkesir Üniversitesi Duyurular", "https://balikesir.edu.tr/duyurular", { sinir: 15 }),
+  baun("baun-kariyer", "Balıkesir Üniversitesi Kariyer Merkezi", "https://kariyer.balikesir.edu.tr/duyurular"),
+  baun("baun-uluslararasi", "Balıkesir Üniversitesi Uluslararası İlişkiler (Erasmus)", "https://ulaum.balikesir.edu.tr/duyurular", { okulaOzel: true }),
+  baun("baun-oidb", "Balıkesir Üniversitesi Öğrenci İşleri", "https://oidb.balikesir.edu.tr/duyurular", { okulaOzel: true }),
+  baun("baun-sks", "Balıkesir Üniversitesi Sağlık, Kültür ve Spor", "https://sks.balikesir.edu.tr/duyurular", { okulaOzel: true }),
 ];
 
 /** Bir duyurunun yayın tarihinden kaç gün eskisine kadar bakılacağı. */

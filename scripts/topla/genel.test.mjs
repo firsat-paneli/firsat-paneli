@@ -88,4 +88,10 @@ test("kaynak desenleri: ilan bağlantıları seçilir, menü ve sayfalama bağla
     ["https://ika.mcbu.edu.tr/Sayfa/iskur", false],
     ["https://www.mcbu.edu.tr/Arsiv/1/1?page=2&pageSize=10", false],
   ]);
+  uyar("baun-duyurular", [
+    ["https://kariyer.balikesir.edu.tr/duyurular/sisecam-ilk-adim-myo-staj-programi-202611301555", true],
+    ["https://balikesir.edu.tr/duyurular/erasmus-personel-hareketliligi-202612030836", true],
+    ["https://balikesir.edu.tr/duyurular?page=2", false],
+    ["https://library.balikesir.edu.tr/blog-detay?id=36", false],
+  ]);
 });
