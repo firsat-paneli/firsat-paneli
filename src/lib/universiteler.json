@@ -1,0 +1,1172 @@
+[
+ {
+  "ad": "Adana Alparslan Türkeş Bilim ve Teknoloji Üniversitesi",
+  "sehir": "Adana",
+  "alan": "atu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Çukurova Üniversitesi",
+  "sehir": "Adana",
+  "alan": "cu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Adıyaman Üniversitesi",
+  "sehir": "Adıyaman",
+  "alan": "adiyaman.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Afyon Kocatepe Üniversitesi",
+  "sehir": "Afyonkarahisar",
+  "alan": "aku.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Afyonkarahisar Sağlık Bilimleri Üniversitesi",
+  "sehir": "Afyonkarahisar",
+  "alan": "afsu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Ağrı İbrahim Çeçen Üniversitesi",
+  "sehir": "Ağrı",
+  "alan": "agri.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Aksaray Üniversitesi",
+  "sehir": "Aksaray",
+  "alan": "aksaray.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Amasya Üniversitesi",
+  "sehir": "Amasya",
+  "alan": "amasya.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Ankara Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "ankara.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Ankara Hacı Bayram Veli Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "hbv.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Ankara Müzik ve Güzel Sanatlar Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "mgu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Ankara Sosyal Bilimler Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "asbu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Ankara Yıldırım Beyazıt Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "aybu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Gazi Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "gazi.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Hacettepe Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "hacettepe.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Orta Doğu Teknik Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "metu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Sağlık Bilimleri Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "sbu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Akdeniz Üniversitesi",
+  "sehir": "Antalya",
+  "alan": "akdeniz.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Alanya Alaaddin Keykubat Üniversitesi",
+  "sehir": "Antalya",
+  "alan": "alanya.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Ardahan Üniversitesi",
+  "sehir": "Ardahan",
+  "alan": "ardahan.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Artvin Çoruh Üniversitesi",
+  "sehir": "Artvin",
+  "alan": "artvin.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Aydın Adnan Menderes Üniversitesi",
+  "sehir": "Aydın",
+  "alan": "adu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Bartın Üniversitesi",
+  "sehir": "Bartın",
+  "alan": "bartin.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Batman Üniversitesi",
+  "sehir": "Batman",
+  "alan": "batman.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Bayburt Üniversitesi",
+  "sehir": "Bayburt",
+  "alan": "bayburt.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Bilecik Şeyh Edebali Üniversitesi",
+  "sehir": "Bilecik",
+  "alan": "bilecik.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Bingöl Üniversitesi",
+  "sehir": "Bingöl",
+  "alan": "bingol.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Bitlis Eren Üniversitesi",
+  "sehir": "Bitlis",
+  "alan": "beu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Bolu Abant İzzet Baysal Üniversitesi",
+  "sehir": "Bolu",
+  "alan": "ibu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Burdur Mehmet Akif Ersoy Üniversitesi",
+  "sehir": "Burdur",
+  "alan": "mehmetakif.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Bursa Teknik Üniversitesi",
+  "sehir": "Bursa",
+  "alan": "btu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Çanakkale Onsekiz Mart Üniversitesi",
+  "sehir": "Çanakkale",
+  "alan": "comu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Çankırı Karatekin Üniversitesi",
+  "sehir": "Çankırı",
+  "alan": "karatekin.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Hitit Üniversitesi",
+  "sehir": "Çorum",
+  "alan": "hitit.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Pamukkale Üniversitesi",
+  "sehir": "Denizli",
+  "alan": "pau.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Dicle Üniversitesi",
+  "sehir": "Diyarbakır",
+  "alan": "dicle.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Düzce Üniversitesi",
+  "sehir": "Düzce",
+  "alan": "duzce.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Trakya Üniversitesi",
+  "sehir": "Edirne",
+  "alan": "trakya.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Fırat Üniversitesi",
+  "sehir": "Elazığ",
+  "alan": "firat.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Erzincan Binali Yıldırım Üniversitesi",
+  "sehir": "Erzincan",
+  "alan": "ebyu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Atatürk Üniversitesi",
+  "sehir": "Erzurum",
+  "alan": "atauni.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Erzurum Teknik Üniversitesi",
+  "sehir": "Erzurum",
+  "alan": "erzurum.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Anadolu Üniversitesi",
+  "sehir": "Eskişehir",
+  "alan": "anadolu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Eskişehir Osmangazi Üniversitesi",
+  "sehir": "Eskişehir",
+  "alan": "ogu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Eskişehir Teknik Üniversitesi",
+  "sehir": "Eskişehir",
+  "alan": "eskisehir.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Gaziantep Üniversitesi",
+  "sehir": "Gaziantep",
+  "alan": "gantep.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Gaziantep İslam Bilim ve Teknoloji Üniversitesi",
+  "sehir": "Gaziantep",
+  "alan": "gibtu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Giresun Üniversitesi",
+  "sehir": "Giresun",
+  "alan": "giresun.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Gümüşhane Üniversitesi",
+  "sehir": "Gümüşhane",
+  "alan": "gumushane.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Hakkari Üniversitesi",
+  "sehir": "Hakkari",
+  "alan": "hakkari.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Hatay Mustafa Kemal Üniversitesi",
+  "sehir": "Hatay",
+  "alan": "mku.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "İskenderun Teknik Üniversitesi",
+  "sehir": "Hatay",
+  "alan": "iste.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Iğdır Üniversitesi",
+  "sehir": "Iğdır",
+  "alan": "igdir.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Isparta Uygulamalı Bilimler Üniversitesi",
+  "sehir": "Isparta",
+  "alan": "isparta.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Süleyman Demirel Üniversitesi",
+  "sehir": "Isparta",
+  "alan": "sdu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "İstanbul Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "istanbul.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "İstanbul Üniversitesi-Cerrahpaşa",
+  "sehir": "İstanbul",
+  "alan": "iuc.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "İstanbul Teknik Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "itu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Boğaziçi Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "bogazici.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Galatasaray Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "gsu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Marmara Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "marmara.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Mimar Sinan Güzel Sanatlar Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "msgsu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Yıldız Teknik Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "yildiz.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "İstanbul Medeniyet Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "medeniyet.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Türk-Alman Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "tau.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Dokuz Eylül Üniversitesi",
+  "sehir": "İzmir",
+  "alan": "deu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Ege Üniversitesi",
+  "sehir": "İzmir",
+  "alan": "ege.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "İzmir Bakırçay Üniversitesi",
+  "sehir": "İzmir",
+  "alan": "bakircay.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "İzmir Demokrasi Üniversitesi",
+  "sehir": "İzmir",
+  "alan": "idu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "İzmir Kâtip Çelebi Üniversitesi",
+  "sehir": "İzmir",
+  "alan": "ikcu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "İzmir Yüksek Teknoloji Enstitüsü",
+  "sehir": "İzmir",
+  "alan": "iyte.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Kahramanmaraş Sütçü İmam Üniversitesi",
+  "sehir": "Kahramanmaraş",
+  "alan": "ksu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Kahramanmaraş İstiklal Üniversitesi",
+  "sehir": "Kahramanmaraş",
+  "alan": "istiklal.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Karabük Üniversitesi",
+  "sehir": "Karabük",
+  "alan": "karabuk.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Karamanoğlu Mehmetbey Üniversitesi",
+  "sehir": "Karaman",
+  "alan": "kmu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Kafkas Üniversitesi",
+  "sehir": "Kars",
+  "alan": "kafkas.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Kastamonu Üniversitesi",
+  "sehir": "Kastamonu",
+  "alan": "kastamonu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Erciyes Üniversitesi",
+  "sehir": "Kayseri",
+  "alan": "erciyes.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Kayseri Üniversitesi",
+  "sehir": "Kayseri",
+  "alan": "kayseri.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Abdullah Gül Üniversitesi",
+  "sehir": "Kayseri",
+  "alan": "agu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Kırıkkale Üniversitesi",
+  "sehir": "Kırıkkale",
+  "alan": "kku.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Kırklareli Üniversitesi",
+  "sehir": "Kırklareli",
+  "alan": "klu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Kırşehir Ahi Evran Üniversitesi",
+  "sehir": "Kırşehir",
+  "alan": "ahievran.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Kilis 7 Aralık Üniversitesi",
+  "sehir": "Kilis",
+  "alan": "kilis.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Kocaeli Üniversitesi",
+  "sehir": "Kocaeli",
+  "alan": "kocaeli.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Gebze Teknik Üniversitesi",
+  "sehir": "Kocaeli",
+  "alan": "gtu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Konya Teknik Üniversitesi",
+  "sehir": "Konya",
+  "alan": "ktun.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Necmettin Erbakan Üniversitesi",
+  "sehir": "Konya",
+  "alan": "erbakan.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Selçuk Üniversitesi",
+  "sehir": "Konya",
+  "alan": "selcuk.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Kütahya Dumlupınar Üniversitesi",
+  "sehir": "Kütahya",
+  "alan": "dpu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Kütahya Sağlık Bilimleri Üniversitesi",
+  "sehir": "Kütahya",
+  "alan": "ksbu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "İnönü Üniversitesi",
+  "sehir": "Malatya",
+  "alan": "inonu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Malatya Turgut Özal Üniversitesi",
+  "sehir": "Malatya",
+  "alan": "ozal.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Mardin Artuklu Üniversitesi",
+  "sehir": "Mardin",
+  "alan": "artuklu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Mersin Üniversitesi",
+  "sehir": "Mersin",
+  "alan": "mersin.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Tarsus Üniversitesi",
+  "sehir": "Mersin",
+  "alan": "tarsus.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Muğla Sıtkı Koçman Üniversitesi",
+  "sehir": "Muğla",
+  "alan": "mu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Muş Alparslan Üniversitesi",
+  "sehir": "Muş",
+  "alan": "alparslan.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Nevşehir Hacı Bektaş Veli Üniversitesi",
+  "sehir": "Nevşehir",
+  "alan": "nevsehir.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Niğde Ömer Halisdemir Üniversitesi",
+  "sehir": "Niğde",
+  "alan": "ohu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Ordu Üniversitesi",
+  "sehir": "Ordu",
+  "alan": "odu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Osmaniye Korkut Ata Üniversitesi",
+  "sehir": "Osmaniye",
+  "alan": "osmaniye.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Recep Tayyip Erdoğan Üniversitesi",
+  "sehir": "Rize",
+  "alan": "erdogan.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Sakarya Üniversitesi",
+  "sehir": "Sakarya",
+  "alan": "sakarya.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Sakarya Uygulamalı Bilimler Üniversitesi",
+  "sehir": "Sakarya",
+  "alan": "subu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Ondokuz Mayıs Üniversitesi",
+  "sehir": "Samsun",
+  "alan": "omu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Samsun Üniversitesi",
+  "sehir": "Samsun",
+  "alan": "samsun.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Siirt Üniversitesi",
+  "sehir": "Siirt",
+  "alan": "siirt.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Sinop Üniversitesi",
+  "sehir": "Sinop",
+  "alan": "sinop.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Sivas Cumhuriyet Üniversitesi",
+  "sehir": "Sivas",
+  "alan": "cumhuriyet.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Sivas Bilim ve Teknoloji Üniversitesi",
+  "sehir": "Sivas",
+  "alan": "sivas.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Harran Üniversitesi",
+  "sehir": "Şanlıurfa",
+  "alan": "harran.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Şırnak Üniversitesi",
+  "sehir": "Şırnak",
+  "alan": "sirnak.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Tekirdağ Namık Kemal Üniversitesi",
+  "sehir": "Tekirdağ",
+  "alan": "nku.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Tokat Gaziosmanpaşa Üniversitesi",
+  "sehir": "Tokat",
+  "alan": "gop.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Karadeniz Teknik Üniversitesi",
+  "sehir": "Trabzon",
+  "alan": "ktu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Trabzon Üniversitesi",
+  "sehir": "Trabzon",
+  "alan": "trabzon.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Munzur Üniversitesi",
+  "sehir": "Tunceli",
+  "alan": "munzur.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Uşak Üniversitesi",
+  "sehir": "Uşak",
+  "alan": "usak.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Van Yüzüncü Yıl Üniversitesi",
+  "sehir": "Van",
+  "alan": "yyu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Yalova Üniversitesi",
+  "sehir": "Yalova",
+  "alan": "yalova.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Yozgat Bozok Üniversitesi",
+  "sehir": "Yozgat",
+  "alan": "bozok.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Zonguldak Bülent Ecevit Üniversitesi",
+  "sehir": "Zonguldak",
+  "alan": "beun.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Acıbadem Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "acibadem.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Altınbaş Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "altinbas.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Atılım Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "atilim.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Bahçeşehir Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "bau.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Başkent Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "baskent.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Beykent Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "beykent.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Bezmiâlem Vakıf Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "bezmialem.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İhsan Doğramacı Bilkent Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "bilkent.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Biruni Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "biruni.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Çağ Üniversitesi",
+  "sehir": "Mersin",
+  "alan": "cag.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Çankaya Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "cankaya.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Doğuş Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "dogus.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Fatih Sultan Mehmet Vakıf Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "fsm.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Fenerbahçe Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "fbu.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Haliç Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "halic.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Hasan Kalyoncu Üniversitesi",
+  "sehir": "Gaziantep",
+  "alan": "hku.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Işık Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "isikun.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İbn Haldun Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "ihu.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul 29 Mayıs Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "29mayis.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Arel Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "arel.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Atlas Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "atlas.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Aydın Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "aydin.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Beykoz Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "beykoz.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Bilgi Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "bilgi.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Esenyurt Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "esenyurt.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Galata Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "galata.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Gedik Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "gedik.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Gelişim Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "gelisim.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Kent Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "kent.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Kültür Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "iku.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Medipol Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "medipol.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Nişantaşı Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "nisantasi.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Okan Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "okan.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Rumeli Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "rumeli.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Sabahattin Zaim Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "izu.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Sağlık ve Teknoloji Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "istun.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Ticaret Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "ticaret.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Topkapı Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "topkapi.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstanbul Yeni Yüzyıl Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "yeniyuzyil.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İstinye Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "istinye.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Kadir Has Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "khas.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Koç Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "ku.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Maltepe Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "maltepe.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "MEF Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "mef.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Özyeğin Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "ozyegin.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Piri Reis Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "pirireis.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Sabancı Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "sabanciuniv.edu",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Üsküdar Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "uskudar.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Yeditepe Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "yeditepe.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Ankara Bilim Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "ankarabilim.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Ankara Medipol Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "ankaramedipol.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "OSTİM Teknik Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "ostimteknik.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "TED Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "tedu.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "TOBB Ekonomi ve Teknoloji Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "etu.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Türk Hava Kurumu Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "thk.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Ufuk Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "ufuk.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Lokman Hekim Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "lokmanhekim.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Yüksek İhtisas Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "yuksekihtisasuniversitesi.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Antalya Bilim Üniversitesi",
+  "sehir": "Antalya",
+  "alan": "antalya.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Antalya Belek Üniversitesi",
+  "sehir": "Antalya",
+  "alan": "belek.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İzmir Ekonomi Üniversitesi",
+  "sehir": "İzmir",
+  "alan": "ieu.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Yaşar Üniversitesi",
+  "sehir": "İzmir",
+  "alan": "yasar.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "İzmir Tınaztepe Üniversitesi",
+  "sehir": "İzmir",
+  "alan": "tinaztepe.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "KTO Karatay Üniversitesi",
+  "sehir": "Konya",
+  "alan": "karatay.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Konya Gıda ve Tarım Üniversitesi",
+  "sehir": "Konya",
+  "alan": "gidatarim.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Nuh Naci Yazgan Üniversitesi",
+  "sehir": "Kayseri",
+  "alan": "nny.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "SANKO Üniversitesi",
+  "sehir": "Gaziantep",
+  "alan": "sanko.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Toros Üniversitesi",
+  "sehir": "Mersin",
+  "alan": "toros.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Avrasya Üniversitesi",
+  "sehir": "Trabzon",
+  "alan": "avrasya.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Mudanya Üniversitesi",
+  "sehir": "Bursa",
+  "alan": "mudanya.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Kapadokya Üniversitesi",
+  "sehir": "Nevşehir",
+  "alan": "kapadokya.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Kocaeli Sağlık ve Teknoloji Üniversitesi",
+  "sehir": "Kocaeli",
+  "alan": "kocaelisaglik.edu.tr",
+  "tip": "vakif"
+ }
+]
