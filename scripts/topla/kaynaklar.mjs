@@ -21,6 +21,11 @@ const baun = (id, ad, liste, ek = {}) => ({
   desen: /^https:\/\/([a-z0-9-]+\.)?balikesir\.edu\.tr\/duyurular\/[a-z0-9-]+-\d{12}\/?$/i, ...ek,
 });
 
+const buu = (id, ad, liste, ek = {}) => ({
+  id, ad, liste, tip: "genel", universite: "BUÜ", sehir: "Bursa",
+  desen: /^https:\/\/(www\.)?uludag\.edu\.tr\/[a-z0-9]+\/[a-z0-9-]+-\d{4,}\/?$/i, ...ek,
+});
+
 export const KAYNAKLAR = [
   banu("banu-duyurular", "BANÜ Duyurular", "https://www.bandirma.edu.tr/tr/www/Duyuru/Liste?k=-1"),
   banu("banu-kagem", "BANÜ Kariyer Merkezi (KAGEM)", "https://kagem.bandirma.edu.tr/tr/kagem/Duyuru/Liste?k=-1"),
@@ -43,6 +48,12 @@ export const KAYNAKLAR = [
   baun("baun-uluslararasi", "Balıkesir Üniversitesi Uluslararası İlişkiler (Erasmus)", "https://ulaum.balikesir.edu.tr/duyurular", { okulaOzel: true }),
   baun("baun-oidb", "Balıkesir Üniversitesi Öğrenci İşleri", "https://oidb.balikesir.edu.tr/duyurular", { okulaOzel: true }),
   baun("baun-sks", "Balıkesir Üniversitesi Sağlık, Kültür ve Spor", "https://sks.balikesir.edu.tr/duyurular", { okulaOzel: true }),
+
+  // Bursa Uludağ Üniversitesi: duyuru adresi uludag.edu.tr/<birim>/<ad>-<numara>; listede tarih yok, duyuru sayfasından okunur
+  buu("buu-duyurular", "Bursa Uludağ Üniversitesi Duyurular", "https://uludag.edu.tr/"),
+  buu("buu-oidb", "Bursa Uludağ Üniversitesi Öğrenci İşleri", "https://uludag.edu.tr/oidb", { okulaOzel: true }),
+  buu("buu-erasmus", "Bursa Uludağ Üniversitesi Erasmus", "https://uludag.edu.tr/erasmus", { okulaOzel: true }),
+  buu("buu-sks", "Bursa Uludağ Üniversitesi Sağlık, Kültür ve Spor", "https://uludag.edu.tr/saglikkultur", { okulaOzel: true }),
 ];
 
 /** Bir duyurunun yayın tarihinden kaç gün eskisine kadar bakılacağı. */

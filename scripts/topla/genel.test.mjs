@@ -94,4 +94,10 @@ test("kaynak desenleri: ilan bağlantıları seçilir, menü ve sayfalama bağla
     ["https://balikesir.edu.tr/duyurular?page=2", false],
     ["https://library.balikesir.edu.tr/blog-detay?id=36", false],
   ]);
+  uyar("buu-erasmus", [
+    ["https://uludag.edu.tr/erasmus/2026-1-erasmus-staj-hareketliligi-basvuru-ilani-100784", true],
+    ["https://uludag.edu.tr/oidb/ozel-ogrenci-basvurulari-deprem-bolgesi2026-2027-bahar-yariyili-101259", true],
+    ["https://uludag.edu.tr/erasmus/duyuru", false],
+    ["https://uludag.edu.tr/saglikkultur", false],
+  ]);
 });
