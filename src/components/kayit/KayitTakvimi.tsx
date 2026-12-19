@@ -22,34 +22,50 @@ function ayniGun(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
+type Olay = { kayit: KayitliFirsat; tarih: string; ne: string };
+
 export function KayitTakvimi({ kayitlar }: { kayitlar: KayitliFirsat[] }) {
   const [secili, setSecili] = useState<Date | undefined>();
-  const tarihli = kayitlar.filter((k) => k.firsatlar.son_basvuru_tarihi);
-  const belirsiz = kayitlar.length - tarihli.length;
+  // Son başvuru günleri ve sınav/etkinlik günleri birlikte
+  const olaylar: Olay[] = kayitlar.flatMap((k) => {
+    const f = k.firsatlar;
+    const l: Olay[] = [];
+    if (f.son_basvuru_tarihi) l.push({ kayit: k, tarih: f.son_basvuru_tarihi, ne: "Son başvuru" });
+    if (f.etkinlik_tarihi) l.push({ kayit: k, tarih: f.etkinlik_tarihi, ne: f.tur === "sinav" || f.tur === "kadro" || f.tur === "yukseklisans" ? "Sınav günü" : "Etkinlik günü" });
+    return l;
+  });
+  const belirsiz = kayitlar.filter((k) => !k.firsatlar.son_basvuru_tarihi && !k.firsatlar.etkinlik_tarihi).length;
 
   const modifiers: Record<string, Date[]> = {};
   const modifiersClassNames: Record<string, string> = {};
-  for (const k of tarihli) {
-    const t = k.firsatlar.tur;
-    (modifiers[t] ??= []).push(gun(k.firsatlar.son_basvuru_tarihi!));
+  for (const o of olaylar) {
+    const t = o.kayit.firsatlar.tur;
+    (modifiers[t] ??= []).push(gun(o.tarih));
     modifiersClassNames[t] = `relative after:absolute after:bottom-1 after:left-1/2 after:size-1.5 after:-translate-x-1/2 after:rounded-full ${NOKTA[t]}`;
   }
-  const oGun = secili ? tarihli.filter((k) => ayniGun(gun(k.firsatlar.son_basvuru_tarihi!), secili)) : [];
+  const oGun = secili ? olaylar.filter((o) => ayniGun(gun(o.tarih), secili)) : [];
 
   return (
     <div className="space-y-3">
       <div className="cam rounded-[20px] p-2 md:max-w-sm"><Calendar mode="single" selected={secili} onSelect={setSecili} locale={tr}
         modifiers={modifiers} modifiersClassNames={modifiersClassNames} className="mx-auto rounded-[16px] bg-transparent" /></div>
       {!secili ? (
-        <p className="text-sm text-muted-foreground">Bir güne dokun, o günün son başvurularını gör</p>
+        <p className="text-sm text-muted-foreground">Bir güne dokun, o günün son başvurularını ve sınav/etkinliklerini gör</p>
       ) : oGun.length ? (
         <ul className="cam divide-y divide-slate-900/5 overflow-hidden rounded-[20px]">
-          {oGun.map((k) => <li key={k.firsat_id}><Link href={`/firsat/${k.firsat_id}`} className="block px-4 py-3 font-semibold hover:bg-white/50">{k.firsatlar.baslik}</Link></li>)}
+          {oGun.map((o) => (
+            <li key={o.kayit.firsat_id + o.ne}>
+              <Link href={`/firsat/${o.kayit.firsat_id}`} className="block px-4 py-3 hover:bg-white/50">
+                <span className="block text-xs font-medium text-[var(--ikincil)]">{o.ne}</span>
+                <span className="font-semibold">{o.kayit.firsatlar.baslik}</span>
+              </Link>
+            </li>
+          ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">Bu gün son başvurusu olan kayıt yok</p>
+        <p className="text-sm text-muted-foreground">Bu gün kayıtlı bir tarih yok</p>
       )}
-      {belirsiz > 0 && <p className="text-xs text-muted-foreground">Son tarihi belirsiz {belirsiz} kayıt listede</p>}
+      {belirsiz > 0 && <p className="text-xs text-muted-foreground">Tarihi belli olmayan {belirsiz} kayıt yalnızca listede görünür</p>}
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
 import { profilGetir } from "@/lib/profil";
 import { ProfilFormu } from "@/components/profil/ProfilFormu";
@@ -12,6 +14,7 @@ async function Icerik({ searchParams }: { searchParams: Promise<{ hesap?: string
   const { hesap } = await searchParams;
   await connection(); // Supabase oturum kontrolü saat okur: her istekte çalışsın
   const profil = await profilGetir();
+  const { data: yonetici } = await (await createClient()).rpc("yonetici_mi"); // 05 SQL yoksa hata döner, null kalır
   const bas = profil?.ad?.trim()?.[0]?.toLocaleUpperCase("tr") ?? "?";
   const alt = profil ? [profil.universite, profil.bolum_adi || profil.bolum, profil.universite ? (profil.sinif ? `${profil.sinif}. sınıf` : profil.ogrenim_durumu === "lisans" || profil.ogrenim_durumu === "onlisans" ? "Hazırlık" : null) : null].filter(Boolean).join(" · ") : "";
   return (
@@ -23,6 +26,11 @@ async function Icerik({ searchParams }: { searchParams: Promise<{ hesap?: string
           <p className="truncate text-[15px] text-[var(--ikincil)]">{alt || <span className="belirsiz">Henüz doldurulmadı</span>}</p>
         </div>
       </header>
+      {yonetici && (
+        <Link href="/yonetim" className="cam mb-5 flex items-center justify-between rounded-[16px] px-4 py-3 text-[15px] font-semibold">
+          Yönetim paneli<span className="text-sm text-[var(--vurgu)]">Aç</span>
+        </Link>
+      )}
       <Bolum baslik="Hesap" className="mt-0">
         <div className="cam rounded-[20px] p-5">
           <HesapKutusu sonuc={hesap === "tamam" || hesap === "hata" ? hesap : undefined} />

@@ -19,6 +19,7 @@ Aşağıdaki dosyaların içeriğini repodan kopyalayıp **sırayla, her birini 
 | 3 | `supabase/02-kadro-yukseklisans-veri.sql` | Örnek kadro ve yüksek lisans ilanları. 2. adımdan sonra çalıştırılmalı. | İsteğe bağlı |
 | 4 | `supabase/demo-verisi.sql` | ÖSYM sınavları, BANÜ sınavları, İŞKUR gibi elle doğrulanmış ilanlar. | İsteğe bağlı |
 | 5 | `supabase/04-kullanici-ozellikleri.sql` | "Yeni" etiketi, not ortalaması şartı, profilde bölüm adı ve ortalama, kayıt notları, "Hata bildir" ve "İlan öner" tabloları, e-posta hatırlatma alanları, bilinen veri düzeltmeleri. | **Evet** (bu özellikler için) |
+| 6 | `supabase/05-yonetim-ve-bildirim.sql` | Yönetim paneli yetkileri, site kapalıyken bildirim (push) abonelikleri, başka cihazda girişte kayıt taşıma. 04'ten sonra. | **Evet** (bu özellikler için) |
 
 Dosyalar: https://github.com/firsat-paneli/firsat-paneli/tree/main/supabase
 
@@ -81,6 +82,31 @@ Profil > Hesap bölümü anonim hesabı e-postaya bağlar ve başka cihazda giri
 | `HATIRLATMA_GONDEREN` | Doğrulanmış alan adından gönderen, ör. `Fırsat Radarı <hatirlatma@alanadi.com>` |
 
 Bu iki secret yoksa iş akışı hata vermez, kimlere e-posta gideceğini yalnızca loga yazar (kuru çalışma).
+
+## 7. Site kapalıyken bildirim (web push, isteğe bağlı)
+
+"Tarayıcı bildirimi" tercihini seçen öğrencilere hatırlatma, site kapalıyken de telefon/bilgisayar bildirimi olarak gider (iPhone'da site ana ekrana eklenmiş olmalı).
+
+1. Bilgisayarınızda bir kez çalıştırın: `npx web-push generate-vapid-keys`. Çıkan iki anahtarı kimseyle paylaşmayın.
+2. **Vercel** → proje → Settings → Environment Variables: `NEXT_PUBLIC_VAPID_PUBLIC_KEY` = Public Key. Ardından yeniden yayınlayın (Redeploy).
+3. **GitHub** secrets: `VAPID_PUBLIC_KEY` = Public Key, `VAPID_PRIVATE_KEY` = Private Key, `VAPID_KONU` = `mailto:sizin@epostaniz.com`.
+
+Anahtarlar yoksa uygulama eskisi gibi çalışır: bildirimler yalnızca site açıkken gelir.
+
+## 8. Yönetim paneli
+
+`/yonetim` sayfasında öğrencilerin önerdiği ilanları yayınlar ya da reddeder, hata bildirimlerini kapatırsınız. Kendinizi yönetici yapmak için:
+
+1. Sitede Profil > Hesap'tan hesabınızı e-postanıza bağlayın.
+2. Supabase SQL Editor'de (e-postayı değiştirerek) çalıştırın:
+
+```sql
+insert into public.yoneticiler (user_id)
+select id from auth.users where email = 'siz@ornek.com'
+on conflict do nothing;
+```
+
+Bundan sonra Profil sayfanızda "Yönetim paneli" bağlantısı görünür.
 
 ## Sorun çıkarsa
 

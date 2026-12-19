@@ -14,10 +14,10 @@ Bir öğrenci için önemli fırsatlar onlarca yere dağılmış durumda: ÖSYM 
 
 - **Bugün:** profiline uyan fırsat sayısı, son ziyaretten beri eklenen ilanlar, 14 gün içinde biten başvurular, yaklaşan sınav ve etkinlikler, başvuru takibin.
 - **Fırsatlar:** kare kart ızgarası; arama, tür çipleri, şehir/biçim/“son tarihi yaklaşanlar”/“süresi geçenler” filtreleri; son tarihe, eklenme zamanına ya da uygunluğa göre sıralama; yeni ilanlarda “Yeni” etiketi. “Sana uygun” sekmesi okul, seviye, bölüm, sınıf, not ortalaması ve dil şartlarına göre süzer. Şartı bilinmeyen ilanlar “uygun” değil “kontrol gerekli” olarak işaretlenir.
-- **İlan öner:** kulüpler ve öğrenciler etkinlik ya da fırsat önerir; kontrol edildikten sonra yayınlanır.
+- **İlan öner:** kulüpler ve öğrenciler etkinlik ya da fırsat önerir; yöneticiler `/yonetim` sayfasından yayınlar. Hata bildirimleri de aynı sayfada kapatılır.
 - **Detay:** son başvuru ve sınav/etkinlik günü yan yana; okul, bölüm, sınıf ve dil şartı için tek tek **uygunluk kontrolü** (✓ / ✗ / şart yok / bilinmiyor). “Detaylar” ve “Başvuruya git” ayrı bağlantılardır.
 - **Detay:** paylaş (WhatsApp/sistem paylaşımı), Google Takvim ya da .ics ile takvime ekle, “Hata bildir”.
-- **Kaydettiklerim:** liste ve takvim görünümü; her ilan için durum (Kaydedildi, Başvurdum, Sonuç bekliyor) ve not; tümünü takvime aktarma. Son tarihten 7 gün ve 1 gün önce e-posta ya da tarayıcı bildirimi.
+- **Kaydettiklerim:** liste ve takvim görünümü; her ilan için durum (Kaydedildi, Başvurdum, Sonuç bekliyor) ve not; tümünü takvime aktarma. Son tarihten 7 gün ve 1 gün önce e-posta ya da (site kapalıyken de çalışan) tarayıcı bildirimi.
 - **Profil:** okul, öğrenim durumu, bölüm, sınıf, not ortalaması, şehir, dil seviyesi, ilgi alanları; açık/koyu tema. Hesap anonim başlar; istenirse e-postaya bağlanır ve başka cihazlarda aynı kayıtlarla açılır (şifre yok). “Verilerimi sil” ile her şey silinir.
 - **Mobil:** aynı uygulama telefonda alt sekme çubuklu mobil arayüze dönüşür; ana ekrana eklenebilir (PWA).
 
