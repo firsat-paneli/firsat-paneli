@@ -108,6 +108,31 @@ export function genelListe(html, tabanUrl, desen) {
 }
 
 /** Detay sayfası: başlık, ana metin, bağlantılar, yayın tarihi. */
+const BLOK = new Set(["address", "article", "aside", "blockquote", "br", "dd", "div", "dl", "dt", "figcaption", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "li", "main", "ol", "p", "pre", "section", "table", "td", "th", "tr", "ul"]);
+
+/** Sayfanın düz metni, blok öğeler ayrı satırda (div/span içindeki bilgi alanları da dahil). */
+function duzSatirlar($, kok) {
+  const parcalar = [];
+  const gez = (n) => {
+    if (n.type === "text") { parcalar.push(n.data); return; }
+    if (n.type !== "tag") return;
+    const blok = BLOK.has(n.name);
+    if (blok) parcalar.push("\n");
+    for (const c of n.children ?? []) gez(c);
+    if (blok) parcalar.push("\n");
+  };
+  kok.toArray().forEach(gez);
+  const satirlar = [];
+  for (const s of parcalar.join("").split("\n")) {
+    const t = temiz(s);
+    if (t && t !== satirlar[satirlar.length - 1]) satirlar.push(t);
+  }
+  return satirlar;
+}
+
+/** Ana içeriğin bittiğini gösteren kenar bloğu başlıkları. */
+const KENAR = /^(başvurusu açık )?(benzer|diğer|ilgili|son eklenen|popüler|öne çıkan) (yarışmalar|etkinlikler|haberler|duyurular|ilanlar|içerikler)|^(diğer haberler|tüm duyurular|paylaş|you may also like|related)$/i;
+
 const katla = (s) => (s ?? "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/[^a-z0-9]/g, "");
 
 /** İki başlık aynı ilanı mı anlatıyor? (Türkçe harfler katlanarak; biri ötekini içeriyorsa da olur.) */
@@ -155,13 +180,19 @@ export function genelDetay(html, url, beklenenBaslik = "") {
   // Önce ilan başlığından sonraki metin: kenar çubuğundaki başka ilanların tarihleri araya karışmasın.
   // Sayfada h1 yoksa ya da ardından metin gelmiyorsa en yoğun blok kullanılır.
   let satirlar = [];
-  const h1Metni = ilanBasligi ? aralikliMetin($, ilanBasligi) : "";
+  const h1Metni = ilanBasligi ? temiz($(ilanBasligi).text()) : "";
   if (h1Metni) {
-    const tum = satirlariTopla($("body"));
-    const i = tum.indexOf(h1Metni);
+    const tum = duzSatirlar($, $("body"));
+    const i = tum.findIndex((t) => t === h1Metni || benzerMi(t, h1Metni));
     if (i >= 0) {
       let uz = 0;
-      satirlar = tum.slice(i + 1).filter((t) => (uz += t.length) <= 3500);
+      // Başlığın hemen üstündeki kısa satırlar (rozetler: "Son başvuru: …") ve başlıktan sonrası;
+      // "benzer yarışmalar", "diğer haberler" gibi kenar bloklarında kesilir
+      const once = [];
+      for (let j = i - 1; j >= Math.max(0, i - 6) && tum[j].length < 80; j--) once.unshift(tum[j]);
+      const sonra = tum.slice(i + 1);
+      const kes = sonra.findIndex((t) => KENAR.test(t));
+      satirlar = [...once, ...(kes >= 0 ? sonra.slice(0, kes) : sonra)].filter((t) => (uz += t.length) <= 3500);
       if (satirlar.join(" ").length < 40) satirlar = [];
     }
   }

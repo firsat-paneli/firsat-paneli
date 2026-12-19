@@ -103,6 +103,8 @@ test("kaynak desenleri: ilan bağlantıları seçilir, menü ve sayfalama bağla
   uyar("coderspace", [
     ["https://coderspace.io/etkinlikler/ai-engineering-career-days-2027/", true],
     ["https://coderspace.io/etkinlikler?page=2", false],
+    ["https://coderspace.io/etkinlikler/bootcamp", false],
+    ["https://coderspace.io/etkinlikler/hackathon/", false],
   ]);
   uyar("techcareer", [
     ["https://www.techcareer.net/hackathon/ai-builder-challenge-v2", true],
@@ -146,4 +148,22 @@ test("liste: boş başlıklı bağlantı hata vermez, kart metnindeki tarih ayr�
   assert.equal(l.length, 1);
   assert.equal(l[0].baslik, "Gerçek Başlık Burada");
   assert.equal(l[0].yayin, "2026-12-17");
+});
+
+test("detay: div/span içindeki bilgi alanları da okunur (Coderspace/MCBÜ benzeri)", () => {
+  const html = `<html><body><div class="logo"><h1>Coderspace</h1></div><div class="ust"><h2>AI &amp; Engineering Career Days 2027</h2>
+    <div class="alanlar"><div><span>Son Başvuru</span><span>4 Ocak 2027 - 18:30</span></div><div><span>Konum</span><span>Four Seasons Hotel Bosphorus, İstanbul</span></div></div></div>
+    <div class="yan"><div>Benzer etkinlik son başvuru 22 Aralık 2026</div></div></body></html>`;
+  const d = genelDetay(html, "https://coderspace.io/etkinlikler/ai-engineering-career-days-2027/", "AI & Engineering Career Days 2027");
+  assert.equal(d.baslik, "AI & Engineering Career Days 2027");
+  const k = kuralIleAyristir({ baslik: d.baslik, metin: d.metin, yayin: "2026-12-19", sehir: null });
+  assert.equal(k.son_basvuru_tarihi, "2027-01-04");
+  assert.equal(k.sehir, "İstanbul");
+});
+
+test("detay: 'benzer yarışmalar' bloğundaki tarih alınmaz", () => {
+  const html = `<html><body><main><h1>Arbiter Hacks V1</h1><p>Online, herkese açık bir hackathon. Ödül havuzu 7.800 dolar.</p>
+    <h3>Başvurusu açık benzer yarışmalar</h3><div>Codegeist 2026 · son başvuru 22 Aralık 2026</div></main></body></html>`;
+  const d = genelDetay(html, "https://www.competeradar.com.tr/yarisma/arbiter-hacks-v1", "Arbiter Hacks V1");
+  assert.doesNotMatch(d.metin, /22 Aralık/);
 });
