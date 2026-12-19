@@ -126,3 +126,24 @@ test("hackathon sitesinde tür ve tarih: CompeteRadar benzeri sayfa", async () =
   assert.equal(k.tur, "hackathon");
   assert.equal(k.online, true);
 });
+
+test("başlık temizliği ve kenar çubuğu tarihleri", async () => {
+  const { baslikTemizle } = await import("./genel.mjs");
+  assert.equal(baslikTemizle("ARA 17 2026 Milli Teknoloji Uzmanlık Programları Başvuruları"), "Milli Teknoloji Uzmanlık Programları Başvuruları");
+  assert.equal(baslikTemizle("16 Ara 2026 Yaz Okulu Başvuruları Detaylı bilgi için tıklayınız"), "Yaz Okulu Başvuruları");
+  assert.equal(baslikTemizle("Gençlik 2053 Hackathonu 10 Aralık 2026"), "Gençlik 2053 Hackathonu");
+  // Kenar çubuğu ana içerikten önce gelse ve daha uzun olsa bile h1'den sonraki tarih alınır
+  const html = `<html><body><div class="yan"><p>Benzer yarışmalar listesi burada yer alır, ilgini çekebilir.</p><p>Codegeist 2026 son başvuru 22 Aralık 2026 tarihine kadar devam ediyor, kaçırma.</p><p>Başka bir yarışma için son başvuru 22 Aralık 2026, uzun bir açıklama metni burada.</p></div>
+    <div class="ana"><h1>Cosmo Hacks 2026</h1><dl><dt>Son başvuru</dt><dd>18 Ocak 2027</dd></dl><p>Online öğrenci hackathonu; lisans ve lisansüstü öğrenciler takım halinde katılabilir.</p></div></body></html>`;
+  const d = genelDetay(html, "https://www.competeradar.com.tr/yarisma/cosmo-hacks-2026");
+  const k = kuralIleAyristir({ baslik: d.baslik, metin: d.metin, yayin: "2026-12-19", sehir: null });
+  assert.equal(k.son_basvuru_tarihi, "2027-01-18");
+});
+
+test("liste: boş başlıklı bağlantı hata vermez, kart metnindeki tarih ayrılır", () => {
+  const html = `<div><a href="/etkinlikler/bos/"><img></a><a href="/etkinlikler/bos/"><span>ARA</span><span>17</span><span>2026</span><b>Gerçek Başlık Burada</b></a></div>`;
+  const l = genelListe(html, "https://coderspace.io/etkinlikler", /coderspace\.io\/etkinlikler\/[a-z0-9-]+\/?$/);
+  assert.equal(l.length, 1);
+  assert.equal(l[0].baslik, "Gerçek Başlık Burada");
+  assert.equal(l[0].yayin, "2026-12-17");
+});

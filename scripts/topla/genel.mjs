@@ -6,6 +6,22 @@
 import * as cheerio from "cheerio";
 
 const temiz = (s) => (s ?? "").replace(/\s+/g, " ").trim();
+
+/** Öğenin metni; iç içe öğeler arasına boşluk koyarak ("ARA 17 2026" "ARA172026" olmasın). */
+function aralikliMetin($, e) {
+  const parcalar = [];
+  $(e).find("*").addBack().contents().each((_, n) => { if (n.type === "text") parcalar.push(n.data); });
+  return temiz(parcalar.join(" "));
+}
+
+const BAS_TARIH = /^(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?\s+\d{4}|[A-Za-zÇĞİÖŞÜçğıöşü]{3}\.?\s*\d{1,2}\s*\d{4})\s*/;
+const SON_TARIH = /\s*(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?\s+\d{4})$/;
+/** Kart başlığından tarih ve "devamı" gibi ekleri ayıklar. */
+export function baslikTemizle(b) {
+  let t = temiz(b);
+  for (let i = 0; i < 2; i++) t = t.replace(BAS_TARIH, "").replace(SON_TARIH, "");
+  return t.replace(/\s*(detaylı bilgi için tıklayınız|devamını oku|devamı|incele|görüntüle)\.?$/i, "").trim();
+}
 const iki = (n) => String(n).padStart(2, "0");
 
 const AYLAR = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"];
@@ -76,12 +92,12 @@ export function genelListe(html, tabanUrl, desen) {
       if (baskaIlan) break; // kutu başka bir ilanı da içeriyorsa kart sınırı aşıldı
       kutu = ust;
     }
-    const kutuMetni = temiz(kutu.text());
-    const baslik = temiz($(a).attr("title")) || temiz($(a).find("h1,h2,h3,h4,h5,h6").first().text()) || temiz($(a).text())
-      || temiz(kutu.find("h1,h2,h3,h4,h5,h6").first().text());
+    const kutuMetni = aralikliMetin($, kutu);
+    const baslik = baslikTemizle(temiz($(a).attr("title")) || temiz($(a).find("h1,h2,h3,h4,h5,h6").first().text()) || aralikliMetin($, a)
+      || temiz(kutu.find("h1,h2,h3,h4,h5,h6").first().text()));
     const onceki = sonuc.get(adres);
     const oge = {
-      baslik: baslik.length > (onceki?.baslik.length ?? 0) ? baslik : onceki.baslik,
+      baslik: onceki && onceki.baslik.length >= baslik.length ? onceki.baslik : baslik,
       url: adres,
       yayin: adrestenTarih(adres) ?? yayinTarihi(kutuMetni) ?? onceki?.yayin ?? null,
       kapandi: KAPANDI.test(kutuMetni) || !!onceki?.kapandi,
@@ -113,12 +129,30 @@ export function genelDetay(html, url) {
   // Ana kutu tek bir paragraf grubuysa bir üst kutuya çık (tarih, başlık ve diğer bloklar orada olabilir)
   if (kap && temiz(icerik.parent().text()).length < temiz(icerik.text()).length * 1.8) icerik = icerik.parent();
 
-  const satirlar = [];
-  icerik.find("h2, h3, h4, h5, p, li, td, dt, dd, span.date, time").each((_, e) => {
-    if ($(e).find("p, li").length) return; // iç içe tekrar etmesin
-    const t = temiz($(e).text());
-    if (t && !satirlar.includes(t)) satirlar.push(t);
-  });
+  const SATIR = "h1, h2, h3, h4, h5, p, li, td, dt, dd, span.date, time";
+  const satirlariTopla = (kok) => {
+    const satirlar = [];
+    kok.find(SATIR).each((_, e) => {
+      if ($(e).find("p, li").length) return; // iç içe tekrar etmesin
+      const t = aralikliMetin($, e);
+      if (t && !satirlar.includes(t)) satirlar.push(t);
+    });
+    return satirlar;
+  };
+  // Önce başlıktan (h1) sonraki metin: kenar çubuğundaki başka ilanların tarihleri araya karışmasın.
+  // Sayfada h1 yoksa ya da ardından metin gelmiyorsa en yoğun blok kullanılır.
+  let satirlar = [];
+  const h1Metni = temiz($("h1").first().text());
+  if (h1Metni) {
+    const tum = satirlariTopla($("body"));
+    const i = tum.indexOf(h1Metni);
+    if (i >= 0) {
+      let uz = 0;
+      satirlar = tum.slice(i + 1).filter((t) => (uz += t.length) <= 3500);
+      if (satirlar.join(" ").length < 40) satirlar = [];
+    }
+  }
+  if (!satirlar.length) satirlar = satirlariTopla(icerik).filter((t) => t !== h1Metni);
   let metin = satirlar.join("\n");
   if (metin.length < 80) metin = temiz(icerik.text());
   const aciklama = temiz($("meta[name='description'], meta[property='og:description']").first().attr("content"));
