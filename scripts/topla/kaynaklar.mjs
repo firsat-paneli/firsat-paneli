@@ -8,6 +8,8 @@
 //   hepsiIlgili  true: sitedeki her ilan öğrenciye yöneliktir (hackathon siteleri), anahtar kelime elemesi yapılmaz
 //   varsayilanTur  ilan türü "duyuru"/"etkinlik" çıkarsa yerine kullanılacak tür
 //   siralama     "numara": listedeki sıra yerine adresin sonundaki numaraya göre (yeniden eskiye) incele
+//   tarihZorunlu true: son başvuru ya da etkinlik tarihi olmayan duyuru alınmaz (haber ağırlıklı siteler)
+//   kartTuru     [desen, tür] çiftleri: liste kartındaki kategori etiketine göre tür
 //   sinir        kaynaktan en fazla kaç ilan incelensin (varsayılan --sinir, 12)
 
 const banu = (id, ad, liste, ek = {}) => ({ id, ad, liste, tip: "banu", universite: "BANÜ", sehir: "Bandırma", ...ek });
@@ -23,7 +25,7 @@ const baun = (id, ad, liste, ek = {}) => ({
 });
 
 const buu = (id, ad, liste, ek = {}) => ({
-  id, ad, liste, tip: "genel", universite: "BUÜ", sehir: "Bursa", siralama: "numara", sinir: 20,
+  id, ad, liste, tip: "genel", universite: "BUÜ", sehir: "Bursa", siralama: "numara", sinir: 20, tarihZorunlu: true,
   desen: /^https:\/\/(www\.)?uludag\.edu\.tr\/[a-z0-9]+\/[a-z0-9-]+-\d{4,}\/?$/i, ...ek,
 });
 
@@ -59,6 +61,7 @@ export const KAYNAKLAR = [
   // Türkiye'deki hackathon ve teknoloji etkinliği siteleri (her ilan öğrencilere yönelik; üniversite şartı yok)
   { id: "coderspace", ad: "Coderspace", liste: "https://coderspace.io/etkinlikler", tip: "genel", hepsiIlgili: true, sinir: 16,
     // kategori sayfaları (/etkinlikler/bootcamp, /hackathon…) ilan değil
+    kartTuru: [[/hackathon|datathon/i, "hackathon"], [/hiring challenge|coding challenge|yarışma/i, "yarisma"], [/yetenek programı|internship|staj/i, "staj"], [/meet-up|bootcamp|zirve|summit/i, "etkinlik"]],
     desen: /^https:\/\/coderspace\.io\/etkinlikler\/(?!(bootcamp|hackathon|hackathon-datathon|datathon|meet-up|web3|yetenek-programi|hiring-challenge|coding-challenge)\/?$)[a-z0-9-]+\/?$/i },
   { id: "techcareer", ad: "Techcareer.net", liste: "https://www.techcareer.net/hackathon", tip: "genel", hepsiIlgili: true, varsayilanTur: "hackathon",
     desen: /^https:\/\/www\.techcareer\.net\/hackathon\/[a-z0-9-]+\/?$/i },

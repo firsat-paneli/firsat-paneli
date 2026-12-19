@@ -63,6 +63,7 @@ function guncelMi(s, yayin, kaynak) {
   if (s.son_basvuru_tarihi) return s.son_basvuru_tarihi >= bugun;
   if (s.etkinlik_tarihi) return s.etkinlik_tarihi >= bugun;
   if (s.tur === "etkinlik") return false; // günü bilinmeyen etkinlik geçmiş olabilir: gösterme
+  if (kaynak.tarihZorunlu) return false; // haber ağırlıklı kaynak: tarihi olmayan duyuru fırsat sayılmaz
   if (!yayin) return kaynak.tip !== "genel"; // genel sitelerde yayın tarihi de yoksa güncelliği bilinemez: gösterme
   return gunFarki(bugun, yayin) <= 21; // tarihsiz duyuru: yalnızca son 3 hafta
 }
@@ -130,6 +131,9 @@ async function main() {
         if (yz && !yz.ilgili) { ele("YZ: ilgisiz", d.baslik); continue; }
       }
       const satir = satirYap(kaynak, d, k, yz);
+      // Sitenin kendi kategori etiketi (kartta "Meet-up", "Yetenek Programı"…) metindeki kelimelerden daha güvenilirdir
+      const kartTuru = kaynak.kartTuru?.find(([desen]) => desen.test(oge.ozet ?? ""));
+      if (kartTuru) satir.tur = kartTuru[1];
       if (!guncelMi(satir, d.yayin, kaynak)) { ele(`güncel değil (son ${satir.son_basvuru_tarihi ?? "-"}, gün ${satir.etkinlik_tarihi ?? "-"}, yayın ${d.yayin})`, d.baslik); continue; }
       basliklar.add(normal(oge.baslik));
       adresler.add(oge.url);
