@@ -19,7 +19,7 @@ const SON_TARIH = /\s*(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜ
 /** Kart başlığından tarih ve "devamı" gibi ekleri ayıklar. */
 export function baslikTemizle(b) {
   let t = temiz(b);
-  for (let i = 0; i < 2; i++) t = t.replace(BAS_TARIH, "").replace(SON_TARIH, "");
+  t = t.replace(BAS_TARIH, "").replace(SON_TARIH, "");
   return t.replace(/\s*(detaylı bilgi için tıklayınız|devamını oku|devamı|incele|görüntüle)\.?$/i, "").trim();
 }
 const iki = (n) => String(n).padStart(2, "0");
@@ -108,11 +108,24 @@ export function genelListe(html, tabanUrl, desen) {
 }
 
 /** Detay sayfası: başlık, ana metin, bağlantılar, yayın tarihi. */
-export function genelDetay(html, url) {
+const katla = (s) => (s ?? "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/[^a-z0-9]/g, "");
+
+/** İki başlık aynı ilanı mı anlatıyor? (Türkçe harfler katlanarak; biri ötekini içeriyorsa da olur.) */
+function benzerMi(a, b) {
+  const x = katla(a), y = katla(b);
+  if (x.length < 6 || y.length < 6) return false;
+  return x === y || x.includes(y) || y.includes(x);
+}
+
+export function genelDetay(html, url, beklenenBaslik = "") {
   const $ = cheerio.load(html);
   $("script, style, noscript, nav, header, footer, aside, form, iframe, svg").remove();
   const ogBaslik = temiz($("meta[property='og:title']").attr("content"));
-  const baslik = temiz($("h1").first().text()) || ogBaslik.replace(/\s*[|–-]\s*[^|–-]+$/, "") || temiz($("title").text());
+  // İlan başlığı: listedeki başlığa benzeyen ilk başlık öğesi (sayfadaki ilk h1 çoğu zaman site adıdır)
+  const basliklar = $("h1, h2, h3, h4").toArray();
+  const ilanBasligi = (beklenenBaslik && basliklar.find((e) => benzerMi($(e).text(), beklenenBaslik)))
+    || (!beklenenBaslik && basliklar.find((e) => e.tagName === "h1")) || null;
+  const baslik = temiz($(ilanBasligi ?? []).text()) || temiz($("h1").first().text()) || ogBaslik.replace(/\s*[|–-]\s*[^|–-]+$/, "") || temiz($("title").text());
 
   // Ana içerik: paragraf metinlerinin toplandığı en yoğun kutu
   const puan = new Map();
@@ -129,7 +142,7 @@ export function genelDetay(html, url) {
   // Ana kutu tek bir paragraf grubuysa bir üst kutuya çık (tarih, başlık ve diğer bloklar orada olabilir)
   if (kap && temiz(icerik.parent().text()).length < temiz(icerik.text()).length * 1.8) icerik = icerik.parent();
 
-  const SATIR = "h1, h2, h3, h4, h5, p, li, td, dt, dd, span.date, time";
+  const SATIR = "h1, h2, h3, h4, h5, h6, p, li, td, dt, dd, span.date, time";
   const satirlariTopla = (kok) => {
     const satirlar = [];
     kok.find(SATIR).each((_, e) => {
@@ -139,10 +152,10 @@ export function genelDetay(html, url) {
     });
     return satirlar;
   };
-  // Önce başlıktan (h1) sonraki metin: kenar çubuğundaki başka ilanların tarihleri araya karışmasın.
+  // Önce ilan başlığından sonraki metin: kenar çubuğundaki başka ilanların tarihleri araya karışmasın.
   // Sayfada h1 yoksa ya da ardından metin gelmiyorsa en yoğun blok kullanılır.
   let satirlar = [];
-  const h1Metni = temiz($("h1").first().text());
+  const h1Metni = ilanBasligi ? aralikliMetin($, ilanBasligi) : "";
   if (h1Metni) {
     const tum = satirlariTopla($("body"));
     const i = tum.indexOf(h1Metni);

@@ -99,8 +99,9 @@ export function ilgiliMi(baslik, metin) {
 export function turBul(baslik, metin, kaynakId) {
   const b = kucuk(baslik), t = kucuk(`${baslik}\n${metin}`);
   if (/araştırma görevlisi|öğretim (elemanı|görevlisi|üyesi) (alım|ilan)|akademik kadro/.test(t)) return "kadro";
+  if (/erasmus|mevlana|farabi|değişim programı/.test(b)) return /sınav/.test(b) ? "sinav" : "erasmus";
   if (/(lisansüstü|yüksek lisans|doktora)\s+(\S+\s+){0,4}(başvuru|öğrenci alım|kontenjan)/.test(t) || kaynakId === "banu-lee" && /başvuru/.test(t)) return "yukseklisans";
-  if (/erasmus|mevlana|farabi|değişim programı/.test(b) || kaynakId === "banu-erasmus" && /erasmus/.test(t)) return /sınav/.test(b) ? "sinav" : "erasmus";
+  if (kaynakId === "banu-erasmus" && /erasmus/.test(t) && !/sınav/.test(b)) return "erasmus";
   if (/\bburs/.test(b)) return "burs";
   if (/staj/.test(b)) return "staj";
   if (/hackathon|hackaton|ideathon|datathon/.test(t)) return "hackathon";

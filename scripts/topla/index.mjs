@@ -75,6 +75,7 @@ async function main() {
   console.log(`Fırsat toplayıcı · ${bugun} · ${yzAcik() ? "yapay zekâ + kural" : "kural tabanlı"} ayrıştırma · kaynak başına ${SINIR} duyuru${sb ? "" : " · KURU"}`);
 
   const satirlar = [], basliklar = new Set(), adresler = new Set(), ozet = [];
+  const ornekGosterildi = new Set();
   for (const kaynak of KAYNAKLAR) {
     let liste;
     try {
@@ -87,6 +88,8 @@ async function main() {
       continue;
     }
     let alinan = 0;
+    // Numaralı adreslerde (…-101448) büyük numara daha yeni ilandır: önce onlara bakılır
+    if (kaynak.siralama === "numara") liste.sort((x, y) => Number(/-(\d+)\/?$/.exec(y.url)?.[1] ?? 0) - Number(/-(\d+)\/?$/.exec(x.url)?.[1] ?? 0));
     for (const oge of liste.slice(0, kaynak.sinir ?? SINIR)) {
       if (adresler.has(oge.url)) { ele("tekrar (adres)", oge.baslik); continue; }
       if (oge.kapandi) { ele("başvurular kapandı", oge.baslik); continue; }
@@ -96,7 +99,8 @@ async function main() {
       let d;
       try {
         if (kaynak.tip === "genel") {
-          const detay = genelDetay(await sayfaGetir(oge.url), oge.url);
+          const detay = genelDetay(await sayfaGetir(oge.url), oge.url, oge.baslik);
+          if (AYRINTI && !ornekGosterildi.has(kaynak.id)) { ornekGosterildi.add(kaynak.id); console.log(`  · örnek metin (${oge.baslik}): ${detay.metin.slice(0, 400).replace(/\n/g, " ¶ ")}`); }
           if (detay.kapandi) { ele("başvurular kapandı (detay)", oge.baslik); continue; }
           // Listedeki başlık genellikle daha düzgündür; kısaltılmışsa sayfadakini kullan
           const baslik = oge.baslik.length >= 10 && !/(\.\.\.|…)$/.test(oge.baslik) ? oge.baslik : detay.baslik || oge.baslik;

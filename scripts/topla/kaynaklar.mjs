@@ -7,6 +7,7 @@
 //   okulaOzel    true: bu birimin ilanları (Erasmus, öğrenci işleri…) yalnızca o üniversitenin öğrencilerine açıktır
 //   hepsiIlgili  true: sitedeki her ilan öğrenciye yöneliktir (hackathon siteleri), anahtar kelime elemesi yapılmaz
 //   varsayilanTur  ilan türü "duyuru"/"etkinlik" çıkarsa yerine kullanılacak tür
+//   siralama     "numara": listedeki sıra yerine adresin sonundaki numaraya göre (yeniden eskiye) incele
 //   sinir        kaynaktan en fazla kaç ilan incelensin (varsayılan --sinir, 12)
 
 const banu = (id, ad, liste, ek = {}) => ({ id, ad, liste, tip: "banu", universite: "BANÜ", sehir: "Bandırma", ...ek });
@@ -22,7 +23,7 @@ const baun = (id, ad, liste, ek = {}) => ({
 });
 
 const buu = (id, ad, liste, ek = {}) => ({
-  id, ad, liste, tip: "genel", universite: "BUÜ", sehir: "Bursa",
+  id, ad, liste, tip: "genel", universite: "BUÜ", sehir: "Bursa", siralama: "numara", sinir: 20,
   desen: /^https:\/\/(www\.)?uludag\.edu\.tr\/[a-z0-9]+\/[a-z0-9-]+-\d{4,}\/?$/i, ...ek,
 });
 
