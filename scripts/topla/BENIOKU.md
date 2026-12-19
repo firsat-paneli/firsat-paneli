@@ -66,4 +66,17 @@ banu("banu-mdbf", "BANÜ Mühendislik ve Doğa Bilimleri Fakültesi", "https://m
 
 Genel ayrıştırıcı liste sayfasında desene uyan bağlantıları alır, her duyuru sayfasında en çok metin içeren bloğu ana içerik sayar (menüler ve alt bilgi dışarıda kalır). Yayın tarihini liste kartından, adresteki zaman damgasından ya da sayfadaki "Eklenme/Yayın tarihi"nden okur. Yayın tarihi de, gelecekte bir başvuru/etkinlik tarihi de bulunamayan ilanlar güncelliği bilinemediği için yazılmaz.
 
-Yeni üniversite eklenirse kısa adını `src/lib/secenekler.ts` içindeki `UNIVERSITELER` listesine de ekleyin.
+## Bütün üniversiteler (otomatik)
+
+`src/lib/universiteler.json`'daki 195 devlet ve vakıf üniversitesi her çalışmada otomatik taranır (`otomatik.mjs`):
+
+1. Ana sayfada "Duyurular" / "Tüm Duyurular" bağlantısı aranır.
+2. Liste ve ana sayfada, adresinde "duyuru" geçen ilan bağlantıları alınır; hiç çıkmazsa daha geniş bir desen (notice, detay, icerik, `?id=`) denenir.
+3. Yalnızca başlığında fırsat işareti olan duyurular (burs, staj, başvuru, yarışma, TÜBİTAK…) incelenir; sınav programı, lojman, müsabaka gibi rutin duyurular elenir.
+4. Erasmus ilanları o üniversiteye özel, diğerleri herkese açık yazılır.
+
+Kaynaklar 8'er paralel taranır (`TOPLA_PARALEL`). Bir çalışma yaklaşık 10 dakika sürer. Yalnızca elle tanımlı kaynaklar için `node index.mjs --sabit`.
+
+İlk denemede (19 Aralık 2026) 195 üniversiteden yaklaşık 155'ine ulaşıldı ve 60 kadarından güncel fırsat çıktı. Bazı siteler bot erişimini engelliyor (403), bazılarının sertifika zinciri eksik ya da sayfası JavaScript ile yükleniyor. Önemli bir üniversite bu yüzden boş kalıyorsa `kaynaklar.mjs`'e elle tanımlanabilir (MCBÜ, Balıkesir, Uludağ örneklerindeki gibi).
+
+Listeye üniversite eklemek için `universiteler.json`'a bir satır eklemek yeter. Elle tanımlanan bir üniversitenin kısa adını `src/lib/secenekler.ts` içindeki `UNIVERSITELER` listesine de ekleyin.

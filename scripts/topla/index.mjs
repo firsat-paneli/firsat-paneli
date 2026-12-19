@@ -176,6 +176,7 @@ async function main() {
       // Sitenin kendi kategori etiketi (kartta "Meet-up", "Yetenek Programı"…) metindeki kelimelerden daha güvenilirdir
       const kartTuru = kaynak.kartTuru?.find(([desen]) => desen.test(oge.ozet ?? ""));
       if (kartTuru) satir.tur = kartTuru[1];
+      if (kaynak.otomatik && /\s[|–]\s/.test(satir.baslik)) { ele("başlık yerine site adı geldi", satir.baslik); continue; }
       if (!guncelMi(satir, d.yayin, kaynak)) { ele(`güncel değil (son ${satir.son_basvuru_tarihi ?? "-"}, gün ${satir.etkinlik_tarihi ?? "-"}, yayın ${d.yayin})`, d.baslik); continue; }
       basliklar.add(normal(oge.baslik));
       adresler.add(oge.url);
