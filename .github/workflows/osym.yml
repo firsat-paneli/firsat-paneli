@@ -1,0 +1,41 @@
+name: ÖSYM sınav takvimi
+
+# Her gün ÖSYM sınav takvimini okur ve firsatlar tablosunu günceller (scripts/sync-osym.mjs).
+# Gerekli repo secret'ları (BANÜ toplayıcısıyla aynı): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+# Secret'lar yoksa veritabanına yazmadan sonuçları gösterir.
+on:
+  schedule:
+    - cron: "37 3 * * *" # UTC; İstanbul saatiyle 06:37
+  workflow_dispatch:
+    inputs:
+      kuru:
+        description: "Kuru çalıştırma (veritabanına yazmadan sonuçları göster)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: osym-takvimi
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  osym:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Testler
+        run: npm run test:osym
+      - name: ÖSYM takvimini yaz
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TOPLA_KURU: ${{ inputs.kuru && '1' || '0' }}
+        run: node scripts/sync-osym.mjs
