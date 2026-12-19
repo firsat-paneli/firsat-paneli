@@ -5,7 +5,7 @@
 import { appendFileSync } from "node:fs";
 import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
 import { detayAyristir, listeAyristir, sayfaGetir } from "./banu.mjs";
-import { ilgiliMi, kuralIleAyristir } from "./kural.mjs";
+import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir } from "./kural.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
 import { istemci, kaydet } from "./kaydet.mjs";
 
@@ -56,6 +56,7 @@ function satirYap(kaynak, d, k, yz) {
 function guncelMi(s, yayin) {
   if (s.son_basvuru_tarihi) return s.son_basvuru_tarihi >= bugun;
   if (s.etkinlik_tarihi) return s.etkinlik_tarihi >= bugun;
+  if (s.tur === "etkinlik") return false; // günü bilinmeyen etkinlik geçmiş olabilir: gösterme
   return !yayin || gunFarki(bugun, yayin) <= 21; // tarihsiz duyuru: yalnızca son 3 hafta
 }
 
@@ -80,10 +81,10 @@ async function main() {
     for (const oge of liste.slice(0, SINIR)) {
       if (oge.yayin && gunFarki(bugun, oge.yayin) > EN_ESKI_GUN) { ele("eski", oge.baslik); continue; }
       if (basliklar.has(normal(oge.baslik))) { ele("tekrar", oge.baslik); continue; }
-      if (!ilgiliMi(oge.baslik, oge.ozet)) { ele("ilgisiz (liste)", oge.baslik); continue; }
+      if (ALAKASIZ_BASLIK.test(oge.baslik.toLocaleLowerCase("tr"))) { ele("ilgisiz (başlık)", oge.baslik); continue; }
       let d;
       try {
-        const detay = detayAyristir(await sayfaGetir(oge.url), oge.url);
+        const detay = detayAyristir(await sayfaGetir(oge.url), oge.url, oge.baslik);
         d = { ...oge, baslik: detay.baslik || oge.baslik, metin: detay.metin || oge.ozet, baglantilar: detay.baglantilar };
       } catch (e) {
         console.log(`  ! ${oge.baslik}: ${e.message}`);

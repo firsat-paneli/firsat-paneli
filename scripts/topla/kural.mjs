@@ -53,7 +53,7 @@ export function tarihleriBul(metin, yayin) {
 }
 
 /** Tarihin çevresindeki kelimelere bakarak ne tarihi olduğunu anlar. */
-function baglam(t, konum) {
+export function baglam(t, konum) {
   return t.slice(Math.max(0, konum - 90), konum + 70);
 }
 
@@ -66,24 +66,33 @@ export function tarihleriSinifla(metin, yayin) {
     const sonra = t.slice(d.konum, d.konum + 60);
     if (d.iso === son || d.iso === bas) continue;
     if (/bitiş|son tarih/.test(t.slice(Math.max(0, d.konum - 15), d.konum))) { son ??= d.iso; continue; }
-    if (d.aralikSonu && /başvuru|kayıt|müracaat/.test(c)) { son ??= d.iso; continue; }
-    if (d.aralikBasi && /başvuru|kayıt|müracaat/.test(c)) { bas ??= d.iso; continue; }
-    if (/(tarihine|saatine|gününe)? ?kadar|son başvuru|son gün|uzatıl/.test(sonra) || /son başvuru|son gün/.test(c)) { son ??= d.iso; continue; }
+    const yakinOnce = t.slice(Math.max(0, d.konum - 45), d.konum);
+    const basvuruAraligi = /başvuru|müracaat|ön kayıt/.test(yakinOnce + sonra.slice(0, 40)) && !/kesin kayıt|ders kayıt|kayıt yenileme/.test(yakinOnce);
+    if (d.aralikSonu && basvuruAraligi) { son ??= d.iso; continue; }
+    if (d.aralikBasi && basvuruAraligi) { bas ??= d.iso; continue; }
+    if (d.aralikSonu) continue; // aralığın ikinci günü: ilk günü sınav/etkinlik olarak değerlendirilir
+    if (/^\S+\s+\S+(\s+\d{4})?\s*(tarihin)?(de|da)?\s*(sona er|bitecek|biter|son bulacak)/.test(sonra)) { son ??= d.iso; continue; }
+    if (/^\S+\s+\S+(\s+\d{4})?\s*(tarihin)?(de|da)?\s*(başlayacak|başlar|başlamıştır|başladı|açılacak|açıldı)/.test(sonra)) { bas ??= d.iso; continue; }
+    if (/(tarihine|saatine|gününe)? ?kadar|son başvuru|son gün|uzatıl/.test(sonra) || /son başvuru|son gün/.test(c)) {
+      // "14 Aralık olan son başvuru tarihi 29 Aralık'a uzatıldı": uzatma cümlesinde yeni (sonraki) tarih geçerli
+      if (/uzatıl/.test(t) && !/uzatıl/.test(sonra.slice(0, 45))) { const yeni = tarihler.find((x) => x.konum > d.konum && /uzatıl/.test(t.slice(x.konum, x.konum + 45))); if (yeni) { son = yeni.iso; continue; } }
+      son ??= d.iso; continue;
+    }
     if (/başvurular?\s+(\S+\s+){0,3}(başla|açıl)/.test(c) || /başlangıç/.test(c)) { bas ??= d.iso; continue; }
     if (/(sınav|mülakat|etkinlik|konferans|seminer|söyleşi|panel|zirve|fuar|toplantı|tören|webinar|eğitim)/.test(c) &&
-        /(tarihinde|günü|saat|düzenlen|yapılacak|gerçekleştir|\d{4}['’](de|da|te|ta)\b|\d{1,2}[:.]\d{2})/.test(sonra + c)) { etk ??= d.iso; continue; }
+        /(tarihinde|günü|saat|düzenlen|yapılacak|gerçekleştir|['’](de|da|te|ta)\b|\d{1,2}[:.]\d{2})/.test(sonra + c)) { etk ??= d.iso; continue; }
   }
   if (son && bas && bas > son) bas = null;
   return { son_basvuru_tarihi: son, basvuru_baslangic_tarihi: bas, etkinlik_tarihi: etk };
 }
 
-const ALAKASIZ = /(sonuçları(?![a-zçğıöşü])|sonuç ilanı|sonuçlar açıklandı|listesi(?![a-zçğıöşü])|ihale|satın alma|kiraya|iptal ilanı|vefat|taziye|başsağlığı|tebrik|kutlarız|anma|yemek menüsü|sözleşmeli personel|temizlik görevlisi|güvenlik görevlisi|4\/b|akademik genel kurul|senato|seçim sonuç|bayram)/;
+export const ALAKASIZ_BASLIK = /(sonuçları(?![a-zçğıöşü])|sonuç ilanı|sonuçlar açıklandı|listesi(?![a-zçğıöşü])|ihale|satın alma|kiraya|iptal ilanı|vefat|taziye|başsağlığı|tebrik|kutlarız|anma|yemek menüsü|sözleşmeli personel|temizlik görevlisi|güvenlik görevlisi|4\/b|akademik genel kurul|senato|seçim sonuç|bayram)/;
 
 /** Duyuru öğrenciler için bir fırsat mı? Kural: alakasız anahtar kelime yoksa ve fırsat sinyali varsa. */
 export function ilgiliMi(baslik, metin) {
   const t = kucuk(`${baslik}\n${metin}`);
-  if (ALAKASIZ.test(kucuk(baslik))) return false;
-  return /(başvuru|burs|staj|erasmus|mevlana|farabi|sınav|yarışma|hackathon|etkinlik|konferans|seminer|söyleşi|panel|zirve|fuar|eğitim programı|webinar|kariyer|iş ilanı|program|kurs|sertifika|atölye|kontenjan|araştırma görevlisi|öğretim elemanı|lisansüstü|yüksek lisans)/.test(t);
+  if (ALAKASIZ_BASLIK.test(kucuk(baslik))) return false;
+  return /(başvuru|burs|staj|erasmus|mevlana|farabi|sınav|yarışma|hackathon|etkinli|tören|gezi|konferans|seminer|söyleşi|panel|zirve|fuar|eğitim programı|webinar|kariyer|iş ilanı|program|kurs|sertifika|atölye|kontenjan|araştırma görevlisi|öğretim elemanı|lisansüstü|yüksek lisans)/.test(t);
 }
 
 /** Tür tahmini (anahtar kelime). Öncelik sırası önemlidir. */
@@ -97,7 +106,7 @@ export function turBul(baslik, metin, kaynakId) {
   if (/hackathon|hackaton|ideathon|datathon/.test(t)) return "hackathon";
   if (/yarışma|ödül başvuru|challenge/.test(b)) return "yarisma";
   if (/sınav|ales|yds|yökdil|kpss|yeterlilik/.test(b)) return "sinav";
-  if (/konferans|seminer|söyleşi|panel|zirve|fuar|webinar|atölye|etkinliğ|toplantı|tören|gösterim|konser|tiyatro/.test(b)) return "etkinlik";
+  if (/konferans|seminer|söyleşi|panel|zirve|fuar|webinar|atölye|etkinli|gezi|toplantı|tören|gösterim|konser|tiyatro/.test(b)) return "etkinlik";
   if (/burs/.test(t)) return "burs";
   return "duyuru";
 }

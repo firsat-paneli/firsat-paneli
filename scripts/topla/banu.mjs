@@ -47,10 +47,20 @@ export function listeAyristir(html, tabanUrl) {
   return sonuc;
 }
 
-/** Duyuru sayfasının metni: başlık (h3) ve onu izleyen paragraflar. */
-export function detayAyristir(html, url) {
+const harfler = (s) => s.toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9]/g, "");
+
+/** Duyuru sayfasının metni: başlık (h3) ve onu izleyen paragraflar.
+ *  Sayfada menü başlıkları da h3 olabildiği için, listedeki başlığa en çok benzeyen ve ardından paragraf gelen h3 seçilir. */
+export function detayAyristir(html, url, beklenenBaslik = "") {
   const $ = cheerio.load(html);
-  const h3 = $("h3").filter((_, e) => temiz($(e).text()).length > 3).first();
+  const hedef = harfler(beklenenBaslik);
+  const adaylar = $("h3").toArray().filter((e) => temiz($(e).text()).length > 3);
+  const puan = (e) => {
+    const b = harfler($(e).text());
+    const benzer = hedef && b ? (b === hedef ? 3 : hedef.includes(b) || b.includes(hedef) ? 2 : 0) : 0;
+    return benzer + ($(e).parent().find("p").length > 0 ? 1 : 0);
+  };
+  const h3 = $(adaylar.sort((a, b) => puan(b) - puan(a))[0] ?? []);
   const kap = h3.length ? h3.parent() : $("main, #main-content, body").first();
   const paragraflar = [];
   kap.find("p, li").each((_, p) => {

@@ -72,3 +72,24 @@ test("tür: yüksek lisans ve burs", () => {
 test("sonuç duyuruları fırsat sayılmaz", () => {
   assert.equal(ilgiliMi("Yeterlik (Muafiyet) Sınavı Sonuçları", "sınav sonuçları"), false);
 });
+
+test("lisansüstü: başlar/sona erer, mülakat aralığı, kesin kayıt başvuru sayılmaz", () => {
+  const r = kuralIleAyristir({ baslik: "2026-2027 Eğitim Öğretim Yılı Bahar Dönemi Lisansüstü Başvuruları Başladı !", yayin: "2026-12-18", kaynakId: "banu-lee",
+    metin: "Başvurular 21 Aralık 2026 tarihinde başlayacak olup 8 Ocak 2027 tarihinde sona erecektir. Mülakatlar 12-13 Ocak 2027 tarihlerinde gerçekleştirilecek. Sonuçlar 15 Ocak 2027 tarihinde saat 17.00'den sonra ilan edilecektir. Kesin kayıtlar 18-22 Ocak 2027 tarihleri arasında yapılacaktır." });
+  assert.equal(r.tur, "yukseklisans");
+  assert.equal(r.basvuru_baslangic_tarihi, "2026-12-21");
+  assert.equal(r.son_basvuru_tarihi, "2027-01-08");
+  assert.equal(r.etkinlik_tarihi, "2027-01-12");
+});
+
+test("uzatma: yeni son tarih alınır", () => {
+  const r = kuralIleAyristir({ baslik: "Erasmus+ KA131 Seçim Başvuru Süresinin Uzatılması", yayin: "2026-12-11", kaynakId: "banu-erasmus",
+    metin: "Son başvuru tarihi 14 Aralık 2026 olan başvurular 29 Aralık 2026 tarihine kadar uzatılmıştır." });
+  assert.equal(r.son_basvuru_tarihi, "2026-12-29");
+});
+
+test("yılsız 'Aralık'ta' etkinlik günü", () => {
+  const r = kuralIleAyristir({ baslik: "AI for Tomorrow Zirvesi", yayin: "2026-12-16", metin: "Zirve 18 Aralık'ta çevrim içi yapılacak." });
+  assert.equal(r.etkinlik_tarihi, "2026-12-18");
+  assert.equal(r.online, true);
+});

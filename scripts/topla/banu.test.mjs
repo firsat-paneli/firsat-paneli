@@ -68,3 +68,10 @@ test("kaydet: şema eksikse yeni alanları ve türleri atlayarak yazar", async (
   assert.equal(sb.yazilan[0].tur, "duyuru");
   assert.equal("seviyeler" in sb.yazilan[0], false);
 });
+
+test("detay: menüdeki h3 yerine duyuru başlığı seçilir", () => {
+  const html = `<nav><div><h3>Yönetim</h3><a href="/x">x</a></div></nav><main><div><h3>ÜNİDES 8. Dönem Başvuruları Başladı</h3><p>Başvurular 11 Şubat 2027 tarihine kadar.</p></div></main>`;
+  const d = detayAyristir(html, "https://www.bandirma.edu.tr/tr/www/d/x-1", "ÜNİDES 8. Dönem Başvuruları Başladı");
+  assert.equal(d.baslik, "ÜNİDES 8. Dönem Başvuruları Başladı");
+  assert.match(d.metin, /11 Şubat 2027/);
+});
