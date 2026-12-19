@@ -61,6 +61,10 @@ npm run lint
 
 `supabase/demo-verisi.sql` dosyası ÖSYM 2027 sınavlarını (YDS, ALES, YÖKDİL, e-YDS, KPSS) ve BANÜ duyurularını ekler. Supabase > SQL Editor'de çalıştırılır; tekrar çalıştırmak güvenlidir.
 
+## Sürekli güncel veri
+
+`scripts/topla` içindeki toplayıcı, GitHub Actions ile **her 6 saatte bir** BANÜ birimlerinin duyuru sayfalarını (Rektörlük, Kariyer Merkezi, Erasmus, Yabancı Diller, Lisansüstü Enstitüsü, SKS, Öğrenci İşleri) tarar; tarihleri ve türü çıkarıp `firsatlar` tablosunu günceller. `ANTHROPIC_API_KEY` tanımlıysa bölüm, sınıf, dil ve seviye şartlarını yapay zekâ ile çıkarır. Kurulum ve ayrıntılar: [scripts/topla/BENIOKU.md](scripts/topla/BENIOKU.md).
+
 ## Klasör yapısı
 
 ```
@@ -74,11 +78,12 @@ src/
     tasarim/           ortak tasarım parçaları (başlık, boş durum, tür etiketi, logo)
     ui/                shadcn/ui bileşenleri
   lib/                 Supabase istemcileri, tipler, uygunluk ve tarih yardımcıları
-supabase/              örnek veri SQL'i
+scripts/topla/          zamanlanmış duyuru toplayıcı (GitHub Actions)
+supabase/              şema değişiklikleri ve örnek veri SQL'leri
 ```
 
 ## Yol haritası
 
 - **Kadro (araştırma görevlisi) ve yüksek lisans ilanları:** öğrenim seviyesi ve kurum tipi filtreleri.
-- Kaynaklardan otomatik ilan toplama ve yapay zekâ ile şart çıkarma.
+- Afiş görsellerinden (OCR) ve diğer üniversitelerin sitelerinden ilan toplama.
 - E-posta hatırlatmaları, diğer üniversitelere genişleme.

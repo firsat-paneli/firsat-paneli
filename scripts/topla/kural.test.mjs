@@ -1,0 +1,95 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { ilgiliMi, kuralIleAyristir, tarihleriBul, turBul } from "./kural.mjs";
+
+test("son başvuru: 'tarihine kadar'", () => {
+  const r = kuralIleAyristir({ baslik: "ÜNİDES 8. Dönem Başvuruları Başladı", yayin: "2026-12-18",
+    metin: "2026-2027 döneminde yerel projelere 85.000 TL destek sağlanacaktır. ÜNİDES 8. Dönem başvuruları 11 Şubat 2027 tarihine kadar gerçekleştirilebilecek." });
+  assert.equal(r.son_basvuru_tarihi, "2027-02-11");
+});
+
+test("uzatılan başvuru ve staj türü", () => {
+  const r = kuralIleAyristir({ baslik: "Ulusal Staj Programı 2026 Yılı Başvuruları Uzatıldı!", yayin: "2026-12-14",
+    metin: "Ulusal Staj Programı’nın 2027 yılı başvuruları 11 Ocak 2027 tarihine uzatıldı. Başvuru adresi: kariyerkapisi.gov.tr" });
+  assert.equal(r.tur, "staj");
+  assert.equal(r.son_basvuru_tarihi, "2027-01-11");
+});
+
+test("tarih aralığı + giriş sınavı -> kadro", () => {
+  const r = kuralIleAyristir({ baslik: "Öğretim Elemanı Alım İlanı (2026-02)", yayin: "2026-12-03",
+    metin: "Başvurular 3-17 Aralık 2026 tarihleri arasında yalnızca çevrimiçi yapılacak, giriş sınavı 4 Ocak 2027'de." });
+  assert.equal(r.tur, "kadro");
+  assert.equal(r.basvuru_baslangic_tarihi, "2026-12-03");
+  assert.equal(r.son_basvuru_tarihi, "2026-12-17");
+  assert.equal(r.etkinlik_tarihi, "2027-01-04");
+});
+
+test("Erasmus dil sınavı: başvuru aralığı ve sınav günü", () => {
+  const r = kuralIleAyristir({ baslik: "2025-2026 Erasmus+ Öğrenci Hareketliliği Yabancı Dil Seviye Tespit Sınavı Hk.", yayin: "2025-10-10", kaynakId: "banu-erasmus",
+    metin: "Başvuru Aralığı 13–31 Ekim 2025 (Bitiş: 31 Ekim 17:00). Sınav Tarihi/Saati 22 Kasım 2025 • 10:00" });
+  assert.equal(r.tur, "sinav");
+  assert.equal(r.basvuru_baslangic_tarihi, "2025-10-13");
+  assert.equal(r.son_basvuru_tarihi, "2025-10-31");
+  assert.equal(r.etkinlik_tarihi, "2025-11-22");
+});
+
+test("etkinlik günü, yer ve kampüs", () => {
+  const r = kuralIleAyristir({ baslik: "Denizcilik Meslek Yüksekokulu Kariyer Söyleşileri Başlıyor", yayin: "2026-12-16",
+    metin: "Söyleşi 23 Aralık 2026 tarihinde saat 14.00'te Rektörlük Konferans Salonunda düzenlenecektir." });
+  assert.equal(r.tur, "etkinlik");
+  assert.equal(r.etkinlik_tarihi, "2026-12-23");
+  assert.equal(r.son_basvuru_tarihi, null);
+  assert.equal(r.sehir, "Bandırma");
+  assert.match(r.yer, /Rektörlük Konferans Salonu/);
+});
+
+test("yılsız tarih yayın yılından tamamlanır, yıl dönümü", () => {
+  const t = tarihleriBul("Etkinlik 5 Ocak tarihinde yapılacak.", "2026-12-20");
+  assert.equal(t[0].iso, "2027-01-05");
+});
+
+test("geçersiz tarih yok sayılır", () => {
+  assert.equal(tarihleriBul("31 Şubat 2027", null).length, 0);
+});
+
+test("belirsiz: tarih yoksa null", () => {
+  const r = kuralIleAyristir({ baslik: "Kariyer Günleri", metin: "Ayrıntılar yakında duyurulacaktır.", yayin: "2026-12-01" });
+  assert.equal(r.son_basvuru_tarihi, null);
+  assert.equal(r.etkinlik_tarihi, null);
+});
+
+test("alakasız duyurular elenir", () => {
+  assert.equal(ilgiliMi("Öğretim Üyesi İptal İlanı Hk.", "İPTAL İLANI"), false);
+  assert.equal(ilgiliMi("4/B Sözleşmeli Personel Alım İlanı", "temizlik"), false);
+  assert.equal(ilgiliMi("ÜNİDES 8. Dönem Başvuruları Başladı", "başvuruları"), true);
+});
+
+test("tür: yüksek lisans ve burs", () => {
+  assert.equal(turBul("2026-2027 Bahar Yarıyılı Lisansüstü Başvuruları", "Yüksek lisans programlarına öğrenci alımı başvuruları", "banu-lee"), "yukseklisans");
+  assert.equal(turBul("TEV Burs Başvuruları Açıldı", "", "banu-duyurular"), "burs");
+});
+
+test("sonuç duyuruları fırsat sayılmaz", () => {
+  assert.equal(ilgiliMi("Yeterlik (Muafiyet) Sınavı Sonuçları", "sınav sonuçları"), false);
+});
+
+test("lisansüstü: başlar/sona erer, mülakat aralığı, kesin kayıt başvuru sayılmaz", () => {
+  const r = kuralIleAyristir({ baslik: "2026-2027 Eğitim Öğretim Yılı Bahar Dönemi Lisansüstü Başvuruları Başladı !", yayin: "2026-12-18", kaynakId: "banu-lee",
+    metin: "Başvurular 21 Aralık 2026 tarihinde başlayacak olup 8 Ocak 2027 tarihinde sona erecektir. Mülakatlar 12-13 Ocak 2027 tarihlerinde gerçekleştirilecek. Sonuçlar 15 Ocak 2027 tarihinde saat 17.00'den sonra ilan edilecektir. Kesin kayıtlar 18-22 Ocak 2027 tarihleri arasında yapılacaktır." });
+  assert.equal(r.tur, "yukseklisans");
+  assert.equal(r.basvuru_baslangic_tarihi, "2026-12-21");
+  assert.equal(r.son_basvuru_tarihi, "2027-01-08");
+  assert.equal(r.etkinlik_tarihi, "2027-01-12");
+});
+
+test("uzatma: yeni son tarih alınır", () => {
+  const r = kuralIleAyristir({ baslik: "Erasmus+ KA131 Seçim Başvuru Süresinin Uzatılması", yayin: "2026-12-11", kaynakId: "banu-erasmus",
+    metin: "Son başvuru tarihi 14 Aralık 2026 olan başvurular 29 Aralık 2026 tarihine kadar uzatılmıştır." });
+  assert.equal(r.son_basvuru_tarihi, "2026-12-29");
+});
+
+test("yılsız 'Aralık'ta' etkinlik günü", () => {
+  const r = kuralIleAyristir({ baslik: "AI for Tomorrow Zirvesi", yayin: "2026-12-16", metin: "Zirve 18 Aralık'ta çevrim içi yapılacak." });
+  assert.equal(r.etkinlik_tarihi, "2026-12-18");
+  assert.equal(r.online, true);
+});

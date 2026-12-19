@@ -1,0 +1,47 @@
+name: Fırsat toplayıcı
+
+# Her 6 saatte bir BANÜ duyurularını tarar ve firsatlar tablosunu günceller.
+# Gerekli repo secret'ları: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+# İsteğe bağlı: ANTHROPIC_API_KEY (varsa yapay zekâ ile ayrıştırır)
+on:
+  schedule:
+    - cron: "17 */6 * * *" # UTC; İstanbul saatiyle 03:17, 09:17, 15:17, 21:17
+  workflow_dispatch:
+    inputs:
+      kuru:
+        description: "Kuru çalıştırma (veritabanına yazmadan sonuçları göster)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: firsat-toplayici
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: scripts/topla
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/topla/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Testler
+        run: npm test
+      - name: Topla
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TOPLA_KURU: ${{ inputs.kuru && '1' || '0' }}
+          TOPLA_AYRINTI: "1"
+        run: node index.mjs
