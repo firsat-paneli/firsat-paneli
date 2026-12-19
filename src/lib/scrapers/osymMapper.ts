@@ -1,7 +1,11 @@
 import type { OsymExamItem } from "./osym";
 import type { Firsat } from "../tipler";
 
-export type FirsatInsert = Omit<Firsat, "id">;
+/** firsatlar tablosuna yazılacak satır; kaynak_url ve otomatik sütunları supabase/03-otomatik-toplama.sql ile gelir. */
+export type FirsatInsert = Omit<Firsat, "id"> & { kaynak_url: string; otomatik: true };
+
+/** Diğer toplayıcılarla aynı düzen: kaynak_id kaynağın adıdır, her ilanı kaynak_url ayırt eder. */
+export const OSYM_KAYNAK_ID = "osym";
 
 const TR_CHAR_MAP: Record<string, string> = {
   ç: "c",
@@ -53,9 +57,11 @@ function aralikSatiri(
   return `${etiket}: ${b1 ?? b2}`;
 }
 
-export function buildOsymKaynakId(item: OsymExamItem): string {
+/** Her sınav için kalıcı ve tekil adres. ÖSYM'de bir sınavın kendi sayfası her zaman olmadığı için
+ *  takvim adresine sınav adından üretilen bir parça eklenir (örn. ...SinavTakvimi#2027-kpss-lisans). */
+export function buildOsymKaynakUrl(item: OsymExamItem): string {
   const slug = slugifyTr(item.title) || slugifyTr(item.groupCode);
-  return `osym:${slug}`;
+  return `https://www.osym.gov.tr/Sayfa/SinavTakvimi#${slug}`;
 }
 
 function buildAciklama(item: OsymExamItem): string | null {
@@ -121,8 +127,10 @@ export function mapOsymItemToFirsat(
     uygun_siniflar: [],
     dil_sarti_dil: null,
     dil_sarti_seviye: null,
-    kaynak_id: buildOsymKaynakId(item),
-    son_kontrol_tarihi: checkedAt,
+    kaynak_id: OSYM_KAYNAK_ID,
+    son_kontrol_tarihi: tarihYmd(checkedAt),
+    kaynak_url: buildOsymKaynakUrl(item),
+    otomatik: true,
   };
 }
 
@@ -133,7 +141,7 @@ export function mapOsymItemsToFirsatlar(
   const byKey = new Map<string, FirsatInsert>();
   for (const item of items) {
     const row = mapOsymItemToFirsat(item, checkedAt);
-    const key = row.kaynak_id ?? row.baslik;
+    const key = row.kaynak_url;
     if (!byKey.has(key)) {
       byKey.set(key, row);
     }
