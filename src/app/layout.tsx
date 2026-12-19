@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <AltMenu />
         </Suspense>
-        <Toaster />
+        <Toaster position="top-center" />
       </body>
     </html>
   );
