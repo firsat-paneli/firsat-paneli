@@ -1,0 +1,45 @@
+name: E-posta hatırlatmaları
+
+# Her sabah, hatırlatma tercihi "E-posta" olan öğrencilere son tarihi 7 ve 1 gün kalan kayıtlarını gönderir.
+# Gerekli repo secret'ları: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, HATIRLATMA_GONDEREN
+# RESEND_API_KEY ya da HATIRLATMA_GONDEREN yoksa göndermeden (kuru) çalışır.
+on:
+  schedule:
+    - cron: "43 5 * * *" # UTC; İstanbul saatiyle 08:43
+  workflow_dispatch:
+    inputs:
+      kuru:
+        description: "Kuru çalıştırma (e-posta göndermeden listele)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: eposta-hatirlatma
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  hatirlat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: scripts/topla
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/topla/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Hatırlat
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          HATIRLATMA_GONDEREN: ${{ secrets.HATIRLATMA_GONDEREN }}
+          HATIRLAT_KURU: ${{ inputs.kuru && '1' || '0' }}
+        run: node hatirlat.mjs
