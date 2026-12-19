@@ -6,8 +6,6 @@ name: Fırsat toplayıcı
 on:
   schedule:
     - cron: "17 */6 * * *" # UTC; İstanbul saatiyle 03:17, 09:17, 15:17, 21:17
-  push:
-    branches: [otomatik-toplama] # GEÇİCİ: deneme için, birleştirmeden önce kaldırılacak
   workflow_dispatch:
     inputs:
       kuru:
