@@ -8,7 +8,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { createClient } from "@/lib/supabase/client";
 import { kullaniciGarantile } from "@/lib/kullanici";
 import { ALANLAR, DILLER, SEHIRLER, SEVIYELER, SINIFLAR, TURLER, UNIVERSITELER } from "@/lib/secenekler";
-import type { CefrSeviye, FirsatTuru, Profil } from "@/lib/tipler";
+import type { CefrSeviye, FirsatTuru, OgrenimDurumu, Profil } from "@/lib/tipler";
+import { SEVIYE_ETIKET, SEVIYE_SIRASI } from "@/lib/seviye";
+
+// Kadro ve Yüksek lisans ilgi alanı olarak şimdilik sunulmuyor (ilgi_alanlari enum ise şema güncellemesi gerekir)
+const ILGI_TURLERI = TURLER.filter((t) => t.deger !== "kadro" && t.deger !== "yukseklisans");
 
 const YOK = "yok";
 
@@ -17,6 +21,7 @@ export function ProfilFormu({ baslangic, mod }: { baslangic: Profil | null; mod:
   const [ad, setAd] = useState(baslangic?.ad ?? "");
   const [universite, setUniversite] = useState(baslangic?.universite ?? "BANÜ");
   const [bolum, setBolum] = useState(baslangic?.bolum ?? "");
+  const [ogrenim, setOgrenim] = useState<string>(baslangic?.ogrenim_durumu ?? "lisans");
   const [sinif, setSinif] = useState(baslangic?.sinif == null ? "hazirlik" : String(baslangic.sinif));
   const [sehir, setSehir] = useState(baslangic?.sehir ?? "Bandırma");
   const [ilgi, setIlgi] = useState<FirsatTuru[]>(baslangic?.ilgi_alanlari ?? []);
@@ -34,20 +39,22 @@ export function ProfilFormu({ baslangic, mod }: { baslangic: Profil | null; mod:
     try {
       const user = await kullaniciGarantile();
       const supabase = createClient();
-      const { error } = await supabase.from("profiller").upsert(
-        {
-          id: user.id,
-          ad: ad || null,
-          universite,
-          bolum: bolum || null,
-          sinif: sinif === "hazirlik" ? null : Number(sinif),
-          sehir,
-          ilgi_alanlari: ilgi,
-          dil: dil === YOK ? null : dil,
-          dil_seviyesi: dil === YOK || !seviye ? null : (seviye as CefrSeviye),
-        },
-        { onConflict: "id" }
-      );
+      const satir = {
+        id: user.id,
+        ad: ad || null,
+        universite,
+        bolum: bolum || null,
+        sinif: sinif === "hazirlik" ? null : Number(sinif),
+        sehir,
+        ilgi_alanlari: ilgi,
+        dil: dil === YOK ? null : dil,
+        dil_seviyesi: dil === YOK || !seviye ? null : (seviye as CefrSeviye),
+      };
+      let { error } = await supabase.from("profiller").upsert({ ...satir, ogrenim_durumu: ogrenim as OgrenimDurumu }, { onConflict: "id" });
+      // ogrenim_durumu sütunu henüz eklenmediyse (supabase/01-kadro-yukseklisans-sema.sql) onsuz kaydet
+      if (error && /ogrenim_durumu/.test(error.message)) {
+        ({ error } = await supabase.from("profiller").upsert(satir, { onConflict: "id" }));
+      }
       if (error) throw error;
       toast.success("Profil kaydedildi");
       if (mod === "olustur") router.push("/");
@@ -72,6 +79,7 @@ export function ProfilFormu({ baslangic, mod }: { baslangic: Profil | null; mod:
         <Input id="ad" value={ad} onChange={(e) => setAd(e.target.value)} placeholder="Örn. Ayşe" autoComplete="given-name" className="h-11 rounded-[12px] border-white/80 bg-white/70" />
       </div>
       <Secim etiket="Üniversite" deger={universite} degistir={setUniversite} secenekler={UNIVERSITELER} />
+      <Secim etiket="Öğrenim durumu" deger={ogrenim} degistir={setOgrenim} secenekler={SEVIYE_SIRASI.map((s) => ({ deger: s, etiket: SEVIYE_ETIKET[s] }))} />
       <Secim etiket="Bölümünün alanı" deger={bolum} degistir={setBolum} secenekler={ALANLAR.map((a) => ({ deger: a, etiket: a }))} />
       <div className="grid gap-4 sm:grid-cols-2">
       <Secim etiket="Sınıf" deger={sinif} degistir={setSinif} secenekler={SINIFLAR.map((s) => ({ deger: s.deger == null ? "hazirlik" : String(s.deger), etiket: s.etiket }))} />
@@ -80,7 +88,7 @@ export function ProfilFormu({ baslangic, mod }: { baslangic: Profil | null; mod:
       <div className="space-y-1">
         <Label>İlgi alanların</Label>
         <div className="flex flex-wrap gap-2">
-          {TURLER.map((t) => (
+          {ILGI_TURLERI.map((t) => (
             <button key={t.deger} type="button" onClick={() => ilgiDegistir(t.deger)}
               aria-pressed={ilgi.includes(t.deger)} className="cip">
               {t.etiket}

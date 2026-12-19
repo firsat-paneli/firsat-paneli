@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { uygunluk, type Durum } from "@/lib/yardimcilar";
+import { SEVIYE_ETIKET, seviyeUygunlugu } from "@/lib/seviye";
 import type { Firsat, Profil } from "@/lib/tipler";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +35,16 @@ export function UygunlukKutusu({ firsat, profil }: { firsat: Firsat; profil: Pro
     { durum: u.sinif, metin: { uygun: "Sınıfın uygun", uygun_degil: `Sınıfın uygun değil (${siniflarYazisi(firsat.uygun_siniflar)})`, sart_yok: "Sınıf şartı yok", bilinmiyor: "Profilinde sınıf bilgisi yok" }[u.sinif] },
     { durum: u.dil, metin: { uygun: `Dil şartı ${dilSart} karşılanıyor`, uygun_degil: `Dil şartı ${dilSart} (senin seviyen: ${profil.dil ?? "yok"} ${profil.dil_seviyesi ?? ""})`.trim(), sart_yok: "Dil şartı yok", bilinmiyor: `Dil şartı ${dilSart}; profilinde dil bilgisi yok` }[u.dil] },
   ];
+  if (firsat.seviyeler?.length) {
+    const sv = seviyeUygunlugu(firsat, profil);
+    const istenen = firsat.seviyeler.map((s) => SEVIYE_ETIKET[s]).join(", ");
+    satirlar.splice(1, 0, { durum: sv, metin: {
+      uygun: `Öğrenim seviyen uygun (${SEVIYE_ETIKET[profil.ogrenim_durumu!]})`,
+      uygun_degil: `Öğrenim seviyesi uygun değil (${istenen})`,
+      sart_yok: "Seviye şartı yok",
+      bilinmiyor: `Seviye şartı: ${istenen}; profilinde öğrenim durumu yok`,
+    }[sv] });
+  }
   const uygunDegil = satirlar.some((s) => s.durum === "uygun_degil");
   return (
     <section className="mt-7">

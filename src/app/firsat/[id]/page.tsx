@@ -11,6 +11,7 @@ import { SonTarihKutusu } from "@/components/detay/SonTarihKutusu";
 import { UygunlukKutusu } from "@/components/detay/UygunlukKutusu";
 import { TurEtiketi } from "@/components/tasarim/tur";
 import { konumYazisi, tarihYaz } from "@/lib/yardimcilar";
+import { KURUM_TIPI_ETIKET, SEVIYE_ETIKET } from "@/lib/seviye";
 import type { Firsat } from "@/lib/tipler";
 
 type Props = { params: Promise<{ id: string }> };
@@ -88,6 +89,9 @@ async function Detay({ params }: Props) {
         <ul className="cam divide-y divide-slate-900/5 overflow-hidden rounded-[20px]">
           <Bilgi ad="Konum" deger={konum.includes("elirsiz") ? null : konum} />
           <Bilgi ad="Yer" deger={f.yer} />
+          {!!f.seviyeler?.length && <Bilgi ad="Öğrenim seviyesi" deger={f.seviyeler.map((s) => SEVIYE_ETIKET[s]).join(", ")} />}
+          {(f.tur === "kadro" || f.tur === "yukseklisans") && <Bilgi ad="Sınav şartı" deger={f.sinav_sarti ?? null} />}
+          {f.kurum_tipi && <Bilgi ad="Kurum tipi" deger={KURUM_TIPI_ETIKET[f.kurum_tipi]} />}
           <Bilgi ad="Uygun bölümler" deger={f.uygun_bolumler.length ? f.uygun_bolumler.join(", ") : "Herkes"} />
           <Bilgi ad="Uygun sınıflar" deger={siniflar} />
           <Bilgi ad="Okul" deger={f.universite === "tumu" ? "Tüm üniversiteler" : f.universite} />
