@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { profilSatiriGarantile } from "@/lib/kullanici";
 import { bildirimIzniIste, useBildirimIzni } from "@/lib/useBildirimIzni";
+import { pushAboneligiSil, pushAboneOl, pushKullanilabilir } from "@/lib/push";
 
 type Tercih = "eposta" | "tarayici" | "kapali";
 
@@ -11,10 +12,15 @@ export function HatirlatmaAyari({ tercih }: { tercih: Tercih }) {
   const izin = useBildirimIzni();
   const [secim, setSecim] = useState<Tercih>(tercih);
   const [epostaVar, setEpostaVar] = useState(false);
+  const [push, setPush] = useState(false);
 
   useEffect(() => {
     createClient().auth.getUser().then(({ data }) => setEpostaVar(data.user?.is_anonymous === false && !!data.user.email));
-  }, []);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tarayıcı özelliği yalnızca istemcide bilinir
+    setPush(pushKullanilabilir());
+    // Tercih tarayıcıysa aboneliği tazele (yeni cihaz ya da süresi dolmuş abonelik)
+    if (tercih === "tarayici" && pushKullanilabilir() && Notification.permission === "granted") pushAboneOl();
+  }, [tercih]);
 
   async function yaz(deger: Tercih) {
     if (deger === "tarayici" && izin !== "granted") {
@@ -24,12 +30,14 @@ export function HatirlatmaAyari({ tercih }: { tercih: Tercih }) {
     setSecim(deger);
     const id = await profilSatiriGarantile();
     const { error } = await createClient().from("profiller").update({ hatirlatma_tercihi: deger }).eq("id", id);
-    if (error) { setSecim(onceki); toast.error("Kaydedilemedi: " + error.message); }
+    if (error) { setSecim(onceki); toast.error("Kaydedilemedi: " + error.message); return; }
+    if (deger === "tarayici") await pushAboneOl();
+    else await pushAboneligiSil();
   }
 
   const secenekler: { deger: Tercih; etiket: string; aciklama: string; kapali?: boolean }[] = [
     { deger: "eposta", etiket: "E-posta", aciklama: epostaVar ? "Telefonda da çalışır, uygulama kapalıyken bile gelir." : "Önce yukarıdan hesabını e-postana bağla.", kapali: !epostaVar },
-    { deger: "tarayici", etiket: "Tarayıcı bildirimi", aciklama: izin === "desteklenmiyor" ? "Bu tarayıcı bildirimleri desteklemiyor." : "Yalnızca site açıkken ya da ana ekrana eklendiyse çalışır.", kapali: izin === "desteklenmiyor" },
+    { deger: "tarayici", etiket: "Tarayıcı bildirimi", aciklama: izin === "desteklenmiyor" ? "Bu tarayıcı bildirimleri desteklemiyor." : push ? "Site kapalıyken de gelir. iPhone'da önce siteyi ana ekrana ekle." : "Yalnızca site açıkken çalışır.", kapali: izin === "desteklenmiyor" },
     { deger: "kapali", etiket: "Kapalı", aciklama: "Hatırlatma gönderilmez." },
   ];
 

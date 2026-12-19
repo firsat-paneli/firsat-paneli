@@ -1,15 +1,16 @@
-name: E-posta hatırlatmaları
+name: Hatırlatmalar (e-posta ve push)
 
-# Her sabah, hatırlatma tercihi "E-posta" olan öğrencilere son tarihi 7 ve 1 gün kalan kayıtlarını gönderir.
-# Gerekli repo secret'ları: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, HATIRLATMA_GONDEREN
-# RESEND_API_KEY ya da HATIRLATMA_GONDEREN yoksa göndermeden (kuru) çalışır.
+# Her sabah, son tarihi 7 ve 1 gün kalan kayıtlar için hatırlatma gönderir:
+#  - tercihi "E-posta" olanlara e-posta (RESEND_API_KEY, HATIRLATMA_GONDEREN)
+#  - tercihi "Tarayıcı bildirimi" olanlara telefon/tarayıcı bildirimi (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_KONU)
+# Gerekli repo secret'ları: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY. Diğerleri yoksa o kanal kuru çalışır.
 on:
   schedule:
     - cron: "43 5 * * *" # UTC; İstanbul saatiyle 08:43
   workflow_dispatch:
     inputs:
       kuru:
-        description: "Kuru çalıştırma (e-posta göndermeden listele)"
+        description: "Kuru çalıştırma (göndermeden listele)"
         type: boolean
         default: false
 
@@ -41,5 +42,8 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           HATIRLATMA_GONDEREN: ${{ secrets.HATIRLATMA_GONDEREN }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_KONU: ${{ secrets.VAPID_KONU }}
           HATIRLAT_KURU: ${{ inputs.kuru && '1' || '0' }}
         run: node hatirlat.mjs

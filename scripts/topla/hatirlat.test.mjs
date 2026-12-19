@@ -16,3 +16,9 @@ test("e-posta başlığı ve kaçırma", () => {
   assert.equal(konu, "Yarın son gün: A<b>");
   assert.ok(html.includes("A&lt;b&gt;"));
 });
+
+test("push bildirimleri tarayıcı bayraklarını kullanır", () => {
+  const l = hatirlatilacaklar([k("2027-01-11", { hatirlatma_1g_gonderildi: true }), k("2027-01-16")], "2027-01-10", "hatirlatma");
+  assert.deepEqual(l.map((x) => x.kayit.firsat_id), ["2027-01-16"]);
+  assert.deepEqual(l[0].alanlar, { hatirlatma_7g_gonderildi: true });
+});

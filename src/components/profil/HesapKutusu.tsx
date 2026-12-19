@@ -5,6 +5,18 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 
+const TASIMA = "kayit_tasima_kodu";
+
+/** Giriş sonrası: bu cihazdaki anonim kayıtları yeni hesaba taşır (supabase/05). */
+async function bekleyenTasimayiTamamla() {
+  let kod: string | null = null;
+  try { kod = localStorage.getItem(TASIMA); } catch { return 0; }
+  if (!kod) return 0;
+  const { data, error } = await createClient().rpc("kayitlari_tasi", { p_kod: kod });
+  try { localStorage.removeItem(TASIMA); } catch { /* yok say */ }
+  return error ? 0 : (data as number) ?? 0;
+}
+
 type Durum = { yukleniyor: true } | { yukleniyor: false; eposta: string | null; bekleyen: string | null };
 
 /**
@@ -24,8 +36,11 @@ export function HesapKutusu({ sonuc }: { sonuc?: "tamam" | "hata" }) {
     createClient().auth.getUser().then(({ data }) => {
       const u = data.user;
       setDurum({ yukleniyor: false, eposta: u?.is_anonymous === false ? u.email ?? null : null, bekleyen: u?.new_email ?? null });
+      if (u && u.is_anonymous === false) {
+        bekleyenTasimayiTamamla().then((n) => { if (n > 0) { toast.success(`Bu cihazdaki ${n} kayıt hesabına taşındı`); router.refresh(); } });
+      }
     });
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (sonuc === "tamam") toast.success("E-posta doğrulandı");
@@ -40,6 +55,11 @@ export function HesapKutusu({ sonuc }: { sonuc?: "tamam" | "hata" }) {
     if (!/^\S+@\S+\.\S+$/.test(adres)) { toast.error("Geçerli bir e-posta yaz"); return; }
     setBekliyor(true);
     const supabase = createClient();
+    if (mod === "giris") {
+      // Bu cihazdaki anonim kayıtlar girişten sonra taşınabilsin diye tek kullanımlık kod üret
+      const { data } = await supabase.from("kayit_tasima").insert({}).select("kod").maybeSingle();
+      try { if (data?.kod) localStorage.setItem(TASIMA, data.kod); } catch { /* yok say */ }
+    }
     const { error } = mod === "bagla"
       ? await supabase.auth.updateUser({ email: adres }, { emailRedirectTo: donus() })
       : await supabase.auth.signInWithOtp({ email: adres, options: { shouldCreateUser: false, emailRedirectTo: donus() } });
@@ -62,6 +82,10 @@ export function HesapKutusu({ sonuc }: { sonuc?: "tamam" | "hata" }) {
     setBekliyor(false);
     if (error) { toast.error("Kod doğrulanamadı: " + error.message); return; }
     toast.success(mod === "bagla" ? "Hesabın e-postana bağlandı" : "Giriş yapıldı");
+    if (mod === "giris") {
+      const n = await bekleyenTasimayiTamamla();
+      if (n > 0) toast.success(`Bu cihazdaki ${n} kayıt hesabına taşındı`);
+    }
     setGonderildi(null);
     router.refresh();
     window.location.reload();
@@ -107,7 +131,7 @@ export function HesapKutusu({ sonuc }: { sonuc?: "tamam" | "hata" }) {
       <p className="text-sm text-[var(--ikincil)]">
         {mod === "bagla"
           ? "Şu an hesabın yalnızca bu tarayıcıda. E-postana bağlarsan kayıtların telefonunda ve bilgisayarında aynı olur, tarayıcı verisi silinse de kaybolmaz ve e-postayla hatırlatma alabilirsin. Şifre yok; e-postana gelen bağlantıyla doğrularsın."
-          : "Başka bir cihazda e-postana bağladığın hesaba geç. Bu cihazda şu ana kadar kaydettiklerin o hesaba taşınmaz."}
+          : "Başka bir cihazda e-postana bağladığın hesaba geç. Bu cihazda şu ana kadar kaydettiklerin de o hesaba taşınır."}
       </p>
       {durum.bekleyen && mod === "bagla" && <p className="text-sm text-[var(--turuncu)]">{durum.bekleyen} için onay bekleniyor. E-postanı kontrol et.</p>}
       <form onSubmit={gonder} className="flex gap-2">
