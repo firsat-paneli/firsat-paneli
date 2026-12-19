@@ -25,7 +25,7 @@ const ARAC = {
       yer: { type: ["string", "null"] },
       sehir: { type: ["string", "null"] },
       online: { type: ["boolean", "null"] },
-      universite: { type: "string", enum: ["BANÜ", "tumu"], description: "Yalnızca BANÜ öğrencilerine açıksa BANÜ, aksi halde tumu" },
+      universite: { type: "string", description: "Yalnızca kaynağın üniversitesinin öğrencilerine açıksa o üniversitenin kısa adı (kullanıcı mesajında verilir), aksi halde tumu" },
       uygun_bolumler: { type: "array", items: { type: "string", enum: ALANLAR }, description: "Metinde bölüm şartı yoksa boş dizi" },
       uygun_siniflar: { type: "array", items: { type: "integer", minimum: 1, maximum: 6 }, description: "Metinde sınıf şartı yoksa boş dizi" },
       dil_sarti_dil: { type: ["string", "null"] },
@@ -39,7 +39,7 @@ const ARAC = {
   },
 };
 
-const SISTEM = `Üniversite duyurularından öğrenci fırsatı bilgisi çıkarıyorsun.
+const SISTEM = `Üniversite duyurularından ve hackathon/etkinlik sitelerinden öğrenci fırsatı bilgisi çıkarıyorsun.
 Kurallar:
 - Yalnızca metinde açıkça yazanı doldur. Emin değilsen null ya da boş dizi bırak; ASLA tahmin etme.
 - Tarihleri YYYY-AA-GG biçiminde yaz. Yılı yazmayan tarihlerde yayın tarihine en yakın gelecek yılı kullan.
@@ -48,7 +48,7 @@ Kurallar:
 
 export const yzAcik = () => !!process.env.ANTHROPIC_API_KEY;
 
-function dogrula(g, { baglantilar, metin }) {
+function dogrula(g, { baglantilar, metin, universite }) {
   const tarihMi = (s) => (typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) ? s : null);
   const izinliLink = (u) => {
     if (typeof u !== "string" || !/^https?:\/\//.test(u)) return null;
@@ -66,7 +66,7 @@ function dogrula(g, { baglantilar, metin }) {
     yer: typeof g.yer === "string" && g.yer.trim() ? g.yer.trim().slice(0, 120) : null,
     sehir: typeof g.sehir === "string" && g.sehir.trim() ? g.sehir.trim() : null,
     online: typeof g.online === "boolean" ? g.online : null,
-    universite: g.universite === "BANÜ" ? "BANÜ" : "tumu",
+    universite: universite && g.universite === universite ? universite : "tumu",
     uygun_bolumler: dizi(g.uygun_bolumler, ALANLAR),
     uygun_siniflar: Array.isArray(g.uygun_siniflar) ? [...new Set(g.uygun_siniflar.filter((n) => Number.isInteger(n) && n >= 1 && n <= 6))] : [],
     dil_sarti_dil: typeof g.dil_sarti_dil === "string" && g.dil_sarti_dil.trim() ? g.dil_sarti_dil.trim() : null,
@@ -78,8 +78,8 @@ function dogrula(g, { baglantilar, metin }) {
   };
 }
 
-export async function yzIleAyristir({ baslik, metin, yayin, baglantilar = [], kaynakAd }) {
-  const kullanici = `Kaynak: ${kaynakAd}\nYayın tarihi: ${yayin ?? "bilinmiyor"}\nBaşlık: ${baslik}\n\nMetin:\n${metin.slice(0, 6000)}\n\nBağlantılar:\n${baglantilar.slice(0, 15).map((b) => `- ${b.metin || "(metinsiz)"}: ${b.url}`).join("\n") || "(yok)"}`;
+export async function yzIleAyristir({ baslik, metin, yayin, baglantilar = [], kaynakAd, universite = null }) {
+  const kullanici = `Kaynak: ${kaynakAd}\nKaynağın üniversitesi: ${universite ?? "yok (üniversite dışı site): universite her zaman tumu"}\nYayın tarihi: ${yayin ?? "bilinmiyor"}\nBaşlık: ${baslik}\n\nMetin:\n${metin.slice(0, 6000)}\n\nBağlantılar:\n${baglantilar.slice(0, 15).map((b) => `- ${b.metin || "(metinsiz)"}: ${b.url}`).join("\n") || "(yok)"}`;
   const yanit = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
@@ -97,5 +97,5 @@ export async function yzIleAyristir({ baslik, metin, yayin, baglantilar = [], ka
   const veri = await yanit.json();
   const arac = veri.content?.find((c) => c.type === "tool_use");
   if (!arac) throw new Error("YZ yapılandırılmış yanıt vermedi");
-  return dogrula(arac.input, { baglantilar, metin });
+  return dogrula(arac.input, { baglantilar, metin, universite });
 }

@@ -1,18 +1,19 @@
 // BANÜ duyuru sayfalarını okur ve ayrıştırır.
 import * as cheerio from "cheerio";
 
-const TARAYICI = "FirsatRadari-Toplayici/1.0 (+https://github.com/firsat-paneli/firsat-paneli)";
+// Bazı üniversite siteleri tarayıcı olmayan istemcileri reddediyor (HTTP 403); kimliğimizi saklamadan tarayıcı uyumlu bir ad kullanılır.
+const TARAYICI = "Mozilla/5.0 (compatible; FirsatRadari-Toplayici/1.0; +https://github.com/firsat-paneli/firsat-paneli)";
 
-export async function sayfaGetir(url, { deneme = 2 } = {}) {
+export async function sayfaGetir(url, { deneme = 2, sure = 20_000 } = {}) {
   let son;
   for (let i = 0; i <= deneme; i++) {
     try {
-      const yanit = await fetch(url, { headers: { "user-agent": TARAYICI, "accept-language": "tr" }, signal: AbortSignal.timeout(20_000) });
+      const yanit = await fetch(url, { headers: { "user-agent": TARAYICI, "accept-language": "tr,en;q=0.8", accept: "text/html,application/xhtml+xml,*/*;q=0.8" }, signal: AbortSignal.timeout(sure) });
       if (!yanit.ok) throw new Error(`HTTP ${yanit.status}`);
       return await yanit.text();
     } catch (e) {
       son = e;
-      await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+      if (i < deneme) await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
     }
   }
   throw new Error(`${url} alınamadı: ${son?.message ?? son}`);
