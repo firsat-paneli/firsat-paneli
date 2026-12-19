@@ -10,6 +10,7 @@ const NOKTA: Record<FirsatTuru, string> = {
   erasmus: "after:bg-blue-500", staj: "after:bg-green-500", hackathon: "after:bg-purple-500",
   burs: "after:bg-yellow-500", yarisma: "after:bg-pink-500", etkinlik: "after:bg-teal-500",
   sinav: "after:bg-red-500", duyuru: "after:bg-gray-500",
+  kadro: "after:bg-violet-500", yukseklisans: "after:bg-sky-500",
 };
 
 function gun(tarih: string) {

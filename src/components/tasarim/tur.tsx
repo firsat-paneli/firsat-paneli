@@ -6,10 +6,12 @@ import { TUR_ETIKET } from "@/lib/yardimcilar";
 export const TUR_NOKTA: Record<FirsatTuru, string> = {
   erasmus: "#2563EB", staj: "#0D9488", hackathon: "#7C3AED", burs: "#16A34A",
   yarisma: "#DB2777", etkinlik: "#EA580C", sinav: "#4F46E5", duyuru: "#DC2626",
+  kadro: "#9333EA", yukseklisans: "#0284C7",
 };
 export const TUR_TON: Record<FirsatTuru, string> = {
   erasmus: "37,99,235", staj: "13,148,136", hackathon: "124,58,237", burs: "22,163,74",
   yarisma: "219,39,119", etkinlik: "234,88,12", sinav: "79,70,229", duyuru: "220,38,38",
+  kadro: "147,51,234", yukseklisans: "2,132,199",
 };
 
 export function TurEtiketi({ tur, sanaUygun = false }: { tur: FirsatTuru; sanaUygun?: boolean }) {
