@@ -1,6 +1,6 @@
 # Fırsat toplayıcı
 
-BANÜ birimlerinin duyuru sayfalarını her 6 saatte bir tarar, öğrencilere yönelik fırsatları ayıklar ve `firsatlar` tablosuna yazar. GitHub Actions üzerinde çalışır (`.github/workflows/topla.yml`).
+Üniversite duyuru sayfalarını (BANÜ, Manisa Celal Bayar, Balıkesir, Bursa Uludağ) ve Türkiye'deki hackathon sitelerini (Coderspace, Techcareer, CompeteRadar) her 6 saatte bir tarar, öğrencilere yönelik fırsatları ayıklar ve `firsatlar` tablosuna yazar. GitHub Actions üzerinde çalışır (`.github/workflows/topla.yml`).
 
 ## Nasıl çalışır?
 
@@ -35,12 +35,35 @@ npm test                      # ayrıştırıcı testleri
 node index.mjs --kuru --ayrinti   # yazmadan, elenme gerekçeleriyle
 ```
 
+## Kaynaklar
+
+| Kaynak | Birimler | Okuma yöntemi |
+| --- | --- | --- |
+| BANÜ | Duyurular, KAGEM, Erasmus, YDYO, LEE, SKS, Öğrenci İşleri | `banu.mjs` (BANÜ'ye özel) |
+| Manisa Celal Bayar (MCBÜ) | Duyurular, İstihdam ve Kariyer, Uluslararası İlişkiler, Öğrenci İşleri, SKS | `genel.mjs` |
+| Balıkesir Üniversitesi (BAÜN) | Duyurular, Kariyer, Uluslararası İlişkiler, Öğrenci İşleri, SKS | `genel.mjs` |
+| Bursa Uludağ (BUÜ) | Ana sayfa, Öğrenci İşleri, Erasmus, SKS | `genel.mjs` |
+| Hackathon siteleri | Coderspace, Techcareer.net, CompeteRadar | `genel.mjs` |
+
+Üniversitelerin Erasmus, öğrenci işleri ve SKS ilanları o üniversiteye özel (`universite` = MCBÜ, BAÜN, BUÜ, BANÜ) yazılır; uygulamada yalnızca o okulun öğrencilerine "uygun" görünür. Diğer ilanlar `tumu`.
+
 ## Kaynak eklemek
 
-BANÜ'nün bütün birimleri aynı içerik yönetim sistemini kullanır. Yeni birim için `kaynaklar.mjs`'e bir satır eklemek yeter:
+Her kaynak `kaynaklar.mjs`'te bir satırdır.
+
+**BANÜ birimi:**
 
 ```js
-{ id: "banu-mdbf", ad: "BANÜ Mühendislik ve Doğa Bilimleri Fakültesi", liste: "https://mdbf.bandirma.edu.tr/tr/mdbf/Duyuru/Liste?k=-1" },
+banu("banu-mdbf", "BANÜ Mühendislik ve Doğa Bilimleri Fakültesi", "https://mdbf.bandirma.edu.tr/tr/mdbf/Duyuru/Liste?k=-1"),
 ```
 
-Başka bir sitenin yapısı farklıysa `banu.mjs`'e benzer bir ayrıştırıcı yazılması gerekir.
+**Başka bir site (genel ayrıştırıcı):** siteye özel kod yazmak gerekmez. Duyuru listesinin adresi ve duyuru bağlantılarının deseni yeter:
+
+```js
+{ id: "ornek", ad: "Örnek Üniversitesi", liste: "https://ornek.edu.tr/duyurular", tip: "genel",
+  universite: "ÖRNEK", sehir: "İzmir", desen: /^https:\/\/ornek\.edu\.tr\/duyuru\/[a-z0-9-]+$/ },
+```
+
+Genel ayrıştırıcı liste sayfasında desene uyan bağlantıları alır, her duyuru sayfasında en çok metin içeren bloğu ana içerik sayar (menüler ve alt bilgi dışarıda kalır). Yayın tarihini liste kartından, adresteki zaman damgasından ya da sayfadaki "Eklenme/Yayın tarihi"nden okur. Yayın tarihi de, gelecekte bir başvuru/etkinlik tarihi de bulunamayan ilanlar güncelliği bilinemediği için yazılmaz.
+
+Yeni üniversite eklenirse kısa adını `src/lib/secenekler.ts` içindeki `UNIVERSITELER` listesine de ekleyin.
