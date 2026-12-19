@@ -112,5 +112,22 @@ export function sanaUygunMu(f: Firsat, p: Profil | null): boolean {
   if (!p) return false;
   if (suresiGectiMi(f)) return false;
   const u = uygunluk(f, p);
-  return u.okul !== "uygun_degil" && u.bolum !== "uygun_degil" && u.sinif !== "uygun_degil";
+  if (u.okul === "uygun_degil" || u.bolum === "uygun_degil" || u.sinif === "uygun_degil") return false;
+  return ilgiyeUyar(f, p) && sehreUyar(f, p);
+}
+
+// Profilde ilgi alanı olarak seçilemeyen türler (genel duyurular, kadro, yüksek lisans) ilgi filtresine takılmaz
+const ILGI_DISI: FirsatTuru[] = ["duyuru", "kadro", "yukseklisans"];
+
+/** İlgi alanı seçildiyse yalnızca o türler; hiç seçilmediyse hepsi. */
+export function ilgiyeUyar(f: Firsat, p: Profil): boolean {
+  const ilgi = p.ilgi_alanlari ?? [];
+  return ilgi.length === 0 || ILGI_DISI.includes(f.tur) || ilgi.includes(f.tur);
+}
+
+/** Yüz yüze ve başka şehirde yapılan etkinlikler uymaz; çevrim içi, şehri belirsiz ya da başvurusu uzaktan olanlar uyar. */
+export function sehreUyar(f: Firsat, p: Profil): boolean {
+  if (!p.sehir || p.sehir === "Diğer" || !f.sehir || f.online !== false) return true;
+  if (f.tur !== "etkinlik" && f.tur !== "hackathon") return true;
+  return f.sehir.toLocaleLowerCase("tr") === p.sehir.toLocaleLowerCase("tr");
 }
