@@ -100,4 +100,29 @@ test("kaynak desenleri: ilan bağlantıları seçilir, menü ve sayfalama bağla
     ["https://uludag.edu.tr/erasmus/duyuru", false],
     ["https://uludag.edu.tr/saglikkultur", false],
   ]);
+  uyar("coderspace", [
+    ["https://coderspace.io/etkinlikler/ai-engineering-career-days-2027/", true],
+    ["https://coderspace.io/etkinlikler?page=2", false],
+  ]);
+  uyar("techcareer", [
+    ["https://www.techcareer.net/hackathon/ai-builder-challenge-v2", true],
+    ["https://www.techcareer.net/hackathon?cpage=2", false],
+  ]);
+  uyar("competeradar", [
+    ["https://www.competeradar.com.tr/yarisma/cosmo-hacks-2026", true],
+    ["https://www.competeradar.com.tr/yarismalar/hackathon", false],
+  ]);
+});
+
+test("hackathon sitesinde tür ve tarih: CompeteRadar benzeri sayfa", async () => {
+  const html = `<html><body><nav>Yarışmalar Hackathon Burs</nav><main><h1>Cosmo Hacks 2026</h1>
+    <div class="bilgi"><dl><dt>Son başvuru</dt><dd>18 Ocak 2027</dd><dt>Etkinlik tarihi</dt><dd>19 Aralık 2026 – 18 Ocak 2027</dd></dl>
+    <p>Online olarak düzenlenen öğrenci hackathonu; lisans ve lisansüstü öğrenciler en fazla 4 kişilik takımlarla katılabilir.</p>
+    <p>Projeler son teslim 18 Ocak 16.00 CST (Türkiye saatiyle 19 Ocak 01.00) tarihine kadar gönderilmelidir.</p></div></main></body></html>`;
+  const d = genelDetay(html, "https://www.competeradar.com.tr/yarisma/cosmo-hacks-2026");
+  assert.equal(d.baslik, "Cosmo Hacks 2026");
+  const k = kuralIleAyristir({ baslik: d.baslik, metin: d.metin, yayin: "2026-12-19", sehir: null });
+  assert.equal(k.son_basvuru_tarihi, "2027-01-18");
+  assert.equal(k.tur, "hackathon");
+  assert.equal(k.online, true);
 });

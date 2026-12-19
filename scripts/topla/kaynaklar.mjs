@@ -54,6 +54,14 @@ export const KAYNAKLAR = [
   buu("buu-oidb", "Bursa Uludağ Üniversitesi Öğrenci İşleri", "https://uludag.edu.tr/oidb", { okulaOzel: true }),
   buu("buu-erasmus", "Bursa Uludağ Üniversitesi Erasmus", "https://uludag.edu.tr/erasmus", { okulaOzel: true }),
   buu("buu-sks", "Bursa Uludağ Üniversitesi Sağlık, Kültür ve Spor", "https://uludag.edu.tr/saglikkultur", { okulaOzel: true }),
+
+  // Türkiye'deki hackathon ve teknoloji etkinliği siteleri (her ilan öğrencilere yönelik; üniversite şartı yok)
+  { id: "coderspace", ad: "Coderspace", liste: "https://coderspace.io/etkinlikler", tip: "genel", hepsiIlgili: true, sinir: 14,
+    desen: /^https:\/\/coderspace\.io\/etkinlikler\/[a-z0-9-]+\/?$/i },
+  { id: "techcareer", ad: "Techcareer.net", liste: "https://www.techcareer.net/hackathon", tip: "genel", hepsiIlgili: true, varsayilanTur: "hackathon",
+    desen: /^https:\/\/www\.techcareer\.net\/hackathon\/[a-z0-9-]+\/?$/i },
+  { id: "competeradar", ad: "CompeteRadar", liste: "https://www.competeradar.com.tr/yarismalar/hackathon", tip: "genel", hepsiIlgili: true, varsayilanTur: "hackathon", sinir: 20,
+    desen: /^https:\/\/www\.competeradar\.com\.tr\/yarisma\/[a-z0-9-]+\/?$/i },
 ];
 
 /** Bir duyurunun yayın tarihinden kaç gün eskisine kadar bakılacağı. */
