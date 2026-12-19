@@ -7,14 +7,19 @@ import { BOS_FILTRE, FiltrePaneli, panelFiltreSayisi, type FiltreDurumu } from "
 import { BosDurum } from "@/components/tasarim/Sayfa";
 import { TUR_NOKTA } from "@/components/tasarim/tur";
 import { TURLER } from "@/lib/secenekler";
-import { kalanGun, sanaUygunMu, suresiGectiMi } from "@/lib/yardimcilar";
-import type { Firsat, Profil } from "@/lib/tipler";
+import { kalanGun, suresiGectiMi } from "@/lib/yardimcilar";
+import { SEVIYE_SIRASI, sanaUygunMuSeviyeli as sanaUygunMu } from "@/lib/seviye";
+import type { Firsat, FirsatTuru, KurumTipi, Profil } from "@/lib/tipler";
+
+const YENI_TURLER: FirsatTuru[] = ["kadro", "yukseklisans"];
 
 function filtrele(liste: Firsat[], f: FiltreDurumu, q: string) {
   const ara = q.trim().toLocaleLowerCase("tr");
   return liste.filter((x) => {
     if (f.turler.length && !f.turler.includes(x.tur)) return false;
     if (f.sehir && x.sehir !== f.sehir) return false;
+    if (f.seviyeler.length && !(x.seviyeler ?? []).some((s) => f.seviyeler.includes(s))) return false;
+    if (f.kurumlar.length && (!x.kurum_tipi || !f.kurumlar.includes(x.kurum_tipi))) return false;
     if (f.bicim === "online" && x.online !== true) return false;
     if (f.bicim === "yuz_yuze" && x.online !== false) return false;
     if (f.yaklasanlar) {
@@ -42,6 +47,10 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler }: { firsatlar: Fi
   const kapat = useCallback(() => setPanel(false), []);
   const aktifler = useMemo(() => sirala(firsatlar.filter((f) => !suresiGectiMi(f))), [firsatlar]);
   const sehirler = useMemo(() => [...new Set(firsatlar.map((f) => f.sehir).filter((s): s is string => !!s))].sort((a, b) => a.localeCompare(b, "tr")), [firsatlar]);
+  const seviyeler = useMemo(() => SEVIYE_SIRASI.filter((s) => firsatlar.some((f) => f.seviyeler?.includes(s))), [firsatlar]);
+  const kurumlar = useMemo(() => [...new Set(firsatlar.map((f) => f.kurum_tipi).filter((k): k is KurumTipi => !!k))], [firsatlar]);
+  // Kadro ve Yüksek lisans çipleri yalnızca bu türde ilan varsa görünür
+  const turSecenekleri = TURLER.filter((t) => !YENI_TURLER.includes(t.deger) || firsatlar.some((f) => f.tur === t.deger));
   const kayitli = new Set(kayitliIdler);
   const kaynak = sekme === "uygun" ? aktifler.filter((f) => sanaUygunMu(f, profil)) : aktifler;
   const sonuc = filtrele(kaynak, filtre, q);
@@ -97,7 +106,7 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler }: { firsatlar: Fi
       </div>
       <div className="kaydir-gizli -mx-4 mt-3 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label="Türe göre süz">
         <button type="button" className="cip" aria-pressed={!filtre.turler.length} onClick={() => setFiltre({ ...filtre, turler: [] })}>Hepsi</button>
-        {TURLER.map((t) => (
+        {turSecenekleri.map((t) => (
           <button key={t.deger} type="button" className="cip" aria-pressed={filtre.turler.includes(t.deger)}
             onClick={() => setFiltre({ ...filtre, turler: filtre.turler.includes(t.deger) ? filtre.turler.filter((x) => x !== t.deger) : [...filtre.turler, t.deger] })}>
             <i className="size-1.5 rounded-full" style={{ background: TUR_NOKTA[t.deger] }} aria-hidden />{t.etiket}
@@ -105,7 +114,7 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler }: { firsatlar: Fi
         ))}
       </div>
       {govde}
-      <FiltrePaneli acik={panel} kapat={kapat} deger={filtre} degistir={setFiltre} sehirler={sehirler} sonucSayisi={sonuc.length} />
+      <FiltrePaneli acik={panel} kapat={kapat} deger={filtre} degistir={setFiltre} sehirler={sehirler} seviyeler={seviyeler} kurumlar={kurumlar} sonucSayisi={sonuc.length} />
     </div>
   );
 }

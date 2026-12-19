@@ -18,7 +18,7 @@ function kisaTarih(t: string) {
 export function KartTarihRozeti({ firsat }: { firsat: Firsat }) {
   if (firsat.son_basvuru_tarihi || !firsat.etkinlik_tarihi) return <SonTarihRozeti tarih={firsat.son_basvuru_tarihi} />;
   const k = kalanGun(firsat.etkinlik_tarihi);
-  const ne = firsat.tur === "sinav" ? "Sınav" : "Etkinlik";
+  const ne = firsat.tur === "sinav" || firsat.tur === "kadro" || firsat.tur === "yukseklisans" ? "Sınav" : "Etkinlik";
   const ne_zaman = k === 0 ? "bugün" : k === 1 ? "yarın" : kisaTarih(firsat.etkinlik_tarihi);
   return <span className="kalan kalan-normal">{k !== null && k < 0 ? `${ne} geçti` : `${ne} ${ne_zaman}`}</span>;
 }

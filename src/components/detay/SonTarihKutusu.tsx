@@ -23,7 +23,7 @@ export function SonTarihKutusu({ firsat }: { firsat: Firsat }) {
       <Hucre et="Son başvuru" tarih={firsat.son_basvuru_tarihi} bos="Son tarih: Belirsiz"
         rozet={firsat.son_basvuru_tarihi ? <SonTarihRozeti tarih={firsat.son_basvuru_tarihi} /> : undefined} />
       {etk ? (
-        <Hucre et={firsat.tur === "sinav" ? "Sınav günü" : "Etkinlik günü"} tarih={etk} bos=""
+        <Hucre et={{ sinav: "Sınav günü", kadro: "Giriş sınavı", yukseklisans: "Sınav / mülakat" }[firsat.tur as string] ?? "Etkinlik günü"} tarih={etk} bos=""
           rozet={k !== null && k >= 0 ? <span className="kalan kalan-normal">{k === 0 ? "Bugün" : `${k} gün sonra`}</span> : undefined} />
       ) : (
         <Hucre et="Başvuru başlangıcı" tarih={firsat.basvuru_baslangic_tarihi} bos="Başvuru başlangıcı: Belirsiz"

@@ -3,7 +3,8 @@ import { ChevronRight } from "lucide-react";
 import { FirsatKarti } from "./FirsatKarti";
 import { Bolum, BosDurum } from "@/components/tasarim/Sayfa";
 import { TurEtiketi } from "@/components/tasarim/tur";
-import { kalanGun, sanaUygunMu, suresiGectiMi } from "@/lib/yardimcilar";
+import { kalanGun, suresiGectiMi } from "@/lib/yardimcilar";
+import { sanaUygunMuSeviyeli as sanaUygunMu } from "@/lib/seviye";
 import type { Firsat, KayitDurumu, Profil } from "@/lib/tipler";
 
 function tarihParca(t: string) {

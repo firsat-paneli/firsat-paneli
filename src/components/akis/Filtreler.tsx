@@ -2,25 +2,33 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
-import type { FirsatTuru } from "@/lib/tipler";
+import { KURUM_TIPI_ETIKET, SEVIYE_ETIKET } from "@/lib/seviye";
+import type { FirsatTuru, KurumTipi, OgrenimDurumu } from "@/lib/tipler";
 
 export interface FiltreDurumu {
   turler: FirsatTuru[];
   sehir: string | null;
   bicim: "hepsi" | "online" | "yuz_yuze";
   yaklasanlar: boolean;
+  seviyeler: OgrenimDurumu[];
+  kurumlar: KurumTipi[];
 }
 
-export const BOS_FILTRE: FiltreDurumu = { turler: [], sehir: null, bicim: "hepsi", yaklasanlar: false };
+export const BOS_FILTRE: FiltreDurumu = { turler: [], sehir: null, bicim: "hepsi", yaklasanlar: false, seviyeler: [], kurumlar: [] };
+
+function degistirDizi<T>(dizi: T[], x: T) {
+  return dizi.includes(x) ? dizi.filter((y) => y !== x) : [...dizi, x];
+}
 
 /** Panelde seçilen (tür dışındaki) filtre sayısı. */
 export function panelFiltreSayisi(f: FiltreDurumu) {
-  return (f.sehir ? 1 : 0) + (f.bicim !== "hepsi" ? 1 : 0) + (f.yaklasanlar ? 1 : 0);
+  return (f.sehir ? 1 : 0) + (f.bicim !== "hepsi" ? 1 : 0) + (f.yaklasanlar ? 1 : 0) + f.seviyeler.length + f.kurumlar.length;
 }
 
 /** Telefonda alttan açılan, masaüstünde ortada duran filtre paneli. */
-export function FiltrePaneli({ acik, kapat, deger, degistir, sehirler, sonucSayisi }: {
-  acik: boolean; kapat: () => void; deger: FiltreDurumu; degistir: (d: FiltreDurumu) => void; sehirler: string[]; sonucSayisi: number;
+export function FiltrePaneli({ acik, kapat, deger, degistir, sehirler, seviyeler = [], kurumlar = [], sonucSayisi }: {
+  acik: boolean; kapat: () => void; deger: FiltreDurumu; degistir: (d: FiltreDurumu) => void; sehirler: string[];
+  seviyeler?: OgrenimDurumu[]; kurumlar?: KurumTipi[]; sonucSayisi: number;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -44,6 +52,27 @@ export function FiltrePaneli({ acik, kapat, deger, degistir, sehirler, sonucSayi
           <h2 id="filtre-baslik" className="text-xl font-bold tracking-tight">Filtrele</h2>
           <button type="button" onClick={kapat} aria-label="Kapat" className="flex size-10 items-center justify-center rounded-full hover:bg-slate-900/5"><X className="size-5" /></button>
         </div>
+
+        {seviyeler.length > 0 && (
+          <>
+            <p className="kucuk-et mt-5 mb-2">Öğrenim seviyesi</p>
+            <div className="flex flex-wrap gap-2">
+              {seviyeler.map((s) => (
+                <button key={s} type="button" className="cip" aria-pressed={deger.seviyeler.includes(s)} onClick={() => degistir({ ...deger, seviyeler: degistirDizi(deger.seviyeler, s) })}>{SEVIYE_ETIKET[s]}</button>
+              ))}
+            </div>
+          </>
+        )}
+        {kurumlar.length > 0 && (
+          <>
+            <p className="kucuk-et mt-5 mb-2">Kurum tipi</p>
+            <div className="flex flex-wrap gap-2">
+              {kurumlar.map((k) => (
+                <button key={k} type="button" className="cip" aria-pressed={deger.kurumlar.includes(k)} onClick={() => degistir({ ...deger, kurumlar: degistirDizi(deger.kurumlar, k) })}>{KURUM_TIPI_ETIKET[k]}</button>
+              ))}
+            </div>
+          </>
+        )}
 
         <p className="kucuk-et mt-5 mb-2">Şehir</p>
         <div className="flex flex-wrap gap-2">
