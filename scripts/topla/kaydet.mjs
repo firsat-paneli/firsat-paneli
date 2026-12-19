@@ -2,6 +2,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 const YENI_ALANLAR = ["seviyeler", "kurum_tipi", "sinav_sarti"];
+const GANO_ALANI = "min_gano"; // supabase/04-kullanici-ozellikleri.sql
 
 export function istemci() {
   const url = process.env.SUPABASE_URL;
@@ -43,7 +44,10 @@ export async function kaydet(sb, satirlar, log = console.log) {
     const { error } = await sb.from("firsatlar").upsert(yazilacak, { onConflict: "kaynak_url" });
     if (!error) return { yazilan: yazilacak.length, atlanan: satirlar.length - yazilacak.length };
     const m = error.message ?? "";
-    if (YENI_ALANLAR.some((a) => m.includes(a))) {
+    if (m.includes(GANO_ALANI)) {
+      log("  · min_gano sütunu yok (04 SQL çalıştırılmamış); not ortalaması şartı atlanıyor");
+      yazilacak = yazilacak.map(({ [GANO_ALANI]: _, ...s }) => s);
+    } else if (YENI_ALANLAR.some((a) => m.includes(a))) {
       log("  · kadro/yüksek lisans sütunları yok (01 SQL çalıştırılmamış); bu alanlar atlanıyor");
       yazilacak = yazilacak.map((s) => Object.fromEntries(Object.entries(s).filter(([k]) => !YENI_ALANLAR.includes(k))));
     } else if (/kadro|yukseklisans|invalid input value for enum|tur_check|violates check constraint/.test(m)) {

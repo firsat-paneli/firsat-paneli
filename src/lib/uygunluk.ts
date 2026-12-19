@@ -48,12 +48,12 @@ type SeviyeKurali = { seviyeler: OgrenimDurumu[]; sonSinifLisans: boolean; ortuk
 
 /** İlanın öğrenim seviyesi şartı: açıkça yazılan ya da türünden/adından kesin olarak anlaşılan. */
 export function seviyeKurali(f: Firsat): SeviyeKurali {
-  if (f.seviyeler?.length) return { seviyeler: f.seviyeler, sonSinifLisans: false, ortuk: false };
-  if (f.tur === "kadro") return { seviyeler: LISANSUSTU, sonSinifLisans: false, ortuk: true };
   const ad = `${f.baslik} ${f.kurum ?? ""}`.toLocaleLowerCase("tr");
-  if (f.tur === "yukseklisans" || /yüksek lisans|master|mundus|kpss \(lisans/.test(ad)) {
-    return { seviyeler: ["lisans", ...LISANSUSTU], sonSinifLisans: true, ortuk: true };
-  }
+  const diplomaGerekir = f.tur === "yukseklisans" || /yüksek lisans|master|mundus|kpss \(lisans/.test(ad);
+  // Lisans öğrencisi bu programlara ancak son sınıfta başvurabilir
+  if (f.seviyeler?.length) return { seviyeler: f.seviyeler, sonSinifLisans: diplomaGerekir && f.seviyeler.includes("lisans"), ortuk: false };
+  if (f.tur === "kadro") return { seviyeler: LISANSUSTU, sonSinifLisans: false, ortuk: true };
+  if (diplomaGerekir) return { seviyeler: ["lisans", ...LISANSUSTU], sonSinifLisans: true, ortuk: true };
   return null;
 }
 

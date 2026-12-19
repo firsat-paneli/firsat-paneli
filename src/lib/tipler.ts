@@ -31,5 +31,6 @@ export interface Profil {
 export interface Kayit {
   ogrenci_id: string; firsat_id: string; kaydetme_tarihi: string; durum: KayitDurumu;
   hatirlatma_7g_gonderildi: boolean; hatirlatma_1g_gonderildi: boolean;
-  not?: string | null;
+  notum?: string | null;
+  eposta_7g_gonderildi?: boolean; eposta_1g_gonderildi?: boolean;
 }

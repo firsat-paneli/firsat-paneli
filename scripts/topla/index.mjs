@@ -72,6 +72,7 @@ function satirYap(kaynak, d, k, yz) {
   if (yz?.seviyeler?.length) satir.seviyeler = yz.seviyeler;
   if (yz?.kurum_tipi) satir.kurum_tipi = yz.kurum_tipi;
   if (yz?.sinav_sarti) satir.sinav_sarti = yz.sinav_sarti;
+  if (yz?.min_gano != null) satir.min_gano = yz.min_gano;
   if (satir.basvuru_baslangic_tarihi && satir.son_basvuru_tarihi && satir.basvuru_baslangic_tarihi > satir.son_basvuru_tarihi) satir.basvuru_baslangic_tarihi = null;
   return satir;
 }
