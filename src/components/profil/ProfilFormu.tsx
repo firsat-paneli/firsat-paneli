@@ -10,6 +10,7 @@ import { kullaniciGarantile } from "@/lib/kullanici";
 import { ALANLAR, DILLER, SEHIRLER, SEVIYELER, SINIFLAR, TURLER, UNIVERSITELER } from "@/lib/secenekler";
 import type { CefrSeviye, FirsatTuru, OgrenimDurumu, Profil } from "@/lib/tipler";
 import { SEVIYE_ETIKET, SEVIYE_SIRASI } from "@/lib/seviye";
+import { AranabilirSecim } from "./AranabilirSecim";
 
 // Kadro ve Yüksek lisans ilgi alanı olarak şimdilik sunulmuyor (ilgi_alanlari enum ise şema güncellemesi gerekir)
 const ILGI_TURLERI = TURLER.filter((t) => t.deger !== "kadro" && t.deger !== "yukseklisans");
@@ -78,7 +79,7 @@ export function ProfilFormu({ baslangic, mod }: { baslangic: Profil | null; mod:
         <Label htmlFor="ad">Ad</Label>
         <Input id="ad" value={ad} onChange={(e) => setAd(e.target.value)} placeholder="Örn. Ayşe" autoComplete="given-name" className="h-11 rounded-[12px] border-white/80 bg-white/70" />
       </div>
-      <Secim etiket="Üniversite" deger={universite} degistir={setUniversite} secenekler={UNIVERSITELER} />
+      <AranabilirSecim etiket="Üniversite" deger={universite} degistir={setUniversite} secenekler={UNIVERSITELER} aramaIpucu="Üniversite ara (örn. bogazici)" />
       <Secim etiket="Öğrenim durumu" deger={ogrenim} degistir={setOgrenim} secenekler={SEVIYE_SIRASI.map((s) => ({ deger: s, etiket: SEVIYE_ETIKET[s] }))} />
       <Secim etiket="Bölümünün alanı" deger={bolum} degistir={setBolum} secenekler={ALANLAR.map((a) => ({ deger: a, etiket: a }))} />
       <div className="grid gap-4 sm:grid-cols-2">
