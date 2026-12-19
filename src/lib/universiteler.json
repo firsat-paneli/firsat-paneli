@@ -432,7 +432,7 @@
   "tip": "devlet"
  },
  {
-  "ad": "Kahramanmaraş İstiklal Üniversitesi",
+  "ad": "İstiklal Bilim ve Teknoloji Üniversitesi",
   "sehir": "Kahramanmaraş",
   "alan": "istiklal.edu.tr",
   "tip": "devlet"
@@ -738,7 +738,7 @@
   "tip": "devlet"
  },
  {
-  "ad": "Acıbadem Üniversitesi",
+  "ad": "Acıbadem Mehmet Ali Aydınlar Üniversitesi",
   "sehir": "İstanbul",
   "alan": "acibadem.edu.tr",
   "tip": "vakif"
@@ -768,7 +768,7 @@
   "tip": "vakif"
  },
  {
-  "ad": "Beykent Üniversitesi",
+  "ad": "İstanbul Beykent Üniversitesi",
   "sehir": "İstanbul",
   "alan": "beykent.edu.tr",
   "tip": "vakif"
@@ -870,7 +870,7 @@
   "tip": "vakif"
  },
  {
-  "ad": "İstanbul Beykoz Üniversitesi",
+  "ad": "Beykoz Üniversitesi",
   "sehir": "İstanbul",
   "alan": "beykoz.edu.tr",
   "tip": "vakif"
@@ -1032,6 +1032,18 @@
   "tip": "vakif"
  },
  {
+  "ad": "Türkiye Uluslararası İslam, Bilim ve Teknoloji Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "tibu.edu.tr",
+  "tip": "devlet"
+ },
+ {
+  "ad": "Demiroğlu Bilim Üniversitesi",
+  "sehir": "İstanbul",
+  "alan": "demiroglu.bilim.edu.tr",
+  "tip": "vakif"
+ },
+ {
   "ad": "Ankara Bilim Üniversitesi",
   "sehir": "Ankara",
   "alan": "ankarabilim.edu.tr",
@@ -1086,6 +1098,12 @@
   "tip": "vakif"
  },
  {
+  "ad": "Türk-Japon Bilim ve Teknoloji Üniversitesi",
+  "sehir": "Ankara",
+  "alan": "tju.edu.tr",
+  "tip": "devlet"
+ },
+ {
   "ad": "Antalya Bilim Üniversitesi",
   "sehir": "Antalya",
   "alan": "antalya.edu.tr",
@@ -1095,6 +1113,12 @@
   "ad": "Antalya Belek Üniversitesi",
   "sehir": "Antalya",
   "alan": "belek.edu.tr",
+  "tip": "vakif"
+ },
+ {
+  "ad": "Alanya Üniversitesi",
+  "sehir": "Antalya",
+  "alan": "alanyauniversity.edu.tr",
   "tip": "vakif"
  },
  {
