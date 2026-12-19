@@ -104,7 +104,12 @@ async function main() {
           if (detay.kapandi) { ele("başvurular kapandı (detay)", oge.baslik); continue; }
           // Listedeki başlık genellikle daha düzgündür; kısaltılmışsa sayfadakini kullan
           const baslik = oge.baslik.length >= 10 && !/(\.\.\.|…)$/.test(oge.baslik) ? oge.baslik : detay.baslik || oge.baslik;
-          d = { ...oge, baslik, metin: ingilizceyiCevir(detay.metin), baglantilar: detay.baglantilar, yayin: oge.yayin ?? detay.yayin };
+          // Liste kartındaki metin (ör. "Son başvuru 20 Aralık") ilanın kendisine aittir, önce o okunur.
+          // İlan başlığı sayfada bulunamadıysa sayfa metnine güvenilmez: kenar çubuğundaki başka ilanların tarihleri olabilir.
+          const kart = oge.ozet && oge.ozet !== oge.baslik ? oge.ozet : "";
+          const metin = [kart, detay.baslikBulundu ? detay.metin : ""].filter(Boolean).join("\n");
+          if (!detay.baslikBulundu) ele("ilan başlığı sayfada yok, yalnızca kart metni kullanılıyor", oge.baslik);
+          d = { ...oge, baslik, metin: ingilizceyiCevir(metin), baglantilar: detay.baslikBulundu ? detay.baglantilar : [], yayin: oge.yayin ?? detay.yayin };
         } else {
           const detay = detayAyristir(await sayfaGetir(oge.url), oge.url, oge.baslik);
           d = { ...oge, baslik: detay.baslik || oge.baslik, metin: detay.metin || oge.ozet, baglantilar: detay.baglantilar };

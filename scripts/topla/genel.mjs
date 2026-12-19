@@ -101,6 +101,7 @@ export function genelListe(html, tabanUrl, desen) {
       url: adres,
       yayin: adrestenTarih(adres) ?? yayinTarihi(kutuMetni) ?? onceki?.yayin ?? null,
       kapandi: KAPANDI.test(kutuMetni) || !!onceki?.kapandi,
+      ozet: kutuMetni.length > (onceki?.ozet.length ?? 0) ? kutuMetni.slice(0, 500) : onceki.ozet,
     };
     sonuc.set(adres, oge);
   });
@@ -196,6 +197,7 @@ export function genelDetay(html, url, beklenenBaslik = "") {
       if (satirlar.join(" ").length < 40) satirlar = [];
     }
   }
+  const baslikBulundu = satirlar.length > 0;
   let metin = satirlar.join("\n");
   if (!satirlar.length) {
     metin = satirlariTopla(icerik).filter((t) => t !== h1Metni).join("\n");
@@ -216,5 +218,5 @@ export function genelDetay(html, url, beklenenBaslik = "") {
     ?? yayinTarihi(/(?:eklenme|yayın(?:lanma)?|oluşturulma) tarihi\s*:?\s*([^\n]{6,24})/i.exec(tumMetin)?.[1])
     ?? yayinTarihi(/\d{1,2}[./]\d{1,2}[./]\d{4}\s+\d{1,2}:\d{2}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\s+\d{4}\s+\d{1,2}:\d{2}/.exec(tumMetin)?.[0]);
 
-  return { baslik, metin, baglantilar, yayin, kapandi: KAPANDI.test(`${baslik}\n${metin}`) };
+  return { baslik, metin, baglantilar, yayin, baslikBulundu, kapandi: baslikBulundu && KAPANDI.test(`${baslik}\n${metin}`) };
 }
