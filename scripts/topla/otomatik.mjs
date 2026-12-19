@@ -28,6 +28,23 @@ export function ilanDeseni(alan) {
   );
 }
 
+/**
+ * Geniş desen: birincil desen hiçbir bağlantı bulamazsa kullanılır. "notice", "detay", "icerik", "content",
+ * "haberduyuru" gibi yolları ve ?id= biçimini de kabul eder. Gürültüyü başlık ve fırsat süzgeçleri eler.
+ */
+export function genisDesen(alan) {
+  return new RegExp(
+    `^https?:\\/\\/([a-z0-9-]+\\.)*${kacis(alan)}\\/` +
+    `(?:[^?#]*\\/)?[^/?#]*(?:duyuru|notice|announcement|haberduyuru|detay|detail|icerik|content|haber-duyuru)[^/?#]*(?:\\/|\\?|\\.aspx\\?|\\.php\\?|-)` +
+    `(?=[^#]*[a-z0-9çğıöşü]{3,}[-_][a-z0-9çğıöşü]|[^#]*(?:id=|\\/|-)\\d{2,})(?![^#]*[?&](page|sayfa|p)=\\d+$)[^#]+$`,
+    "i",
+  );
+}
+
+/** Otomatik kaynaklarda (kimsenin elle ayarlamadığı) yalnızca başlığında açık bir fırsat işareti olan duyurular alınır. */
+export const OTO_FIRSAT = /başvuru|burs|staj|erasmus|mevlana|farabi|hackathon|hackaton|ideathon|datathon|yarışma|kariyer|fuar|kurs|bootcamp|sertifika|tübitak|teknofest|ünides|iş ilanı|uzmanlık programı|zirve|konferans|kongre|seminer|söyleşi|panel|atölye|çağrı|lisansüstü|yüksek lisans|doktora|araştırma görevlisi|öğrenci alım|değişim program|gençlik program|teknoloji|girişim/i;
+export const OTO_ALAKASIZ = /sınav (programı|takvimi|salon|yerleri|tarihleri)|final|bütünleme|ara sınav|vize|mazeret|ders (programı|kayıt)|kayıt yenileme|lojman|parola|şifre|çalışma saatleri|müsabaka|maç|anket|af kanunu|tez (teslim|savunma)|yatay geçiş sonuç|kesin kayıt|kayıt hakkı kazanan|danışman|yemekhane|menü|ulaşım|servis|kapanış|tatil|bakım|kesinti|seçim|başarıyla tamamlandı|ziyaret|tebrik/i;
+
 const LISTE_METNI = /^(tüm|bütün)?\s*duyurular(ı| arşivi)?$|^tüm duyurular|^duyuru arşivi$|^tümünü gör|^daha fazla duyuru|^all announcements$/i;
 
 /** Ana sayfadan duyuru listesi adresini bulur; bulamazsa null. */
@@ -67,6 +84,7 @@ export function otomatikKaynak(u) {
     sehir: u.sehir,
     erasmusOkulaOzel: true,
     desen: ilanDeseni(u.alan),
+    genisDesen: genisDesen(u.alan),
     sinir: 6,
   };
 }

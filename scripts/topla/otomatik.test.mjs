@@ -51,3 +51,20 @@ test("otomatik kaynakla liste ayrıştırma", () => {
   assert.equal(l.length, 1);
   assert.equal(l[0].yayin, "2026-12-14");
 });
+
+test("geniş desen ve otomatik başlık süzgeci", async () => {
+  const { genisDesen, OTO_FIRSAT, OTO_ALAKASIZ } = await import("./otomatik.mjs");
+  const d = genisDesen("cu.edu.tr");
+  assert.ok(d.test("https://www.cu.edu.tr/duyurudetay/erasmus-basvurulari-1234"));
+  assert.ok(d.test("https://www.cu.edu.tr/Notice/Detail/5521"));
+  assert.ok(d.test("https://www.cu.edu.tr/haberduyuru.aspx?id=4421"));
+  assert.ok(!d.test("https://www.cu.edu.tr/tumduyurular"));
+  assert.ok(!d.test("https://www.cu.edu.tr/tumduyurular?page=3"));
+  const fir = (b) => OTO_FIRSAT.test(b) && !OTO_ALAKASIZ.test(b);
+  assert.ok(fir("2026 Yılı 1416 Bursları Başvuru Süreci Devam Ediyor"));
+  assert.ok(fir("TÜBİTAK 4008 Destekleme Programı 5. Çağrısı Başvuruları Başladı!"));
+  assert.ok(!fir("Erkek Voleybol Takımımızın Müsabaka Programı"));
+  assert.ok(!fir("2026-2027 Güz Dönemi Final Sınav Programları"));
+  assert.ok(!fir("Kütüphane Güncel Çalışma Saatleri"));
+  assert.ok(!fir("Lojman Başvuruları"));
+});

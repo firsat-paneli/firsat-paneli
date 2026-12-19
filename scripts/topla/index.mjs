@@ -8,7 +8,7 @@ import { appendFileSync } from "node:fs";
 import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
 import { detayAyristir, listeAyristir, sayfaGetir } from "./banu.mjs";
 import { genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
-import { listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
+import { OTO_ALAKASIZ, OTO_FIRSAT, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
 import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir } from "./kural.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
 import { istemci, kaydet } from "./kaydet.mjs";
@@ -106,13 +106,18 @@ async function main() {
         // Ana sayfayı aç, duyuru listesini bul; bulunamazsa ana sayfadaki duyuru bağlantıları kullanılır
         const { html, url } = await anaSayfaGetir(kaynak.ana);
         const listeUrl = listeSayfasiBul(html, url, kaynak.alan);
-        liste = genelListe(html, url, kaynak.desen);
+        let listeHtml = null;
         if (listeUrl) {
-          try {
-            const l2 = genelListe(await getir(listeUrl), listeUrl, kaynak.desen);
-            if (l2.length) liste = [...l2, ...liste.filter((o) => !l2.some((x) => x.url === o.url))];
-          } catch (e) { yaz(`  ! liste sayfası (${listeUrl}): ${e.message}`); }
+          try { listeHtml = await getir(listeUrl); } catch (e) { yaz(`  ! liste sayfası (${listeUrl}): ${e.message}`); }
         }
+        // Önce dar desen (adresinde "duyuru" geçen), hiç bağlantı çıkmazsa geniş desen
+        const topla = (desen) => {
+          const l2 = listeHtml ? genelListe(listeHtml, listeUrl, desen) : [];
+          const l1 = genelListe(html, url, desen);
+          return [...l2, ...l1.filter((o) => !l2.some((x) => x.url === o.url))];
+        };
+        liste = topla(kaynak.desen);
+        if (liste.length < 2) liste = topla(kaynak.genisDesen);
         if (AYRINTI) yaz(`  · liste: ${listeUrl ?? "(bulunamadı, ana sayfa)"} · ${liste.length} ilan bağlantısı`);
       } else {
         liste = kaynak.tip === "genel"
@@ -133,6 +138,7 @@ async function main() {
       if (oge.yayin && gunFarki(bugun, oge.yayin) > EN_ESKI_GUN) { ele("eski", oge.baslik); continue; }
       if (basliklar.has(normal(oge.baslik))) { ele("tekrar", oge.baslik); continue; }
       if (ALAKASIZ_BASLIK.test(oge.baslik.toLocaleLowerCase("tr"))) { ele("ilgisiz (başlık)", oge.baslik); continue; }
+      if (kaynak.otomatik && (oge.baslik.length < 12 || OTO_ALAKASIZ.test(oge.baslik) || !OTO_FIRSAT.test(oge.baslik))) { ele("fırsat değil (başlık)", oge.baslik); continue; }
       let d;
       try {
         if (kaynak.tip === "genel") {

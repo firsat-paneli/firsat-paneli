@@ -20,6 +20,7 @@ const SON_TARIH = /\s*(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜ
 export function baslikTemizle(b) {
   let t = temiz(b);
   t = t.replace(BAS_TARIH, "").replace(SON_TARIH, "");
+  t = t.replace(/^\d{1,2}\s+(oca|şub|mar|nis|may|haz|tem|ağu|eyl|eki|kas|ara)[a-zçğıöşü]*\.?\s+(?=[A-ZÇĞİÖŞÜ0-9])/i, ""); // "14 Ara. Umre…"
   return t.replace(/\s*(detaylı bilgi için tıklayınız|devamını oku|devamı|incele|görüntüle)\.?$/i, "").trim();
 }
 const iki = (n) => String(n).padStart(2, "0");
