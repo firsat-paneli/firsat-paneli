@@ -2,19 +2,21 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { KURUM_TIPI_ETIKET, SEVIYE_ETIKET } from "@/lib/seviye";
 import type { FirsatTuru, KurumTipi, OgrenimDurumu } from "@/lib/tipler";
 
 export interface FiltreDurumu {
   turler: FirsatTuru[];
   sehir: string | null;
+  universite: string | null;
   bicim: "hepsi" | "online" | "yuz_yuze";
   yaklasanlar: boolean;
   seviyeler: OgrenimDurumu[];
   kurumlar: KurumTipi[];
 }
 
-export const BOS_FILTRE: FiltreDurumu = { turler: [], sehir: null, bicim: "hepsi", yaklasanlar: false, seviyeler: [], kurumlar: [] };
+export const BOS_FILTRE: FiltreDurumu = { turler: [], sehir: null, universite: null, bicim: "hepsi", yaklasanlar: false, seviyeler: [], kurumlar: [] };
 
 function degistirDizi<T>(dizi: T[], x: T) {
   return dizi.includes(x) ? dizi.filter((y) => y !== x) : [...dizi, x];
@@ -22,12 +24,33 @@ function degistirDizi<T>(dizi: T[], x: T) {
 
 /** Panelde seçilen (tür dışındaki) filtre sayısı. */
 export function panelFiltreSayisi(f: FiltreDurumu) {
-  return (f.sehir ? 1 : 0) + (f.bicim !== "hepsi" ? 1 : 0) + (f.yaklasanlar ? 1 : 0) + f.seviyeler.length + f.kurumlar.length;
+  return (f.sehir ? 1 : 0) + (f.universite ? 1 : 0) + (f.bicim !== "hepsi" ? 1 : 0) + (f.yaklasanlar ? 1 : 0) + f.seviyeler.length + f.kurumlar.length;
 }
 
 /** Telefonda alttan açılan, masaüstünde ortada duran filtre paneli. */
-export function FiltrePaneli({ acik, kapat, deger, degistir, sehirler, seviyeler = [], kurumlar = [], sonucSayisi }: {
+const TUMU = "__tumu";
+
+/** Açılır liste: "Tümü" seçeneği filtreyi kaldırır. */
+function AcilirListe({ id, etiket, bos, deger, secenekler, degistir }: {
+  id: string; etiket: string; bos: string; deger: string | null; secenekler: { deger: string; etiket: string }[]; degistir: (v: string | null) => void;
+}) {
+  return (
+    <div className="mt-5">
+      <label htmlFor={id} className="kucuk-et mb-2 block">{etiket}</label>
+      <Select value={deger ?? TUMU} onValueChange={(v) => degistir(v === TUMU ? null : v)}>
+        <SelectTrigger id={id} className="h-11 w-full rounded-[12px] border-white/80 bg-white/70"><SelectValue /></SelectTrigger>
+        <SelectContent className="max-h-72">
+          <SelectItem value={TUMU}>{bos}</SelectItem>
+          {secenekler.map((s) => <SelectItem key={s.deger} value={s.deger}>{s.etiket}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+export function FiltrePaneli({ acik, kapat, deger, degistir, sehirler, universiteler = [], seviyeler = [], kurumlar = [], sonucSayisi }: {
   acik: boolean; kapat: () => void; deger: FiltreDurumu; degistir: (d: FiltreDurumu) => void; sehirler: string[];
+  universiteler?: { deger: string; etiket: string }[];
   seviyeler?: OgrenimDurumu[]; kurumlar?: KurumTipi[]; sonucSayisi: number;
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -74,13 +97,10 @@ export function FiltrePaneli({ acik, kapat, deger, degistir, sehirler, seviyeler
           </>
         )}
 
-        <p className="kucuk-et mt-5 mb-2">Şehir</p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="cip" aria-pressed={!deger.sehir} onClick={() => degistir({ ...deger, sehir: null })}>Tüm şehirler</button>
-          {sehirler.map((s) => (
-            <button key={s} type="button" className="cip" aria-pressed={deger.sehir === s} onClick={() => degistir({ ...deger, sehir: deger.sehir === s ? null : s })}>{s}</button>
-          ))}
-        </div>
+        <AcilirListe id="filtre-universite" etiket="Üniversite" bos="Tüm üniversiteler" deger={deger.universite}
+          secenekler={universiteler} degistir={(v) => degistir({ ...deger, universite: v })} />
+        <AcilirListe id="filtre-sehir" etiket="Şehir" bos="Tüm şehirler" deger={deger.sehir}
+          secenekler={sehirler.map((s) => ({ deger: s, etiket: s }))} degistir={(v) => degistir({ ...deger, sehir: v })} />
 
         <p className="kucuk-et mt-5 mb-2">Biçim</p>
         <div className="segment" role="tablist" aria-label="Biçim">
@@ -91,8 +111,7 @@ export function FiltrePaneli({ acik, kapat, deger, degistir, sehirler, seviyeler
 
         <div className="cam mt-5 flex items-center gap-3 rounded-[16px] p-4">
           <div className="flex-1">
-            <label htmlFor="yaklasan" className="block text-[15px] font-semibold">Son tarihi yaklaşanlar</label>
-            <span className="text-[13px] text-[var(--ikincil)]">14 gün içinde bitenler</span>
+            <label htmlFor="yaklasan" className="block text-[15px] font-semibold">14 gün içinde bitenler</label>
           </div>
           <Switch id="yaklasan" checked={deger.yaklasanlar} onCheckedChange={(v) => degistir({ ...deger, yaklasanlar: v })} />
         </div>
