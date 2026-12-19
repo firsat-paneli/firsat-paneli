@@ -111,11 +111,15 @@ export function turBul(baslik, metin, kaynakId) {
   return "duyuru";
 }
 
-export function konumBul(metin) {
+const SEHIRLER = ["İstanbul", "Ankara", "İzmir", "Bursa", "Manisa", "Balıkesir", "Bandırma", "Antalya", "Eskişehir", "Kocaeli", "Konya", "Kayseri", "Trabzon", "Samsun", "Gaziantep"];
+
+/** Konum: online mı, hangi şehir? kaynakSehir: üniversitenin şehri (kampüs/salon geçiyorsa o şehir sayılır). */
+export function konumBul(metin, kaynakSehir = "Bandırma") {
   const t = kucuk(metin);
   if (/(online|çevrim ?içi|uzaktan|zoom|teams|youtube canlı|webinar)/.test(t) && !/yüz yüze/.test(t)) return { online: true, sehir: null };
-  if (/(bandırma|yerleşke|kampüs|salonu|amfi|fakültemiz|yüksekokulumuz|merkezimiz)/.test(t)) return { online: false, sehir: "Bandırma" };
-  return { online: null, sehir: null };
+  if (kaynakSehir && new RegExp(`(${kucuk(kaynakSehir)}|yerleşke|kampüs|salonu|amfi|fakültemiz|yüksekokulumuz|merkezimiz)`).test(t)) return { online: false, sehir: kaynakSehir };
+  const sehir = SEHIRLER.find((s) => t.includes(kucuk(s)));
+  return sehir ? { online: false, sehir } : { online: null, sehir: null };
 }
 
 /** "Rektörlük Konferans Salonu", "... Salonunda" gibi yer bilgisi. */
@@ -130,9 +134,9 @@ export function basvuruLinkiBul(baglantilar) {
   return aday?.url ?? null;
 }
 
-export function kuralIleAyristir({ baslik, metin, yayin, baglantilar = [], kaynakId }) {
+export function kuralIleAyristir({ baslik, metin, yayin, baglantilar = [], kaynakId, sehir }) {
   const tarihler = tarihleriSinifla(`${baslik}. ${metin}`, yayin);
-  const konum = konumBul(metin);
+  const konum = konumBul(metin, sehir === undefined ? "Bandırma" : sehir);
   return {
     tur: turBul(baslik, metin, kaynakId),
     ...tarihler,

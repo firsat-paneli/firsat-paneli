@@ -1,10 +1,11 @@
-// Fırsat toplayıcı: BANÜ duyurularını okur, fırsat bilgisini çıkarır, firsatlar tablosuna yazar.
+// Fırsat toplayıcı: üniversite duyurularını ve hackathon sitelerini okur, fırsat bilgisini çıkarır, firsatlar tablosuna yazar.
 //   node index.mjs           -> topla ve yaz (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY gerekir)
 //   node index.mjs --kuru    -> topla, yazmadan sonuçları göster (anahtar gerekmez)
 //   --sinir 8                -> her kaynaktan en fazla kaç duyuru incelensin (varsayılan 12)
 import { appendFileSync } from "node:fs";
 import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
 import { detayAyristir, listeAyristir, sayfaGetir } from "./banu.mjs";
+import { genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir } from "./kural.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
 import { istemci, kaydet } from "./kaydet.mjs";
@@ -19,12 +20,17 @@ const bugun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).
 const gunFarki = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86_400_000);
 const normal = (s) => s.toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9]/g, "");
 
+/** Hackathon sitelerinde "duyuru"/"etkinlik" çıkan ilanlar sitenin varsayılan türünü alır. */
+function turSec(kaynak, tur) {
+  return kaynak.varsayilanTur && (tur === "duyuru" || tur === "etkinlik") ? kaynak.varsayilanTur : tur;
+}
+
 function satirYap(kaynak, d, k, yz) {
   const sec = (alan) => (yz && yz[alan] != null ? yz[alan] : k[alan] ?? null);
   const aciklama = yz?.aciklama || (d.metin ? d.metin.slice(0, 320).replace(/\s+\S*$/, "") + (d.metin.length > 320 ? "…" : "") : null);
   const satir = {
     baslik: d.baslik,
-    tur: yz?.tur ?? k.tur,
+    tur: turSec(kaynak, yz?.tur ?? k.tur),
     kurum: kaynak.ad,
     aciklama,
     detay_linki: d.url,
@@ -35,7 +41,7 @@ function satirYap(kaynak, d, k, yz) {
     yer: sec("yer"),
     sehir: sec("sehir"),
     online: sec("online"),
-    universite: yz?.universite ?? "tumu",
+    universite: yz?.universite ?? (kaynak.okulaOzel && kaynak.universite ? kaynak.universite : "tumu"),
     uygun_bolumler: yz?.uygun_bolumler ?? [],
     uygun_siniflar: yz?.uygun_siniflar ?? [],
     dil_sarti_dil: yz?.dil_sarti_dil ?? null,
@@ -53,11 +59,12 @@ function satirYap(kaynak, d, k, yz) {
 }
 
 /** Süresi geçmiş ya da artık güncel olmayan duyuruları ele. */
-function guncelMi(s, yayin) {
+function guncelMi(s, yayin, kaynak) {
   if (s.son_basvuru_tarihi) return s.son_basvuru_tarihi >= bugun;
   if (s.etkinlik_tarihi) return s.etkinlik_tarihi >= bugun;
   if (s.tur === "etkinlik") return false; // günü bilinmeyen etkinlik geçmiş olabilir: gösterme
-  return !yayin || gunFarki(bugun, yayin) <= 21; // tarihsiz duyuru: yalnızca son 3 hafta
+  if (!yayin) return kaynak.tip !== "genel"; // genel sitelerde yayın tarihi de yoksa güncelliği bilinemez: gösterme
+  return gunFarki(bugun, yayin) <= 21; // tarihsiz duyuru: yalnızca son 3 hafta
 }
 
 async function main() {
@@ -67,32 +74,46 @@ async function main() {
   }
   console.log(`Fırsat toplayıcı · ${bugun} · ${yzAcik() ? "yapay zekâ + kural" : "kural tabanlı"} ayrıştırma · kaynak başına ${SINIR} duyuru${sb ? "" : " · KURU"}`);
 
-  const satirlar = [], basliklar = new Set(), ozet = [];
+  const satirlar = [], basliklar = new Set(), adresler = new Set(), ozet = [];
   for (const kaynak of KAYNAKLAR) {
     let liste;
     try {
-      liste = listeAyristir(await sayfaGetir(kaynak.liste), kaynak.liste);
+      liste = kaynak.tip === "genel"
+        ? genelListe(await sayfaGetir(kaynak.liste), kaynak.liste, kaynak.desen)
+        : listeAyristir(await sayfaGetir(kaynak.liste), kaynak.liste);
     } catch (e) {
       console.log(`✗ ${kaynak.ad}: ${e.message}`);
       ozet.push([kaynak.ad, "hata", 0]);
       continue;
     }
     let alinan = 0;
-    for (const oge of liste.slice(0, SINIR)) {
+    for (const oge of liste.slice(0, kaynak.sinir ?? SINIR)) {
+      if (adresler.has(oge.url)) { ele("tekrar (adres)", oge.baslik); continue; }
+      if (oge.kapandi) { ele("başvurular kapandı", oge.baslik); continue; }
       if (oge.yayin && gunFarki(bugun, oge.yayin) > EN_ESKI_GUN) { ele("eski", oge.baslik); continue; }
       if (basliklar.has(normal(oge.baslik))) { ele("tekrar", oge.baslik); continue; }
       if (ALAKASIZ_BASLIK.test(oge.baslik.toLocaleLowerCase("tr"))) { ele("ilgisiz (başlık)", oge.baslik); continue; }
       let d;
       try {
-        const detay = detayAyristir(await sayfaGetir(oge.url), oge.url, oge.baslik);
-        d = { ...oge, baslik: detay.baslik || oge.baslik, metin: detay.metin || oge.ozet, baglantilar: detay.baglantilar };
+        if (kaynak.tip === "genel") {
+          const detay = genelDetay(await sayfaGetir(oge.url), oge.url);
+          if (detay.kapandi) { ele("başvurular kapandı (detay)", oge.baslik); continue; }
+          // Listedeki başlık genellikle daha düzgündür; kısaltılmışsa sayfadakini kullan
+          const baslik = oge.baslik.length >= 10 && !/(\.\.\.|…)$/.test(oge.baslik) ? oge.baslik : detay.baslik || oge.baslik;
+          d = { ...oge, baslik, metin: ingilizceyiCevir(detay.metin), baglantilar: detay.baglantilar, yayin: oge.yayin ?? detay.yayin };
+        } else {
+          const detay = detayAyristir(await sayfaGetir(oge.url), oge.url, oge.baslik);
+          d = { ...oge, baslik: detay.baslik || oge.baslik, metin: detay.metin || oge.ozet, baglantilar: detay.baglantilar };
+        }
       } catch (e) {
         console.log(`  ! ${oge.baslik}: ${e.message}`);
         continue;
       }
       await bekle(400);
-      if (!ilgiliMi(d.baslik, d.metin)) { ele("ilgisiz (detay)", d.baslik); continue; }
-      const girdi = { baslik: d.baslik, metin: d.metin, yayin: d.yayin, baglantilar: d.baglantilar, kaynakId: kaynak.id, kaynakAd: kaynak.ad };
+      if (d.yayin && gunFarki(bugun, d.yayin) > EN_ESKI_GUN) { ele("eski (detay)", d.baslik); continue; }
+      if (!kaynak.hepsiIlgili && !ilgiliMi(d.baslik, d.metin)) { ele("ilgisiz (detay)", d.baslik); continue; }
+      // Yılı yazılmamış tarihler ("4 Ocak") yayın tarihine, o da yoksa bugüne göre tamamlanır
+      const girdi = { baslik: d.baslik, metin: d.metin, yayin: d.yayin ?? bugun, baglantilar: d.baglantilar, kaynakId: kaynak.id, kaynakAd: kaynak.ad, sehir: kaynak.sehir, universite: kaynak.universite };
       const k = kuralIleAyristir(girdi);
       let yz = null;
       if (yzAcik()) {
@@ -100,8 +121,9 @@ async function main() {
         if (yz && !yz.ilgili) { ele("YZ: ilgisiz", d.baslik); continue; }
       }
       const satir = satirYap(kaynak, d, k, yz);
-      if (!guncelMi(satir, d.yayin)) { ele(`güncel değil (son ${satir.son_basvuru_tarihi ?? "-"}, gün ${satir.etkinlik_tarihi ?? "-"}, yayın ${d.yayin})`, d.baslik); continue; }
+      if (!guncelMi(satir, d.yayin, kaynak)) { ele(`güncel değil (son ${satir.son_basvuru_tarihi ?? "-"}, gün ${satir.etkinlik_tarihi ?? "-"}, yayın ${d.yayin})`, d.baslik); continue; }
       basliklar.add(normal(oge.baslik));
+      adresler.add(oge.url);
       satirlar.push(satir);
       alinan++;
       console.log(`  + [${satir.tur}] ${satir.baslik} · son: ${satir.son_basvuru_tarihi ?? "Belirsiz"} · gün: ${satir.etkinlik_tarihi ?? "-"}${AYRINTI ? ` · ${d.url}` : ""}`);

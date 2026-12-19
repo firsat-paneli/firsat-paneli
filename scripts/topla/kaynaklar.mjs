@@ -1,15 +1,24 @@
-// Taranan kaynaklar. Hepsi BANÜ'nün ortak içerik yönetim sistemini kullanır:
-// liste sayfası /tr/<birim>/Duyuru/Liste, duyuru sayfası /tr/<birim>/d/<ad>-<numara>.
-// Yeni bir BANÜ birimi eklemek için bu listeye bir satır eklemek yeter.
+// Taranan kaynaklar.
+//   tip "banu":  BANÜ'nün ortak içerik yönetim sistemi (banu.mjs). Liste /tr/<birim>/Duyuru/Liste, duyuru /tr/<birim>/d/<ad>-<no>.
+//   tip "genel": diğer siteler (genel.mjs). "desen", liste sayfasındaki hangi bağlantıların ilan olduğunu söyler.
+// Alanlar:
+//   universite   kısa ad; profildeki üniversite seçimiyle aynı yazılmalı (src/lib/secenekler.ts)
+//   sehir        kampüs/salon geçen duyurularda kullanılacak şehir
+//   okulaOzel    true: bu birimin ilanları (Erasmus, öğrenci işleri…) yalnızca o üniversitenin öğrencilerine açıktır
+//   hepsiIlgili  true: sitedeki her ilan öğrenciye yöneliktir (hackathon siteleri), anahtar kelime elemesi yapılmaz
+//   varsayilanTur  ilan türü "duyuru"/"etkinlik" çıkarsa yerine kullanılacak tür
+//   sinir        kaynaktan en fazla kaç ilan incelensin (varsayılan --sinir, 12)
+
+const banu = (id, ad, liste, ek = {}) => ({ id, ad, liste, tip: "banu", universite: "BANÜ", sehir: "Bandırma", ...ek });
 
 export const KAYNAKLAR = [
-  { id: "banu-duyurular", ad: "BANÜ Duyurular", liste: "https://www.bandirma.edu.tr/tr/www/Duyuru/Liste?k=-1" },
-  { id: "banu-kagem", ad: "BANÜ Kariyer Merkezi (KAGEM)", liste: "https://kagem.bandirma.edu.tr/tr/kagem/Duyuru/Liste?k=-1" },
-  { id: "banu-erasmus", ad: "BANÜ Erasmus Koordinatörlüğü", liste: "https://erasmus.bandirma.edu.tr/tr/erasmus/Duyuru/Liste?k=-1" },
-  { id: "banu-ydyo", ad: "BANÜ Yabancı Diller Yüksekokulu", liste: "https://ydyo.bandirma.edu.tr/tr/ydyo/Duyuru/Liste?k=-1" },
-  { id: "banu-lee", ad: "BANÜ Lisansüstü Eğitim Enstitüsü", liste: "https://lee.bandirma.edu.tr/tr/lee/Duyuru/Liste?k=-1" },
-  { id: "banu-sksdb", ad: "BANÜ Sağlık, Kültür ve Spor", liste: "https://sksdb.bandirma.edu.tr/tr/sksdb/Duyuru/Liste?k=-1" },
-  { id: "banu-oidb", ad: "BANÜ Öğrenci İşleri", liste: "https://oidb.bandirma.edu.tr/tr/oidb/Duyuru/Liste?k=-1" },
+  banu("banu-duyurular", "BANÜ Duyurular", "https://www.bandirma.edu.tr/tr/www/Duyuru/Liste?k=-1"),
+  banu("banu-kagem", "BANÜ Kariyer Merkezi (KAGEM)", "https://kagem.bandirma.edu.tr/tr/kagem/Duyuru/Liste?k=-1"),
+  banu("banu-erasmus", "BANÜ Erasmus Koordinatörlüğü", "https://erasmus.bandirma.edu.tr/tr/erasmus/Duyuru/Liste?k=-1", { okulaOzel: true }),
+  banu("banu-ydyo", "BANÜ Yabancı Diller Yüksekokulu", "https://ydyo.bandirma.edu.tr/tr/ydyo/Duyuru/Liste?k=-1", { okulaOzel: true }),
+  banu("banu-lee", "BANÜ Lisansüstü Eğitim Enstitüsü", "https://lee.bandirma.edu.tr/tr/lee/Duyuru/Liste?k=-1"),
+  banu("banu-sksdb", "BANÜ Sağlık, Kültür ve Spor", "https://sksdb.bandirma.edu.tr/tr/sksdb/Duyuru/Liste?k=-1", { okulaOzel: true }),
+  banu("banu-oidb", "BANÜ Öğrenci İşleri", "https://oidb.bandirma.edu.tr/tr/oidb/Duyuru/Liste?k=-1", { okulaOzel: true }),
 ];
 
 /** Bir duyurunun yayın tarihinden kaç gün eskisine kadar bakılacağı. */
