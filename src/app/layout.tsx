@@ -15,6 +15,9 @@ export const viewport = { themeColor: "#F5F7FB", viewportFit: "cover" as const }
 export const metadata: Metadata = {
   title: "Fırsat Radarı (geçici ad)",
   description: "Üniversite öğrencileri için fırsatlar",
+  applicationName: "Fırsat Radarı",
+  appleWebApp: { capable: true, title: "Fırsat Radarı", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
