@@ -12,6 +12,7 @@ import { OTO_ALAKASIZ, OTO_FIRSAT, listeSayfasiBul, otomatikKaynak, universiteLi
 import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, turkiyeMi } from "./kural.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
 import { istemci, kaydet } from "./kaydet.mjs";
+import { satira as tubitakSatiri, tubitakTopla } from "./tubitak.mjs";
 
 const arg = process.argv.slice(2);
 const KURU = arg.includes("--kuru") || process.env.TOPLA_KURU === "1";
@@ -100,6 +101,24 @@ async function main() {
     const yaz = (s) => cikti.push(s);
     const ele = (neden, baslik) => { if (AYRINTI) yaz(`  - ${neden}: ${baslik}`); };
     const getir = (url) => sayfaGetir(url, kaynak.otomatik ? { deneme: 0, sure: 12_000 } : undefined);
+    if (kaynak.tip === "tubitak") {
+      let ogeler;
+      try { ogeler = await tubitakTopla(getir, { bugun, bekle, yaz }); } catch (e) {
+        yaz(`✗ ${kaynak.ad}: ${e.message}`);
+        ozet.push([kaynak.ad, "hata", 0]);
+        return cikti;
+      }
+      let alinan = 0;
+      for (const o of ogeler) {
+        if (adresler.has(o.url) || basliklar.has(normal(o.baslik))) { ele("tekrar", o.baslik); continue; }
+        const satir = tubitakSatiri(o, bugun);
+        adresler.add(o.url); basliklar.add(normal(o.baslik)); satirlar.push(satir); alinan++;
+        yaz(`  + [${satir.tur}] ${satir.baslik} · son: ${satir.son_basvuru_tarihi ?? "Belirsiz"}${AYRINTI ? ` · ${o.url}` : ""}`);
+      }
+      yaz(`✓ ${kaynak.ad}: ${ogeler.length} program/duyuru, ${alinan} fırsat`);
+      ozet.push([kaynak.ad, ogeler.length, alinan]);
+      return cikti;
+    }
     let liste;
     try {
       if (kaynak.otomatik) {
