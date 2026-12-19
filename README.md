@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fırsat Radarı (geçici ad)
 
-## Getting Started
+Üniversite öğrencileri için burs, staj, Erasmus, sınav ve kampüs duyurularını tek yerde toplayan, **profiline uyanları öne çıkaran** web uygulaması. Pilot okul: Bandırma Onyedi Eylül Üniversitesi (BANÜ).
 
-First, run the development server:
+**Canlı:** https://firsat-paneli.vercel.app
+
+CampusHack 2026 (MCBÜ Veri Topluluğu, 18–20 Aralık 2026) için geliştirildi.
+
+## Sorun
+
+Bir öğrenci için önemli fırsatlar onlarca yere dağılmış durumda: ÖSYM takvimi, fakülte duyuruları, Erasmus ofisi, vakıfların burs sayfaları, İŞKUR... Son başvuru tarihi kaçırılıyor, "bu bana uygun mu?" sorusu her ilanda yeniden soruluyor.
+
+## Ne yapıyor?
+
+- **Bugün:** profiline uyan fırsat sayısı, 14 gün içinde biten başvurular, yaklaşan sınav ve etkinlikler, başvuru takibin.
+- **Fırsatlar:** kare kart ızgarası; arama, tür çipleri (Erasmus, Staj, Burs, Sınav, Duyuru…), şehir/biçim/“son tarihi yaklaşanlar” filtreleri. “Sana uygun” sekmesi okul, bölüm ve sınıf şartlarına göre süzer.
+- **Detay:** son başvuru ve sınav/etkinlik günü yan yana; okul, bölüm, sınıf ve dil şartı için tek tek **uygunluk kontrolü** (✓ / ✗ / şart yok / bilinmiyor). “Detaylar” ve “Başvuruya git” ayrı bağlantılardır.
+- **Kaydettiklerim:** liste ve takvim görünümü; her ilan için durum (Kaydedildi, Başvurdum, Sonuç bekliyor). Son tarihten 7 gün ve 1 gün önce tarayıcı bildirimi.
+- **Profil:** okul, bölüm, sınıf, şehir, dil seviyesi, ilgi alanları. Hesap anonimdir; e-posta veya telefon istenmez. “Verilerimi sil” ile her şey silinir.
+- **Mobil:** aynı uygulama telefonda alt sekme çubuklu mobil arayüze dönüşür; ana ekrana eklenebilir (PWA).
+
+### İlkeler
+
+- **Belirsizlik kuralı:** kaynakta olmayan bilgi tahmin edilmez, “Belirsiz” yazılır.
+- **İki bağlantı kuralı:** ilan sayfası ile başvuru sayfası ayrı tutulur; başvuru adresi yoksa “Başvuru adresi: Belirsiz” görünür.
+- Her ilanda kaynak ve son kontrol tarihi gösterilir.
+
+## Teknoloji
+
+| Katman | Kullanılan |
+| --- | --- |
+| Uygulama | Next.js 16 (App Router, Server Components, Partial Prerender), React 19, TypeScript |
+| Arayüz | Tailwind CSS 4, shadcn/ui (Radix), lucide-react, sonner |
+| Veri ve kimlik | Supabase (Postgres, Row Level Security, anonim oturum) |
+| Yayın | Vercel |
+
+Veri modeli: `firsatlar` (ilanlar), `profiller` (öğrenci profili), `kaydedilenler` (kayıtlar ve başvuru durumu). Uygunluk hesabı `src/lib/yardimcilar.ts` içinde; tarih hesapları İstanbul saatine göre yapılır.
+
+## Kurulum
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/firsat-paneli/firsat-paneli.git
+cd firsat-paneli
+npm ci
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Proje köküne `.env.local` dosyası oluşturun (bu dosyayı commit etmeyin):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev      # http://localhost:3000
+npm run build    # üretim derlemesi
+npm run lint
+```
 
-## Learn More
+### Örnek veri
 
-To learn more about Next.js, take a look at the following resources:
+`supabase/demo-verisi.sql` dosyası ÖSYM 2027 sınavlarını (YDS, ALES, YÖKDİL, e-YDS, KPSS) ve BANÜ duyurularını ekler. Supabase > SQL Editor'de çalıştırılır; tekrar çalıştırmak güvenlidir.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Klasör yapısı
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+  app/                 sayfalar: / (Bugün), /firsatlar, /firsat/[id], /kaydettiklerim, /profil, /baslangic
+  components/
+    akis/              kartlar, filtre paneli, Bugün ve Fırsatlar istemci bileşenleri
+    detay/             tarih kutusu, uygunluk listesi
+    kayit/             kayıt listesi ve takvim
+    profil/            profil formu, hatırlatma, veri silme
+    tasarim/           ortak tasarım parçaları (başlık, boş durum, tür etiketi, logo)
+    ui/                shadcn/ui bileşenleri
+  lib/                 Supabase istemcileri, tipler, uygunluk ve tarih yardımcıları
+supabase/              örnek veri SQL'i
+```
 
-## Deploy on Vercel
+## Yol haritası
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Kadro (araştırma görevlisi) ve yüksek lisans ilanları:** öğrenim seviyesi ve kurum tipi filtreleri.
+- Kaynaklardan otomatik ilan toplama ve yapay zekâ ile şart çıkarma.
+- E-posta hatırlatmaları, diğer üniversitelere genişleme.
