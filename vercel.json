@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "burs-kazi": {
+      "schedule": "0 7 * * *",
+      "timezone": "Europe/Istanbul",
+      "path": "/api/burs-kazi",
+      "requestMethod": "GET"
+    }
+  }
+}
