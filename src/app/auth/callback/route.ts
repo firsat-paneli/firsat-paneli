@@ -10,5 +10,5 @@ export async function GET(istek: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(kod);
     if (!error) return NextResponse.redirect(`${origin}/`);
   }
-  return NextResponse.redirect(`${origin}/tanitim?hata=baglanti`);
+  return NextResponse.redirect(`${origin}/giris?hata=baglanti`);
 }

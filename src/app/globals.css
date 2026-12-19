@@ -234,3 +234,20 @@ body::before {
 .kaydir-gizli::-webkit-scrollbar { display: none; }
 .alt-bosluk { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 768px) { .alt-bosluk { padding-bottom: 48px; } }
+
+/* ===== Tanıtım sayfası ===== */
+.belir { opacity: 0; transform: translateY(28px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+.belir-acik { opacity: 1; transform: none; }
+@keyframes serit-kay { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.serit { animation: serit-kay 40s linear infinite; }
+@keyframes suzul { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.suzul { animation: suzul 6s ease-in-out infinite; }
+.suzul-2 { animation: suzul 7s ease-in-out infinite .8s; }
+@keyframes adim-yan { 0%,20% { background: #fff; color: var(--soluk); } 30%,100% { background: var(--vurgu); color: #fff; } }
+.adim { animation: adim-yan 4.5s ease-in-out infinite; }
+@keyframes parilti { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+.yanar-yazi { background: linear-gradient(90deg,#2F5BEA,#7C3AED,#EC4899,#2F5BEA); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: parilti 6s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .belir { opacity: 1; transform: none; transition: none; }
+  .serit, .suzul, .suzul-2, .adim, .yanar-yazi { animation: none; }
+}
