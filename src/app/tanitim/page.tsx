@@ -1,4 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { FirsatKarti } from "@/components/akis/FirsatKarti";
+import type { Firsat } from "@/lib/tipler";
 import { Logo } from "@/components/tasarim/Logo";
 import { TanitimButonlari } from "@/components/tanitim/TanitimButonlari";
 import { Bell, CalendarClock, GraduationCap, Sparkles } from "lucide-react";
@@ -11,6 +16,26 @@ const OZELLIKLER = [
   { ikon: CalendarClock, baslik: "Hep güncel", metin: "Türkiye'deki üniversitelerin ve hackathon sitelerinin duyuruları 6 saatte bir taranır." },
   { ikon: Bell, baslik: "Kaçırma", metin: "Kaydettiğin ilanların son tarihi yaklaşınca hatırlatılır." },
 ];
+
+/** Gerçek veriden önizleme: ürünün ne gösterdiğini tek bakışta anlatır. */
+async function Onizleme() {
+  await connection();
+  const bugun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+  const supabase = await createClient();
+  const [{ data }, { count }] = await Promise.all([
+    supabase.from("firsatlar").select("*").gte("son_basvuru_tarihi", bugun).order("son_basvuru_tarihi").limit(2),
+    supabase.from("firsatlar").select("id", { count: "exact", head: true }).or(`son_basvuru_tarihi.gte.${bugun},son_basvuru_tarihi.is.null`),
+  ]);
+  if (!data?.length) return null;
+  return (
+    <section className="mt-6" aria-label="Örnek ilanlar">
+      <p className="kucuk-et mb-2">Şu an {count ?? data.length} açık fırsat · örnek</p>
+      <div className="pointer-events-none grid grid-cols-2 gap-3 select-none" aria-hidden>
+        {(data as Firsat[]).map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i} uyum={i === 0 ? "uygun" : null} kayitliMi={false} />)}
+      </div>
+    </section>
+  );
+}
 
 export default function Tanitim() {
   return (
@@ -31,6 +56,7 @@ export default function Tanitim() {
           </li>
         ))}
       </ul>
+      <Suspense fallback={null}><Onizleme /></Suspense>
       <TanitimButonlari />
     </main>
   );

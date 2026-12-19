@@ -64,7 +64,7 @@ export function ProfilFormu({ baslangic, mod }: { baslangic: Profil | null; mod:
       let { error } = await supabase.from("profiller").upsert(tam, { onConflict: "id" });
       // 04 SQL çalıştırılmadıysa yeni alanlar ve ilgi türleri olmadan kaydet
       if (error && /bolum_adi|gano|ilgi_alanlari|invalid input value|check constraint/.test(error.message)) {
-        const { bolum_adi: _b, gano: _g, ...eski } = tam;
+        const eski = Object.fromEntries(Object.entries(tam).filter(([k]) => k !== "bolum_adi" && k !== "gano"));
         ({ error } = await supabase.from("profiller").upsert({ ...eski, ilgi_alanlari: ilgi.filter((t) => !YENI_ILGI.includes(t)) }, { onConflict: "id" }));
         if (!error && (bolumAdi.trim() || ganoSayi !== null)) toast.info("Bölüm adı ve not ortalaması henüz kaydedilemiyor (veritabanı güncellemesi bekleniyor)");
       }

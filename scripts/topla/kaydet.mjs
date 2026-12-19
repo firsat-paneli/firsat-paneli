@@ -46,7 +46,7 @@ export async function kaydet(sb, satirlar, log = console.log) {
     const m = error.message ?? "";
     if (m.includes(GANO_ALANI)) {
       log("  · min_gano sütunu yok (04 SQL çalıştırılmamış); not ortalaması şartı atlanıyor");
-      yazilacak = yazilacak.map(({ [GANO_ALANI]: _, ...s }) => s);
+      yazilacak = yazilacak.map((s) => Object.fromEntries(Object.entries(s).filter(([k]) => k !== GANO_ALANI)));
     } else if (YENI_ALANLAR.some((a) => m.includes(a))) {
       log("  · kadro/yüksek lisans sütunları yok (01 SQL çalıştırılmamış); bu alanlar atlanıyor");
       yazilacak = yazilacak.map((s) => Object.fromEntries(Object.entries(s).filter(([k]) => !YENI_ALANLAR.includes(k))));

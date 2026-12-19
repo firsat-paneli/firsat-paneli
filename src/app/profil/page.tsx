@@ -5,6 +5,7 @@ import { ProfilFormu } from "@/components/profil/ProfilFormu";
 import { HatirlatmaAyari } from "@/components/profil/HatirlatmaAyari";
 import { VerilerimiSil } from "@/components/profil/VerilerimiSil";
 import { HesapKutusu } from "@/components/profil/HesapKutusu";
+import { TemaSecimi } from "@/components/profil/TemaSecimi";
 import { Bolum } from "@/components/tasarim/Sayfa";
 
 async function Icerik({ searchParams }: { searchParams: Promise<{ hesap?: string }> }) {
@@ -45,6 +46,9 @@ export default function ProfilSayfasi({ searchParams }: PageProps<"/profil">) {
       <Suspense fallback={<div className="cam h-72 animate-pulse rounded-[20px]" aria-label="Yükleniyor" />}>
         <Icerik searchParams={searchParams as Promise<{ hesap?: string }>} />
       </Suspense>
+      <Bolum baslik="Görünüm">
+        <div className="cam rounded-[20px] p-4"><TemaSecimi /></div>
+      </Bolum>
       <Bolum baslik="Gizlilik">
         <div className="cam overflow-hidden rounded-[20px]">
           <p className="p-4 text-sm text-[var(--ikincil)]">E-posta bağlamazsan hesabın anonimdir. Bilgilerin kimseyle paylaşılmaz; yalnızca sana uygun ilanları bulmak için kullanılır.</p>

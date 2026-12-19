@@ -130,7 +130,7 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler, ilkSiralama }: { 
   return (
     <div>
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <label className="cam flex h-12 flex-1 items-center gap-2.5 rounded-[14px] px-4 transition-shadow focus-within:shadow-[0_0_0_4px_rgba(47,91,234,0.12)]">
+        <label className="cam flex h-12 flex-1 items-center gap-2.5 rounded-[14px] border-[var(--cizgi)] px-4 transition-shadow focus-within:border-[var(--vurgu)] focus-within:shadow-[0_0_0_4px_rgba(47,91,234,0.12)]">
           <Search className="size-[18px] text-[var(--soluk)]" aria-hidden />
           <span className="sr-only">Ara</span>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search"

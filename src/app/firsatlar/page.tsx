@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -34,7 +36,7 @@ async function Akis({ searchParams }: { searchParams: Promise<{ siralama?: strin
 export default function FirsatlarSayfasi({ searchParams }: PageProps<"/firsatlar">) {
   return (
     <main className="sayfa-gir">
-      <SayfaBasligi baslik="Fırsatlar" />
+      <SayfaBasligi baslik="Fırsatlar" sag={<Link href="/oner" className="cip shrink-0"><Plus className="size-4" aria-hidden />İlan öner</Link>} />
       <Suspense fallback={<KartIskeleti />}>
         <Akis searchParams={searchParams as Promise<{ siralama?: string }>} />
       </Suspense>

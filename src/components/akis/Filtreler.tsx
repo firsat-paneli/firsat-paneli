@@ -70,7 +70,7 @@ export function FiltrePaneli({ acik, kapat, deger, degistir, sehirler, universit
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
       <div className="solgun-gir absolute inset-0 bg-slate-900/30 backdrop-blur-[2px]" onClick={kapat} aria-hidden />
       <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="filtre-baslik"
-        className="alttan-gir relative max-h-[88dvh] w-full overflow-y-auto rounded-t-[28px] border border-white/80 bg-white/90 p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl backdrop-blur-xl md:max-w-md md:rounded-[24px]">
+        className="alttan-gir relative max-h-[88dvh] w-full overflow-y-auto pencere rounded-t-[28px] border p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl backdrop-blur-xl md:max-w-md md:rounded-[24px]">
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 md:hidden" aria-hidden />
         <div className="flex items-center justify-between">
           <h2 id="filtre-baslik" className="text-xl font-bold tracking-tight">Filtrele</h2>

@@ -69,7 +69,8 @@ export function HesapKutusu({ sonuc }: { sonuc?: "tamam" | "hata" }) {
 
   async function cikis() {
     await createClient().auth.signOut();
-    window.location.href = "/";
+    router.push("/");
+    router.refresh();
   }
 
   if (durum.yukleniyor) return <div className="h-24 animate-pulse" aria-label="Yükleniyor" />;
