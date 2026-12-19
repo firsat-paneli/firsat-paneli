@@ -6,8 +6,9 @@ import { BURSOO, type BursSatiri } from "./ayristir";
 const YENI_ALANLAR = ["seviyeler", "kurum_tipi"] as const;
 
 export function yoneticiIstemcisi(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anahtar = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Panele yapıştırırken araya/sona satır sonu ya da boşluk girerse istek başlığı geçersiz olur; temizle.
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anahtar = process.env.SUPABASE_SERVICE_ROLE_KEY?.replace(/\s+/g, "");
   if (!url || !anahtar) return null;
   return createClient(url, anahtar, { auth: { persistSession: false, autoRefreshToken: false } });
 }
