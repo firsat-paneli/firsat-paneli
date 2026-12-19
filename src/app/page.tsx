@@ -4,10 +4,15 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { profilGetir } from "@/lib/profil";
-import { AkisIstemci } from "@/components/akis/AkisIstemci";
-import type { Firsat } from "@/lib/tipler";
+import { BugunIstemci } from "@/components/akis/BugunIstemci";
+import { HataKutusu, KartIskeleti, SayfaBasligi } from "@/components/tasarim/Sayfa";
+import type { Firsat, KayitDurumu } from "@/lib/tipler";
 
-async function Akis() {
+function bugunYazisi() {
+  return new Intl.DateTimeFormat("tr-TR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Istanbul" }).format(new Date());
+}
+
+async function Bugun() {
   await connection(); // "X gün kaldı" bugünün tarihine bağlı: her istekte hesaplansın
   const profil = await profilGetir();
   const cerezler = await cookies();
@@ -15,31 +20,28 @@ async function Akis() {
 
   const supabase = await createClient();
   const { data: firsatlar, error } = await supabase.from("firsatlar").select("*");
-  if (error) return <p className="text-red-600">Fırsatlar alınamadı: {error.message}</p>;
 
   const { data: { user } } = await supabase.auth.getUser();
-  let kayitliIdler: string[] = [];
+  let kayitlar: { firsat_id: string; durum: KayitDurumu }[] = [];
   if (user) {
-    const { data } = await supabase.from("kaydedilenler").select("firsat_id").eq("ogrenci_id", user.id);
-    kayitliIdler = (data ?? []).map((k) => k.firsat_id as string);
+    const { data } = await supabase.from("kaydedilenler").select("firsat_id, durum").eq("ogrenci_id", user.id);
+    kayitlar = (data ?? []) as typeof kayitlar;
   }
-  return <AkisIstemci firsatlar={(firsatlar ?? []) as Firsat[]} profil={profil} kayitliIdler={kayitliIdler} />;
-}
 
-function Iskelet() {
   return (
-    <div className="space-y-3">
-      {[0, 1, 2].map((i) => <div key={i} className="h-28 animate-pulse rounded-lg bg-muted" />)}
-    </div>
+    <>
+      <SayfaBasligi ust={bugunYazisi()} baslik={profil?.ad ? `Merhaba ${profil.ad}` : "Merhaba"} alt="Takip etmen gerekenler burada." />
+      {error ? <HataKutusu>Fırsatlar alınamadı: {error.message}</HataKutusu>
+        : <BugunIstemci firsatlar={(firsatlar ?? []) as Firsat[]} profil={profil} kayitlar={kayitlar} />}
+    </>
   );
 }
 
 export default function AnaSayfa() {
   return (
-    <main className="space-y-4">
-      <h1 className="text-2xl font-bold">Fırsatlar</h1>
-      <Suspense fallback={<Iskelet />}>
-        <Akis />
+    <main className="sayfa-gir">
+      <Suspense fallback={<><SayfaBasligi baslik="Merhaba" alt="Takip etmen gerekenler burada." /><KartIskeleti adet={3} /></>}>
+        <Bugun />
       </Suspense>
     </main>
   );
