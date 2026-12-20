@@ -8,7 +8,7 @@ import { BosDurum } from "@/components/tasarim/Sayfa";
 import { TURLER, UNIVERSITELER, universiteninMi } from "@/lib/secenekler";
 import { kalanGun, sonGuncellemeYazisi, suresiGectiMi } from "@/lib/yardimcilar";
 import { SEVIYE_SIRASI } from "@/lib/seviye";
-import { ilgiAlaninaUyarMi, profilDoluMu, seviyeKurali, sanaUygunMu, uygunlukOzeti, type Ozet } from "@/lib/uygunluk";
+import { ilgiAlaninaUyarMi, ozettenSanaUygunMu, profilDoluMu, seviyeKurali, uygunlukOzeti, type Ozet } from "@/lib/uygunluk";
 import type { Firsat, FirsatTuru, KurumTipi, OgrenimDurumu, Profil } from "@/lib/tipler";
 
 const YENI_TURLER: FirsatTuru[] = ["kadro", "yukseklisans"];
@@ -74,13 +74,17 @@ function tarihSirasi(a: Firsat, b: Firsat) {
 
 const UYUM_SIRA: Record<Ozet, number> = { uygun: 0, kontrol: 1, uygun_degil: 2 };
 
-function sirala(liste: Firsat[], siralama: Siralama, profil: Profil | null) {
+/** Uygunluk her ilan için bir kez hesaplanır; sıralama, süzme ve kartlar bu sonucu kullanır. */
+type Uyumlar = Map<string, Ozet | null>;
+
+function sirala(liste: Firsat[], siralama: Siralama, uyumlar: Uyumlar) {
   return [...liste].sort((a, b) => {
     if (siralama === "yeni") {
       const fark = (b.eklenme_tarihi ?? "").localeCompare(a.eklenme_tarihi ?? "");
       if (fark) return fark;
     } else if (siralama === "uygun") {
-      const ua = uygunlukOzeti(a, profil), ub = uygunlukOzeti(b, profil);
+      // Önceden karşılaştırma başına uygunluk yeniden hesaplanıyordu: 2.000 ilanda sıralama 1 saniyeyi aşıyordu
+      const ua = uyumlar.get(a.id) ?? null, ub = uyumlar.get(b.id) ?? null;
       const fark = (ua ? UYUM_SIRA[ua] : 3) - (ub ? UYUM_SIRA[ub] : 3);
       if (fark) return fark;
     }
@@ -98,9 +102,10 @@ export function AkisIstemci({ firsatlar, profil, uye = true, kayitliIdler, ilkSi
   const sonGuncelleme = useMemo(() => sonGuncellemeYazisi(firsatlar), [firsatlar]);
   const [siralama, setSiralama] = useState<Siralama>(ilkSiralama ?? "son_tarih");
   const kapat = useCallback(() => setPanel(false), []);
+  const uyumlar = useMemo<Uyumlar>(() => new Map(firsatlar.map((f) => [f.id, uygunlukOzeti(f, profil)])), [firsatlar, profil]);
   const aktifler = useMemo(
-    () => sirala(filtre.arsiv ? firsatlar : firsatlar.filter((f) => !suresiGectiMi(f)), siralama, profil),
-    [firsatlar, filtre.arsiv, siralama, profil],
+    () => sirala(filtre.arsiv ? firsatlar : firsatlar.filter((f) => !suresiGectiMi(f)), siralama, uyumlar),
+    [firsatlar, filtre.arsiv, siralama, uyumlar],
   );
   const sehirler = useMemo(() => [...new Set(firsatlar.map((f) => f.sehir).filter((s): s is string => !!s))].sort((a, b) => a.localeCompare(b, "tr")), [firsatlar]);
   // Yalnızca en az bir ilanı olan üniversiteler listelenir (boş sonuç veren seçenek olmasın)
@@ -113,10 +118,10 @@ export function AkisIstemci({ firsatlar, profil, uye = true, kayitliIdler, ilkSi
     .filter((t) => t.deger !== "yarisma" && (!YENI_TURLER.includes(t.deger) || firsatlar.some((f) => f.tur === t.deger)))
     .map((t) => (t.deger === "hackathon" ? { ...t, etiket: "Yarışmalar" } : t));
   const kayitli = new Set(kayitliIdler);
-  const kaynak = sekme === "uygun" ? aktifler.filter((f) => sanaUygunMu(f, profil) && ilgiAlaninaUyarMi(f, profil)) : aktifler;
+  const kaynak = sekme === "uygun" ? aktifler.filter((f) => ozettenSanaUygunMu(f, uyumlar.get(f.id) ?? null) && ilgiAlaninaUyarMi(f, profil)) : aktifler;
   const sonuc = filtrele(kaynak, filtre, q);
   const panelSayi = panelFiltreSayisi(filtre);
-  const kontrolSayisi = sekme === "uygun" ? sonuc.filter((f) => uygunlukOzeti(f, profil) === "kontrol").length : 0;
+  const kontrolSayisi = sekme === "uygun" ? sonuc.filter((f) => uyumlar.get(f.id) === "kontrol").length : 0;
 
   // Liste 30'arlık sayfalarla gösterilir; sekme, arama, filtre ya da sıralama değişince ilk sayfaya dönülür
   const listeAnahtari = JSON.stringify([sekme, q, filtre, siralama]);
@@ -174,7 +179,7 @@ export function AkisIstemci({ firsatlar, profil, uye = true, kayitliIdler, ilkSi
           </label>
         </div>
         <div key={sekme + filtre.turler.join() + sayfa} className="flex flex-col gap-2.5">
-          {sayfadakiler.map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i} uyum={uygunlukOzeti(f, profil)} soluk={suresiGectiMi(f)} kayitliMi={kayitli.has(f.id)} />)}
+          {sayfadakiler.map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i} uyum={uyumlar.get(f.id) ?? null} soluk={suresiGectiMi(f)} kayitliMi={kayitli.has(f.id)} />)}
         </div>
         {sayfaSayisi > 1 && (
           <nav aria-label="Sayfalar" className="mt-5 flex flex-col items-center gap-2">
