@@ -8,6 +8,8 @@ CampusHack 2026 (MCBÜ Veri Topluluğu, 18–20 Aralık 2026) için geliştirild
 
 **Örnek kullanıcı:** canlı sitede **Oturum aç** ile `senasadik489@gmail.com` / `489277` bilgileriyle giriş yapabilirsiniz.
 
+**Yönetici paneli:** https://firsat-paneli.vercel.app/yonetici adresinde yönetici şifresi `Red.4892777` ile giriş yapılır.
+
 | Fırsatlar (masaüstü) | Bugün (mobil) |
 | --- | --- |
 | ![Fırsatlar listesi](docs/ekran/firsatlar.png) | ![Bugün ekranı, mobil](docs/ekran/bugun-mobil.png) |
