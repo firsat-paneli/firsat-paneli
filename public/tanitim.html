@@ -36,10 +36,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:17px}
 .logo-radar{width:26px;height:26px;border-radius:50%;position:relative;background:radial-gradient(circle,rgba(47,91,234,.18),transparent 70%);border:1.5px solid rgba(47,91,234,.55)}
 .logo-radar::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px solid rgba(47,91,234,.4)}
-.logo-radar::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--vurgu);box-shadow:0 0 10px var(--vurgu)}
+.logo-radar i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(47,91,234,0) 0 270deg,rgba(47,91,234,.15) 320deg,rgba(47,91,234,.65) 360deg);animation:don 2.6s linear infinite}
+.logo-radar i::after{content:"";position:absolute;left:50%;top:0;width:1.5px;height:50%;margin-left:-.75px;background:linear-gradient(0deg,var(--vurgu),rgba(47,91,234,.2));border-radius:2px}
+@media (prefers-reduced-motion:reduce){.logo-radar i{animation:none}}
+.logo-radar::after{z-index:1;content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--vurgu);box-shadow:0 0 10px var(--vurgu)}
 .menu nav{display:flex;gap:6px;align-items:center}
+.menu .ust-firsat{display:inline-flex;align-items:center;gap:7px;color:var(--metin);font-weight:600}
+.menu .ust-firsat svg{color:var(--vurgu)}
+.menu .ayir{width:1px;height:20px;background:var(--cizgi2);margin:0 4px}
+
 .menu nav a.ince{padding:8px 14px;border-radius:999px;color:var(--ikincil);font-size:14px;font-weight:500;transition:color .2s,background .2s}
 .menu nav a.ince:hover{color:var(--metin);background:rgba(15,23,42,.05)}
+@media (max-width:560px){.menu .ayir{display:none}.menu .ust-firsat svg{display:none}.menu nav{gap:2px}.menu nav a.ince{padding:8px 8px;font-size:13.5px}.menu .logo-yazi{display:none}}
 .dugme{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .3s var(--egri),box-shadow .3s,background .3s}
 .dugme:active{transform:scale(.97)}
 .dugme-ana{background:linear-gradient(135deg,var(--vurgu),var(--vurgu2));color:#fff;box-shadow:0 10px 26px -10px rgba(47,91,234,.7),inset 0 1px 0 rgba(255,255,255,.25)}
@@ -47,7 +55,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .dugme-cam{background:var(--yuzey);border:1px solid var(--cizgi2);color:var(--metin);box-shadow:var(--golge)}
 .dugme-cam:hover{background:#fff}
 .dugme-kucuk{height:38px;padding:0 16px;font-size:14px}
-@media (max-width:720px){.menu nav a.ince{display:none}}
+
 
 /* ---------- açılış ---------- */
 .acilis{position:relative;min-height:100svh;display:grid;place-items:center;padding:96px 0 70px;overflow:hidden;isolation:isolate}
@@ -280,6 +288,90 @@ footer a:hover{color:var(--metin)}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .belir{opacity:1;transform:none}
 }
+
+/* ---------- keşfet + son şerit (v2) ---------- */
+.kesfet-ust{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.sayi-rozet{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.22)}
+.tur-izgara{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tur-kutu{position:relative;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:22px;background:var(--kart);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);box-shadow:var(--golge);overflow:hidden;transition:transform .35s var(--egri),box-shadow .35s;isolation:isolate}
+.tur-kutu::before{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,var(--r) 0,transparent 70%);opacity:.16;z-index:-1;transition:transform .5s var(--egri),opacity .4s}
+.tur-kutu:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(15,23,42,.04),0 22px 40px -18px rgba(15,23,42,.28)}
+.tur-kutu:hover::before{transform:scale(1.5);opacity:.26}
+.tur-kutu .ik{width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+.tur-kutu .ik svg{width:20px;height:20px}
+.tur-kutu h3{font-size:18px;letter-spacing:-.02em;font-weight:650}
+.tur-kutu .alt{display:flex;align-items:center;justify-content:space-between;color:var(--ikincil);font-size:13.5px}
+.tur-kutu .alt b{color:var(--metin);font-size:15px}
+.tur-kutu .ok{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(15,23,42,.05);color:var(--metin);transition:background .3s,color .3s,transform .3s var(--egri)}
+.tur-kutu:hover .ok{background:var(--r);color:#fff;transform:translateX(3px)}
+.tur-kutu .ornek{font-size:12.5px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-8px}
+.son-serit{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;padding:28px 32px;border-radius:28px;background:radial-gradient(60% 120% at 0% 50%,rgba(47,91,234,.10),transparent 60%),var(--kart);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);box-shadow:var(--golge)}
+.son-serit h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.03em;line-height:1.1}
+.son-serit h2 .serif{font-style:italic;color:var(--vurgu)}
+.son-serit p{color:var(--ikincil);margin-top:6px;max-width:520px;font-size:15px}
+.son-dugmeler{display:flex;gap:10px;flex-wrap:wrap}
+.son-radar{position:relative;width:96px;height:96px;border-radius:50%;flex:none}
+.son-radar span{position:absolute;border-radius:50%;border:1px solid rgba(47,91,234,.25);inset:0}
+.son-radar span:nth-child(2){inset:18%}.son-radar span:nth-child(3){inset:36%;background:radial-gradient(circle,rgba(47,91,234,.15),transparent 70%)}
+.son-radar i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(47,91,234,0) 0 280deg,rgba(47,91,234,.35) 360deg);animation:don 4s linear infinite}
+.son-radar b{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--vurgu);box-shadow:0 0 12px var(--vurgu)}
+@media (max-width:980px){.tur-izgara{grid-template-columns:repeat(2,1fr)}.son-serit{grid-template-columns:1fr;text-align:center;justify-items:center}}
+@media (max-width:420px){.tur-izgara{gap:10px}.tur-kutu{padding:16px}.tur-kutu .ornek{display:none}}
+
+/* ---------- slayt düzeni (v3) ---------- */
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+.slayt{position:relative;min-height:100svh;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;padding:84px 0 28px;overflow:hidden}
+.slayt > .kap{width:min(1160px,100% - 40px)}
+.s1{padding:0;justify-content:stretch}
+.s1 .acilis{flex:1;min-height:0;padding:76px 0 40px}
+.s1 .asagi{display:none}
+.s1 .radar{--r:min(420px,84vw,46svh);width:var(--r);margin:-4px auto calc(var(--r) * -.3)}
+.s1 .alt-yazi{margin-top:14px}
+.s1 .dev{font-size:clamp(44px,min(9vw,10.5svh),112px)}
+.s1 .acilis{padding-bottom:18px}
+.s1 .dugmeler{margin-top:20px}
+@media (max-width:640px){.s1 .radar{--r:min(84vw,38svh)}.s1 .alt-yazi{font-size:15px}.s1 .dugmeler .dugme{padding-inline:18px}}
+.s1 .serit{padding:18px 0 16px}
+.s1 .serit p{margin-bottom:12px}
+.slayt .baslik{margin-bottom:26px}
+.slayt .baslik h2{font-size:clamp(32px,4.4vw,54px)}
+.bento.satir{grid-auto-rows:1fr}
+.bento.satir .kutu{min-height:0;height:min(460px,calc(100svh - 290px))}
+.son-slayt{justify-content:center}
+.son-slayt .son-serit{padding:44px 40px}
+.son-slayt .son-serit h2{font-size:clamp(28px,3.6vw,44px)}
+.son-slayt .son-radar{width:130px;height:130px}
+.slayt-alt{position:absolute;left:0;right:0;bottom:0}
+.noktalar{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:12px}
+.noktalar a{position:relative;width:10px;height:10px;border-radius:50%;background:rgba(15,23,42,.18);transition:background .3s,transform .3s var(--egri),height .3s var(--egri)}
+.noktalar a.aktif{background:var(--vurgu);height:26px;border-radius:6px}
+.noktalar a span{position:absolute;right:20px;top:50%;transform:translateY(-50%) translateX(6px);white-space:nowrap;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:#fff;box-shadow:var(--golge);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.noktalar a:hover span{opacity:1;transform:translateY(-50%)}
+.sayac{position:fixed;left:22px;bottom:20px;z-index:60;font-size:12.5px;font-weight:600;color:var(--soluk);font-variant-numeric:tabular-nums}
+.sayac b{color:var(--metin)}
+@media (max-width:980px){
+  .bento.satir{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:-20px;padding:4px 20px 14px;scrollbar-width:none}
+  .bento.satir::-webkit-scrollbar{display:none}
+  .bento.satir .kutu{flex:0 0 min(84%,420px);scroll-snap-align:center;height:min(440px,calc(100svh - 260px))}
+  .kaydir-ipucu{display:flex}
+}
+@media (max-width:640px){
+  .noktalar{right:10px;gap:9px}.noktalar a{width:7px;height:7px}.noktalar a.aktif{height:20px}
+  .sayac{display:none}
+  .slayt{padding:72px 0 18px}
+  .slayt .baslik{margin-bottom:16px}
+  .slayt .baslik .etiket{margin-bottom:8px}
+  .tur-izgara{gap:8px}
+  .tur-kutu{padding:13px 14px;gap:8px;border-radius:18px}
+  .tur-kutu .ik{width:34px;height:34px;border-radius:11px}
+  .tur-kutu h3{font-size:16px}
+  .kesfet-ust{margin-bottom:14px}
+  .son-slayt .son-serit{padding:30px 20px}
+  .slayt-alt .kap{flex-direction:column;gap:4px;text-align:center}
+}
+@media (max-height:700px) and (min-width:981px){.bento.satir .kutu{height:calc(100svh - 250px)}}
+.kaydir-ipucu{display:none;align-items:center;gap:6px;justify-content:center;font-size:12.5px;color:var(--soluk);margin-top:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -296,24 +388,26 @@ footer a:hover{color:var(--metin)}
     <symbol id="s-sinav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
     <symbol id="s-duyuru" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
     <symbol id="s-kaydet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></symbol>
+    <symbol id="s-pusula" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
     <symbol id="s-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
   </defs>
 </svg>
 
 <header class="menu" id="menu">
   <div class="kap">
-    <a href="#" class="logo" aria-label="Fırsat Radarı"><span class="logo-radar" aria-hidden="true"></span>Fırsat Radarı</a>
+    <a href="/" class="logo" aria-label="Fırsat Radarı"><span class="logo-radar" aria-hidden="true"><i></i></span><span class="logo-yazi">Fırsat Radarı</span></a>
     <nav aria-label="Sayfa içi">
-      <a class="ince" href="#nasil">Nasıl çalışır</a>
-      <a class="ince" href="#dene">Sana ne uyar</a>
-      <a class="dugme dugme-cam dugme-kucuk" href="/firsatlar" data-git="firsatlar">Göz at</a>
-      <a class="dugme dugme-ana dugme-kucuk" href="/baslangic" data-git="baslangic">Başla</a>
+      <a class="ince ust-firsat" href="/firsatlar" data-git="firsatlar"><svg width="16" height="16"><use href="#s-pusula"/></svg>Fırsatlar</a>
+      <span class="ayir" aria-hidden="true"></span>
+      <a class="ince" href="/giris" data-git="giris">Oturum aç</a>
+      <a class="dugme dugme-ana dugme-kucuk" href="/kayit" data-git="baslangic">Kayıt ol</a>
     </nav>
   </div>
 </header>
 
-<main>
-  <!-- 1. Açılış: radar -->
+<main class="slaytlar">
+  <!-- Slayt 1: açılış + kaynak şeridi -->
+  <div class="slayt s1" data-ad="Başlangıç">
   <section class="acilis" aria-label="Fırsat Radarı">
     <div class="izgara" aria-hidden="true"></div>
     <div class="acilis-ic kap">
@@ -328,27 +422,23 @@ footer a:hover{color:var(--metin)}
       </h1>
       <p class="alt-yazi belir" data-gecik="2">Üniversite öğrencileri için bütün fırsatlar tek akışta. Sana uyanlar öne çıkar, son tarih yaklaşınca haber verir.</p>
       <div class="dugmeler belir" data-gecik="3">
-        <a class="dugme dugme-ana" href="/baslangic" data-git="baslangic">Ücretsiz başla <svg width="16" height="16"><use href="#s-ok"/></svg></a>
-        <a class="dugme dugme-cam" href="/firsatlar" data-git="firsatlar">Önce göz at</a>
+        <a class="dugme dugme-ana" href="/firsatlar" data-git="firsatlar">Fırsatlara göz at <svg width="16" height="16"><use href="#s-ok"/></svg></a>
+        <a class="dugme dugme-cam" href="/kayit" data-git="baslangic">Ücretsiz kayıt ol</a>
       </div>
     </div>
     <span class="asagi" aria-hidden="true"></span>
   </section>
 
-  <!-- 2. Kaynak şeridi -->
-  <div class="serit" aria-label="Taranan kaynaklar">
-    <p>İlanlar buralardan toplanıyor</p>
-    <div class="kayan" id="kayan"><div class="kayan-ic" id="kayan-ic"></div></div>
   </div>
 
-  <!-- 3. Bento: tek ekranda -->
-  <section class="bolum" aria-labelledby="b-bento">
+  <!-- Slayt 2: tek akış + uygunluk -->
+  <section class="slayt" data-ad="Tek akış" aria-labelledby="b-bento">
     <div class="kap">
       <div class="baslik belir">
         <span class="etiket">Tek ekranda</span>
         <h2 id="b-bento">Aramak yok. <span class="serif">Önüne gelir.</span></h2>
       </div>
-      <div class="bento">
+      <div class="bento satir">
         <article class="kutu k-akis belir">
           <div class="kutu-yazi"><h3>Tek akış</h3><p>Burs, staj, Erasmus, yarışma, sınav. Hepsi son tarihine göre sıralı.</p></div>
           <div class="akis-alan" aria-hidden="true"><div class="akis-sutun" id="sutun1"></div><div class="akis-sutun ters" id="sutun2"></div></div>
@@ -364,6 +454,19 @@ footer a:hover{color:var(--metin)}
             <div class="sart"><span class="t soru">?</span>Dil seviyesi · kontrol et</div>
           </div>
         </article>
+      </div>
+      <div class="kaydir-ipucu">← kaydır →</div>
+    </div>
+  </section>
+
+  <!-- Slayt 3: hatırlatma, takvim, filtre -->
+  <section class="slayt" data-ad="Hatırlatma" aria-labelledby="b-plan">
+    <div class="kap">
+      <div class="baslik belir">
+        <span class="etiket">Sen unut, o hatırlasın</span>
+        <h2 id="b-plan">Kaydet. <span class="serif">Rahat et.</span></h2>
+      </div>
+      <div class="bento satir">
         <article class="kutu k-hatirla belir oynatici">
           <div class="kutu-yazi"><h3>Unutmazsın</h3><p>7 gün ve 1 gün kala haber verir.</p></div>
           <div class="telefon" aria-hidden="true">
@@ -387,135 +490,43 @@ footer a:hover{color:var(--metin)}
     </div>
   </section>
 
-  <!-- 4. Üst üste binen paneller: 3 adım -->
-  <section class="bolum" id="nasil" aria-labelledby="b-nasil" style="padding-top:40px">
+  <!-- Slayt 4: keşfet -->
+  <section class="slayt kesfet" data-ad="Keşfet" aria-labelledby="b-kesfet">
     <div class="kap">
-      <div class="baslik belir">
-        <span class="etiket">Nasıl çalışır</span>
-        <h2 id="b-nasil">Üç adım. <span class="serif">Bir dakika.</span></h2>
+      <div class="kesfet-ust belir">
+        <div class="baslik" style="margin:0"><span class="etiket">Keşfet</span><h2 id="b-kesfet">Ne arıyorsun? <span class="serif">Tıkla, gör.</span></h2></div>
+        <a class="dugme dugme-ana" href="/firsatlar" data-git="firsatlar">Tüm fırsatlar <b class="sayi-rozet">…</b><svg width="16" height="16"><use href="#s-ok"/></svg></a>
       </div>
-      <div class="yigin" id="yigin">
-        <div class="panel-sar"><div class="panel panel-1">
-          <div class="sol">
-            <div class="no"><b>1</b>Profil</div>
-            <h3>Kendini <span class="serif">tanıt.</span></h3>
-            <p>Okul, bölüm, sınıf. Şifre ya da e-posta istemez.</p>
-          </div>
-          <div class="sag">
-            <div class="form-mock" aria-hidden="true">
-              <div><div class="alan-et">Üniversite</div><div class="alan"><span class="yazi" id="yaz-uni"></span><span style="color:var(--soluk)">⌄</span></div></div>
-              <div class="alan-cift">
-                <div><div class="alan-et">Bölüm</div><div class="alan">Bilgisayar Müh.</div></div>
-                <div><div class="alan-et">Sınıf</div><div class="alan">3. sınıf</div></div>
-              </div>
-              <div><div class="alan-et">İlgi alanların</div>
-                <div class="mini-cipler" id="ilgi"><span>Erasmus</span><span>Staj</span><span>Hackathon</span><span>Burs</span><span>Yarışma</span><span>Sınav</span></div>
-              </div>
-            </div>
-          </div>
-        </div></div>
-
-        <div class="panel-sar"><div class="panel panel-2">
-          <div class="sol">
-            <div class="no"><b>2</b>Eşleşme</div>
-            <h3>Sana uyanlar <span class="serif">öne çıkar.</span></h3>
-            <p>Şartlarını karşılamadıkların geri çekilir, sana uyanlar en üste gelir.</p>
-          </div>
-          <div class="sag"><div class="sirala" id="sirala" aria-hidden="true"></div></div>
-        </div></div>
-
-        <div class="panel-sar"><div class="panel panel-3">
-          <div class="sol">
-            <div class="no"><b>3</b>Hatırlatma</div>
-            <h3>Son günü <span class="serif">biz sayarız.</span></h3>
-            <p>Kaydet, gerisini düşünme. Telefonuna, e-postana ya da takvimine gelir.</p>
-          </div>
-          <div class="sag">
-            <div class="geri-sayim" aria-hidden="true">
-              <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="rgba(15,23,42,.07)" stroke-width="10"/><circle id="halka" cx="100" cy="100" r="88" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="553"/><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#2F5BEA"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs></svg>
-              <div class="sayi"><b id="gun">7</b><span>gün kaldı</span></div>
-              <div class="yuzen" style="left:-14%;top:12%"><svg width="16" height="16" style="color:var(--yesil)"><use href="#s-kaydet"/></svg><b>Kaydedildi</b></div>
-              <div class="yuzen" style="right:-18%;bottom:16%;animation-delay:-3s"><span class="rozet r-kirmizi">Yarın son gün</span></div>
-            </div>
-          </div>
-        </div></div>
-      </div>
+      <div class="tur-izgara" id="tur-izgara"></div>
     </div>
   </section>
 
-  <!-- 5. Sayılar -->
-  <section class="bolum" style="padding-top:40px;padding-bottom:40px" aria-label="Kısaca">
+  <!-- Slayt 5: kayıt -->
+  <section class="slayt son-slayt" data-ad="Kayıt ol" aria-labelledby="b-son">
     <div class="kap">
-      <div class="sayilar belir">
-        <div><b data-say="10">0</b><span>fırsat türü tek akışta</span></div>
-        <div><b data-say="6" data-on="her ">0</b><span>saatte bir yeni ilan taraması</span></div>
-        <div><b data-say="2">0</b><span>hatırlatma: 7 gün ve 1 gün kala</span></div>
-        <div><b data-say="0" data-son=" ₺">0</b><span>ücretsiz, kayıt zorunlu değil</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. Dene: sana ne uyar -->
-  <section class="bolum" id="dene" aria-labelledby="b-dene">
-    <div class="kap">
-      <div class="baslik belir">
-        <span class="etiket">Dene</span>
-        <h2 id="b-dene">Sana neler <span class="serif">uyar?</span></h2>
-        <p>Birkaç şey seç, akışının nasıl görüneceğini gör.</p>
-      </div>
-      <div class="dene">
-        <div class="secim-kutu belir">
-          <h4>Öğrenim durumun</h4>
-          <div class="secenekler" data-grup="seviye">
-            <button class="cip" data-d="hazirlik" aria-pressed="false">Hazırlık</button>
-            <button class="cip secili" data-d="lisans" aria-pressed="true">Lisans</button>
-            <button class="cip" data-d="son" aria-pressed="false">Son sınıf</button>
-            <button class="cip" data-d="mezun" aria-pressed="false">Mezun</button>
-          </div>
-          <h4>Ne arıyorsun?</h4>
-          <div class="secenekler" data-grup="ilgi" data-coklu>
-            <button class="cip secili" data-d="burs" aria-pressed="true"><span class="tur-nokta" style="background:var(--burs)"></span>Burs</button>
-            <button class="cip secili" data-d="staj" aria-pressed="true"><span class="tur-nokta" style="background:var(--staj)"></span>Staj</button>
-            <button class="cip" data-d="erasmus" aria-pressed="false"><span class="tur-nokta" style="background:var(--erasmus)"></span>Erasmus</button>
-            <button class="cip" data-d="hackathon" aria-pressed="false"><span class="tur-nokta" style="background:var(--hackathon)"></span>Hackathon</button>
-            <button class="cip" data-d="yarisma" aria-pressed="false"><span class="tur-nokta" style="background:var(--yarisma)"></span>Yarışma</button>
-            <button class="cip" data-d="sinav" aria-pressed="false"><span class="tur-nokta" style="background:var(--sinav)"></span>Sınav</button>
-          </div>
-          <h4>Nasıl olsun?</h4>
-          <div class="secenekler" data-grup="bicim">
-            <button class="cip secili" data-d="hepsi" aria-pressed="true">Fark etmez</button>
-            <button class="cip" data-d="online" aria-pressed="false">Online</button>
-            <button class="cip" data-d="yurtdisi" aria-pressed="false">Yurt dışı</button>
-          </div>
+      <div class="son-serit belir">
+        <div class="son-radar" aria-hidden="true"><span></span><span></span><span></span><i></i><b></b></div>
+        <div class="son-yazi">
+          <h2 id="b-son">Sana uyanlar <span class="serif">öne çıksın.</span></h2>
+          <p>Kayıt ol; şartları senin yerine kontrol edelim, son tarih yaklaşınca haber verelim. Bilgilerini sonra da ekleyebilirsin.</p>
         </div>
-        <div class="sonuc belir" data-gecik="1" aria-live="polite">
-          <div class="sonuc-ust"><span><b id="sonuc-sayi">0</b> örnek ilan</span><span>Son tarihe göre</span></div>
-          <div class="sonuc-liste" id="sonuc-liste"></div>
-          <p class="sonuc-not">Örnek ilanlar gösterilir; gerçek akışın profiline göre hazırlanır.</p>
+        <div class="son-dugmeler">
+          <a class="dugme dugme-ana" href="/kayit" data-git="baslangic">Ücretsiz kayıt ol</a>
+          <a class="dugme dugme-cam" href="/giris" data-git="giris">Oturum aç</a>
         </div>
       </div>
     </div>
-  </section>
-
-  <!-- 7. Son çağrı -->
-  <section class="son" aria-labelledby="b-son">
-    <div class="kap">
-      <h2 id="b-son" class="belir">Hiçbir fırsatı<br><span class="serif">kaçırma.</span></h2>
-      <p class="belir" data-gecik="1">Profilini bir dakikada doldur, sana uyan ilanlar hemen önüne gelsin.</p>
-      <div class="dugmeler belir" data-gecik="2">
-        <a class="dugme dugme-ana" href="/baslangic" data-git="baslangic">Ücretsiz başla <svg width="16" height="16"><use href="#s-ok"/></svg></a>
-        <a class="dugme dugme-cam" href="/firsatlar" data-git="firsatlar">Önce göz at</a>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
+    <footer class="slayt-alt">
   <div class="kap">
     <span>Fırsat Radarı · Üniversite öğrencileri için</span>
     <span><a href="/firsatlar" data-git="firsatlar">Fırsatlar</a> · <a href="/oner" data-git="firsatlar">İlan öner</a> · <a href="/profil" data-git="baslangic">Gizlilik</a></span>
   </div>
 </footer>
+  </section>
+</main>
+<nav class="noktalar" id="noktalar" aria-label="Slaytlar"></nav>
+
+
 
 <script>
 (() => {
@@ -554,12 +565,6 @@ footer a:hover{color:var(--metin)}
   const s1 = ILAN.slice(0, yarim).map((i) => kart(i)).join(""), s2 = ILAN.slice(yarim).map((i) => kart(i)).join("");
   document.getElementById("sutun1").innerHTML = s1 + s1;
   document.getElementById("sutun2").innerHTML = s2 + s2;
-
-  // Kaynak şeridi
-  const KAYNAK = [["BANÜ","#4F7BFF"],["ÖSYM","#6366F1"],["TÜBİTAK","#EF4444"],["İŞKUR","#14B8A6"],["Türk Eğitim Vakfı","#22C55E"],["Erasmus+","#3B82F6"],["TEKNOFEST","#EC4899"],["Coderspace","#8B5CF6"],["Anbean","#F97316"],["Üniversite duyuruları","#0EA5E9"],["Kariyer merkezleri","#14B8A6"],["Burs vakıfları","#22C55E"],["Hackathon siteleri","#8B5CF6"]];
-  const kaynakHtml = KAYNAK.map(([a, r]) => `<span class="kaynak"><b style="background:${r}">${a[0]}</b>${a}</span>`).join("");
-  const kayan = document.getElementById("kayan");
-  kayan.innerHTML = `<div class="kayan-ic">${kaynakHtml}</div><div class="kayan-ic" aria-hidden="true">${kaynakHtml}</div>`;
 
   // Takvim (Ocak 2027, Cuma ile başlar)
   const nokta = { 4:"#22C55E", 7:"#6366F1", 11:"#14B8A6", 15:"#EC4899", 20:"#3B82F6", 22:"#F97316", 28:"#8B5CF6" };
@@ -637,69 +642,28 @@ footer a:hover{color:var(--metin)}
     k.style.setProperty("--my", ((e.clientY - r.top) / r.height) * 100 + "%");
   }));
 
-  // Panel 1: üniversite adı yazılıyor, ilgi çipleri seçiliyor
-  const uniYazi = "Bandırma Onyedi Eylül Ünv.";
-  const yazEl = document.getElementById("yaz-uni");
-  const ilgi = [...document.querySelectorAll("#ilgi span")];
-  let yazildi = false;
-  const yazmayaBasla = () => {
-    if (yazildi) return; yazildi = true;
-    if (azHareket) { yazEl.textContent = uniYazi; [0, 1, 2].forEach((i) => ilgi[i].classList.add("on")); return; }
-    let i = 0;
-    const tik = () => { yazEl.textContent = uniYazi.slice(0, ++i); if (i < uniYazi.length) setTimeout(tik, 45); else [0, 1, 2].forEach((n, j) => setTimeout(() => ilgi[n].classList.add("on"), 300 + j * 350)); };
-    tik();
+  // Slaytlar: sağdaki noktalar ve sayaç
+  const slaytlar = [...document.querySelectorAll(".slayt")];
+  const noktalar = document.getElementById("noktalar");
+  noktalar.innerHTML = slaytlar.map((sl, i) => `<a href="#" data-i="${i}" aria-label="${sl.dataset.ad}"><span>${sl.dataset.ad}</span></a>`).join("");
+  const sayac = document.createElement("div"); sayac.className = "sayac"; document.body.appendChild(sayac);
+  noktalar.addEventListener("click", (e) => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); slaytlar[+a.dataset.i].scrollIntoView({ behavior: azHareket ? "auto" : "smooth" }); });
+  const aktifYap = (i) => {
+    noktalar.querySelectorAll("a").forEach((a, k) => a.classList.toggle("aktif", k === i));
+    sayac.innerHTML = `<b>0${i + 1}</b> / 0${slaytlar.length}`;
+    slaytlar[i].querySelectorAll(".belir").forEach((el) => el.classList.add("gor"));
   };
-
-  // Panel 2: kartlar karışık gelir, sonra uygunlar üste sıralanır
-  const sirala = document.getElementById("sirala");
-  const P2 = [
-    { i: ILAN[11], uy: false }, { i: ILAN[0], uy: true }, { i: ILAN[9], uy: false }, { i: ILAN[1], uy: true }, { i: ILAN[12], uy: true },
-  ];
-  sirala.innerHTML = P2.map((p) => kart(p.i, p.uy ? ` <span class="eslesme">✓ uygun</span>` : "")).join("");
-  const p2Kartlar = [...sirala.children];
-  let P2_ARALIK = 84;
-  const p2Yerlestir = (sira) => sira.forEach((idx, n) => { p2Kartlar[idx].style.transform = `translateY(${n * P2_ARALIK}px)`; });
-  const p2Olc = () => { P2_ARALIK = Math.max(...p2Kartlar.map((el) => el.offsetHeight)) + 10; sirala.style.height = P2_ARALIK * p2Kartlar.length + "px"; };
-  p2Olc(); p2Yerlestir([...P2.keys()]);
-  let siralandi = false;
-  const siralamayaBasla = () => {
-    if (siralandi) return; siralandi = true;
-    const sira = [...P2.keys()].sort((a, b) => P2[b].uy - P2[a].uy);
-    setTimeout(() => { p2Yerlestir(sira); sira.forEach((idx) => { p2Kartlar[idx].style.opacity = P2[idx].uy ? 1 : .38; }); }, azHareket ? 0 : 500);
-    addEventListener("resize", () => { p2Olc(); p2Yerlestir(sira); });
-  };
-
-  // Panel 3: halka dolar, gün geri sayar
-  const halka = document.getElementById("halka"), gunEl = document.getElementById("gun");
-  let sayildi = false;
-  const geriSay = () => {
-    if (sayildi) return; sayildi = true;
-    halka.style.transition = azHareket ? "none" : "stroke-dashoffset 2.6s cubic-bezier(.22,1,.36,1)";
-    halka.style.strokeDashoffset = String(553 * (1 - 6 / 7));
-    if (azHareket) { gunEl.textContent = "1"; return; }
-    let g = 7; const t = setInterval(() => { gunEl.textContent = String(--g); if (g <= 1) clearInterval(t); }, 380);
-  };
-
-  // Üst üste binen paneller: kaydırdıkça arkadaki küçülür ve kararır
-  const sarlar = [...document.querySelectorAll(".panel-sar")];
-  const paneller = sarlar.map((s) => s.firstElementChild);
-  const tetik = [yazmayaBasla, siralamayaBasla, geriSay];
-  const yiginGuncelle = () => {
-    const vh = innerHeight;
-    sarlar.forEach((s, i) => {
-      const r = s.getBoundingClientRect();
-      if (r.top < vh * .7) tetik[i]();
-      const sonraki = sarlar[i + 1];
-      if (!sonraki || azHareket) return;
-      const ust = sonraki.getBoundingClientRect().top;
-      const p = Math.min(1, Math.max(0, 1 - (ust - 90) / (vh * .85)));
-      paneller[i].style.transform = `scale(${1 - p * .06}) translateY(${-p * 18}px)`;
-      paneller[i].style.filter = `brightness(${1 - p * .05})`;
-      paneller[i].style.opacity = String(1 - p * .35);
-    });
-  };
-  addEventListener("scroll", () => requestAnimationFrame(yiginGuncelle), { passive: true });
-  addEventListener("resize", yiginGuncelle); yiginGuncelle();
+  const slaytGozcu = new IntersectionObserver((g) => g.forEach((x) => { if (x.isIntersecting) aktifYap(slaytlar.indexOf(x.target)); }), { threshold: .55 });
+  slaytlar.forEach((sl) => slaytGozcu.observe(sl));
+  aktifYap(0);
+  // Klavye: PageDown / boşluk / oklar bir slayt ilerletir
+  addEventListener("keydown", (e) => {
+    if (!["ArrowDown","ArrowUp","PageDown","PageUp"," "].includes(e.key) || e.target.closest("input,textarea")) return;
+    const simdi = slaytlar.findIndex((sl) => Math.abs(sl.getBoundingClientRect().top) < innerHeight / 2);
+    const yon = (e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey)) ? -1 : 1;
+    const hedef = slaytlar[Math.min(slaytlar.length - 1, Math.max(0, simdi + yon))];
+    e.preventDefault(); hedef.scrollIntoView({ behavior: azHareket ? "auto" : "smooth" });
+  });
 
   // Butonlar: tanıtım görüldü olarak işaretlenir; "göz at" profil sormadan fırsatlara geçer (sitedeki eski tanıtım düğmeleriyle aynı çerezler)
   const YIL = 60 * 60 * 24 * 365;
@@ -708,32 +672,22 @@ footer a:hover{color:var(--metin)}
     if (a.dataset.git === "firsatlar") document.cookie = `profil_atlandi=1; path=/; max-age=${YIL}; samesite=lax`;
   }));
 
-  // Dene: seçimlere göre örnek akış
-  const durum = { seviye: "lisans", ilgi: new Set(["burs", "staj"]), bicim: "hepsi" };
-  const liste = document.getElementById("sonuc-liste"), sayiEl = document.getElementById("sonuc-sayi");
-  const ciz = () => {
-    const sonuc = ILAN.filter((i) => i.b.includes(durum.seviye)
-      && (!durum.ilgi.size || durum.ilgi.has(i.t))
-      && (durum.bicim === "hepsi" || i.f === durum.bicim))
-      .sort((a, b) => (a.g || 999) - (b.g || 999));
-    sayiEl.textContent = sonuc.length;
-    liste.innerHTML = sonuc.length
-      ? sonuc.slice(0, 5).map((i, n) => kart(i).replace('class="mini"', `class="mini" style="animation-delay:${n * 60}ms"`)).join("")
-      : `<div class="mini" style="justify-content:center;color:var(--ikincil)">Bu seçimle örnek ilan yok, başka bir şey dene</div>`;
-  };
-  document.querySelectorAll(".secenekler").forEach((grup) => grup.addEventListener("click", (e) => {
-    const b = e.target.closest(".cip"); if (!b) return;
-    const ad = grup.dataset.grup;
-    if ("coklu" in grup.dataset) {
-      durum[ad].has(b.dataset.d) ? durum[ad].delete(b.dataset.d) : durum[ad].add(b.dataset.d);
-      b.classList.toggle("secili"); b.setAttribute("aria-pressed", b.classList.contains("secili"));
-    } else {
-      durum[ad] = b.dataset.d;
-      grup.querySelectorAll(".cip").forEach((c) => { c.classList.toggle("secili", c === b); c.setAttribute("aria-pressed", c === b); });
-    }
-    ciz();
-  }));
-  ciz();
+  // Keşfet: tür kutuları (her biri o türe filtrelenmiş fırsatlar sayfasına gider)
+  const TURLER = [["burs",57,"TÜBİTAK 2209-A, TEV, vakıf bursları"],["staj",46,"Ulusal Staj, yaz stajları"],["erasmus",38,"Öğrenim ve staj hareketliliği"],["sinav",29,"YDS, ALES, YÖKDİL"],["yarisma",21,"TEKNOFEST, tasarım yarışmaları"],["etkinlik",18,"Kariyer günleri, konferanslar"],["hackathon",12,"Yapay zekâ, kampüs maratonları"],["duyuru",14,"Okulundan önemli duyurular"]];
+  document.getElementById("tur-izgara").innerHTML = TURLER.map(([t, n, o], k) => `<a class="tur-kutu belir" data-gecik="${k % 4}" href="/firsatlar?tur=${t}" data-git="firsatlar" style="--r:${RENK[t]}">
+      <span class="ik" style="background:${ton(RENK[t], .13)};color:${RENK[t]}"><svg><use href="#s-${t}"/></svg></span>
+      <h3>${AD[t]}</h3><div class="ornek">${o}</div>
+      <div class="alt"><span class="acik-sayi" data-tur="${t}"><b>…</b> açık ilan</span><span class="ok"><svg width="14" height="14"><use href="#s-ok"/></svg></span></div></a>`).join("");
+  document.querySelectorAll("#tur-izgara .belir").forEach((el) => gozcu.observe(el));
+  // Gerçek ilan sayıları (son tarihi geçmemiş olanlar)
+  fetch("/api/sayilar").then((r) => r.ok ? r.json() : null).then((v) => {
+    if (!v) return;
+    document.querySelectorAll(".acik-sayi").forEach((el) => {
+      const n = v.turler[el.dataset.tur] || 0;
+      el.innerHTML = n ? `<b>${n}</b> açık ilan` : "Yakında";
+    });
+    document.querySelectorAll(".sayi-rozet").forEach((el) => { el.textContent = v.toplam; });
+  }).catch(() => {});
 })();
 </script>
 </body>
