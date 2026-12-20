@@ -124,8 +124,12 @@ export function uygunlukOzeti(f: Firsat, p: Profil | null): Ozet | null {
   return "uygun";
 }
 
-/** "Sana uygun" sekmesine girer mi? Kesin uygun olanlar ve kontrol edilmesi gerekenler girer. */
+/**
+ * "Sana uygun" sekmesine girer mi? Kesin uygun olanlar ve kontrol edilmesi gerekenler girer.
+ * Yapay zekâ ilanı öğrenciye yönelik saymadıysa (ihale, personel alımı, haber...) kişisel listeye girmez; Tümü'nde kalır.
+ */
 export function sanaUygunMu(f: Firsat, p: Profil | null): boolean {
+  if (f.yz_ilgili === false) return false;
   const o = uygunlukOzeti(f, p);
   return o === "uygun" || o === "kontrol";
 }
