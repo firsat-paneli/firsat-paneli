@@ -8,8 +8,8 @@ import { BosDurum } from "@/components/tasarim/Sayfa";
 import { TURLER, UNIVERSITELER, universiteninMi } from "@/lib/secenekler";
 import { kalanGun, sonGuncellemeYazisi, suresiGectiMi } from "@/lib/yardimcilar";
 import { SEVIYE_SIRASI } from "@/lib/seviye";
-import { ilgiAlaninaUyarMi, profilDoluMu, sanaUygunMu, uygunlukOzeti, type Ozet } from "@/lib/uygunluk";
-import type { Firsat, FirsatTuru, KurumTipi, Profil } from "@/lib/tipler";
+import { ilgiAlaninaUyarMi, profilDoluMu, seviyeKurali, sanaUygunMu, uygunlukOzeti, type Ozet } from "@/lib/uygunluk";
+import type { Firsat, FirsatTuru, KurumTipi, OgrenimDurumu, Profil } from "@/lib/tipler";
 
 const YENI_TURLER: FirsatTuru[] = ["kadro", "yukseklisans"];
 // "Yarışmalar" filtresi hackathon ve yarışma ilanlarını birlikte gösterir (filtrede ayrı "Yarışma" çipi yok)
@@ -19,13 +19,23 @@ function turEslesir(secili: FirsatTuru[], tur: FirsatTuru) {
   return secili.includes(tur) || (secili.includes("hackathon") && YARISMA_TURLERI.includes(tur));
 }
 
+/**
+ * Öğrenim seviyesi filtresi "bu seviyede biri başvurabilir mi?" sorusunu yanıtlar:
+ * seviye şartı olmayan ilanlar herkese açıktır; şart açıkça yazmasa da türünden anlaşılan
+ * (akademik kadro, yüksek lisans programı) şart da hesaba katılır.
+ */
+function seviyeyeUyar(x: Firsat, secili: OgrenimDurumu[]) {
+  const kural = seviyeKurali(x);
+  return !kural || kural.seviyeler.some((s) => secili.includes(s));
+}
+
 function filtrele(liste: Firsat[], f: FiltreDurumu, q: string) {
   const ara = q.trim().toLocaleLowerCase("tr");
   return liste.filter((x) => {
     if (f.turler.length && !turEslesir(f.turler, x.tur)) return false;
     if (f.sehir && x.sehir !== f.sehir) return false;
     if (f.universite && !universiteninMi(x, f.universite)) return false;
-    if (f.seviyeler.length && !(x.seviyeler ?? []).some((s) => f.seviyeler.includes(s))) return false;
+    if (f.seviyeler.length && !seviyeyeUyar(x, f.seviyeler)) return false;
     if (f.kurumlar.length && (!x.kurum_tipi || !f.kurumlar.includes(x.kurum_tipi))) return false;
     if (f.bicim === "online" && x.online !== true) return false;
     if (f.bicim === "yuz_yuze" && x.online !== false) return false;
@@ -82,7 +92,8 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler, ilkSiralama }: { 
   const sehirler = useMemo(() => [...new Set(firsatlar.map((f) => f.sehir).filter((s): s is string => !!s))].sort((a, b) => a.localeCompare(b, "tr")), [firsatlar]);
   // Yalnızca en az bir ilanı olan üniversiteler listelenir (boş sonuç veren seçenek olmasın)
   const universiteler = useMemo(() => UNIVERSITELER.filter((u) => u.deger !== "Diğer" && firsatlar.some((f) => universiteninMi(f, u.deger))), [firsatlar]);
-  const seviyeler = useMemo(() => SEVIYE_SIRASI.filter((s) => firsatlar.some((f) => f.seviyeler?.includes(s))), [firsatlar]);
+  // Şartsız ilanlar her seviyeye açık olduğundan tüm seviyeler her zaman seçilebilir
+  const seviyeler = SEVIYE_SIRASI;
   const kurumlar = useMemo(() => [...new Set(firsatlar.map((f) => f.kurum_tipi).filter((k): k is KurumTipi => !!k))], [firsatlar]);
   // Kadro ve Yüksek lisans çipleri yalnızca bu türde ilan varsa görünür
   const turSecenekleri = TURLER
