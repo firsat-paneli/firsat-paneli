@@ -6,14 +6,14 @@ import { Logo } from "@/components/tasarim/Logo";
 import { cn } from "@/lib/utils";
 
 const OGELER = [
-  { href: "/", etiket: "Bugün", Simge: Home },
-  { href: "/firsatlar", etiket: "Keşfet", Simge: Compass },
+  { href: "/", etiket: "Keşfet", Simge: Compass },
+  { href: "/bugun", etiket: "Bugün", Simge: Home },
   { href: "/kaydettiklerim", etiket: "Kaydettiklerim", Simge: Bookmark },
   { href: "/profil", etiket: "Profil", Simge: User },
 ];
 
 function aktifMi(yol: string, href: string) {
-  return href === "/" ? yol === "/" : yol.startsWith(href);
+  return href === "/" ? yol === "/" || yol.startsWith("/firsatlar") : yol.startsWith(href);
 }
 
 /** Masaüstünde üstte cam menü, telefonda altta yüzen sekme çubuğu. */
