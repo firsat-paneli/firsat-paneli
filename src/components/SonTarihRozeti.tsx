@@ -16,7 +16,8 @@ function kisaTarih(t: string) {
 
 /** Kartta gösterilecek tarih rozeti: son başvuru varsa o, yoksa sınav/etkinlik günü. */
 export function KartTarihRozeti({ firsat }: { firsat: Firsat }) {
-  if (firsat.son_basvuru_tarihi || !firsat.etkinlik_tarihi) return <SonTarihRozeti tarih={firsat.son_basvuru_tarihi} />;
+  if (firsat.son_basvuru_tarihi) return <SonTarihRozeti tarih={firsat.son_basvuru_tarihi} />;
+  if (!firsat.etkinlik_tarihi) return <span className="kalan kalan-normal" title="Kaynakta son başvuru tarihi yazmıyor; ilan sayfasını kontrol et">Son tarih yazmıyor</span>;
   const k = kalanGun(firsat.etkinlik_tarihi);
   const ne = firsat.tur === "sinav" || firsat.tur === "kadro" || firsat.tur === "yukseklisans" ? "Sınav" : "Etkinlik";
   const ne_zaman = k === 0 ? "bugün" : k === 1 ? "yarın" : kisaTarih(firsat.etkinlik_tarihi);

@@ -1,0 +1,49 @@
+name: Hatırlatmalar (e-posta ve push)
+
+# Her sabah, son tarihi 7 ve 1 gün kalan kayıtlar için hatırlatma gönderir:
+#  - tercihi "E-posta" olanlara e-posta (RESEND_API_KEY, HATIRLATMA_GONDEREN)
+#  - tercihi "Tarayıcı bildirimi" olanlara telefon/tarayıcı bildirimi (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_KONU)
+# Gerekli repo secret'ları: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY. Diğerleri yoksa o kanal kuru çalışır.
+on:
+  schedule:
+    - cron: "43 5 * * *" # UTC; İstanbul saatiyle 08:43
+  workflow_dispatch:
+    inputs:
+      kuru:
+        description: "Kuru çalıştırma (göndermeden listele)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: eposta-hatirlatma
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  hatirlat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: scripts/topla
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/topla/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Hatırlat
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          HATIRLATMA_GONDEREN: ${{ secrets.HATIRLATMA_GONDEREN }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_KONU: ${{ secrets.VAPID_KONU }}
+          HATIRLAT_KURU: ${{ inputs.kuru && '1' || '0' }}
+        run: node hatirlat.mjs

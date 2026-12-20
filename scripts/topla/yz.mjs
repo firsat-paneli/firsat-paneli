@@ -33,6 +33,7 @@ const ARAC = {
       seviyeler: { type: "array", items: { type: "string", enum: SEVIYELER }, description: "Başvurabilecek öğrenim seviyeleri; şart yoksa boş dizi" },
       kurum_tipi: { type: ["string", "null"], enum: [...KURUM, null] },
       sinav_sarti: { type: ["string", "null"], description: "ör. 'ALES en az 70, YDS en az 50'; yoksa null" },
+      min_gano: { type: ["number", "null"], description: "4'lük sistemde en düşük not ortalaması şartı (ör. 2.5). 100'lük verildiyse null. Yoksa null." },
       basvuru_linki: { type: ["string", "null"], description: "Yalnızca verilen bağlantı listesinden ya da metinde geçen bir adres" },
     },
     required: ["ilgili", "tur", "baslik", "aciklama", "son_basvuru_tarihi", "basvuru_baslangic_tarihi", "etkinlik_tarihi", "universite", "uygun_bolumler", "uygun_siniflar", "seviyeler"],
@@ -44,6 +45,9 @@ Kurallar:
 - Yalnızca metinde açıkça yazanı doldur. Emin değilsen null ya da boş dizi bırak; ASLA tahmin etme.
 - Tarihleri YYYY-AA-GG biçiminde yaz. Yılı yazmayan tarihlerde yayın tarihine en yakın gelecek yılı kullan.
 - "X tarihine kadar", "son başvuru", "son gün" -> son_basvuru_tarihi. Sınav/etkinlik günü -> etkinlik_tarihi.
+- Etkinliğin günü, mekânı ve şehri metinde geçiyorsa etkinlik_tarihi, yer, sehir ve online alanlarını mutlaka doldur; açıklamada yazıp bu alanları boş bırakma.
+- "Öncelik verilir", "tercih sebebidir" gibi ifadeler şart değildir; uygun_siniflar/uygun_bolumler'e yazma, açıklamada belirt.
+- Yüksek lisans/doktora programları, araştırma görevlisi ve öğretim elemanı ilanları için diploma şartını seviyeler alanına yaz (ör. yüksek lisans programı: lisans, mezun).
 - Açıklamayı kendi cümlelerinle yaz, metni kopyalama.`;
 
 export const yzAcik = () => !!process.env.ANTHROPIC_API_KEY;
@@ -75,6 +79,7 @@ function dogrula(g, { baglantilar, metin, universite }) {
     kurum_tipi: KURUM.includes(g.kurum_tipi) ? g.kurum_tipi : null,
     sinav_sarti: typeof g.sinav_sarti === "string" && g.sinav_sarti.trim() ? g.sinav_sarti.trim().slice(0, 200) : null,
     basvuru_linki: izinliLink(g.basvuru_linki),
+    min_gano: typeof g.min_gano === "number" && g.min_gano > 0 && g.min_gano <= 4 ? Math.round(g.min_gano * 100) / 100 : null,
   };
 }
 

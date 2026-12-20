@@ -45,13 +45,16 @@ export function HataKutusu({ children }: { children: ReactNode }) {
 
 export function KartIskeleti({ adet = 6 }: { adet?: number }) {
   return (
-    <div className="flex flex-col gap-3" aria-busy="true" aria-label="Yükleniyor">
+    <div className="flex flex-col gap-2.5" aria-busy="true" aria-label="Yükleniyor">
       {Array.from({ length: adet }, (_, i) => (
-        <div key={i} className="cam kart kart-satir animate-pulse" aria-hidden>
-          <div className="h-2.5 w-1/2 rounded bg-slate-200/70" />
-          <div className="h-3.5 w-11/12 rounded bg-slate-200/70" />
-          <div className="h-3.5 w-2/3 rounded bg-slate-200/70" />
-          <div className="mt-auto h-5 w-1/2 rounded-full bg-slate-200/70" />
+        <div key={i} className="cam kart-yatay h-[92px] animate-pulse" aria-hidden>
+          <div className="hidden size-11 shrink-0 rounded-[14px] bg-slate-200/70 sm:block" />
+          <div className="flex flex-1 flex-col gap-2">
+            <div className="h-2.5 w-24 rounded bg-slate-200/70" />
+            <div className="h-3.5 w-3/4 rounded bg-slate-200/70" />
+            <div className="h-3 w-1/3 rounded bg-slate-200/70" />
+          </div>
+          <div className="hidden h-5 w-20 rounded-full bg-slate-200/70 md:block" />
         </div>
       ))}
     </div>

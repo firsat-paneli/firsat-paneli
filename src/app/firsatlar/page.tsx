@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -11,7 +13,8 @@ import type { Firsat } from "@/lib/tipler";
 
 export const metadata: Metadata = { title: "Fırsatlar · Fırsat Radarı" };
 
-async function Akis() {
+async function Akis({ searchParams }: { searchParams: Promise<{ siralama?: string }> }) {
+  const { siralama } = await searchParams;
   await connection(); // "X gün kaldı" bugünün tarihine bağlı: her istekte hesaplansın
   const profil = await profilGetir();
   const cerezler = await cookies();
@@ -27,15 +30,15 @@ async function Akis() {
     const { data } = await supabase.from("kaydedilenler").select("firsat_id").eq("ogrenci_id", user.id);
     kayitliIdler = (data ?? []).map((k) => k.firsat_id as string);
   }
-  return <AkisIstemci firsatlar={(firsatlar ?? []) as Firsat[]} profil={profil} kayitliIdler={kayitliIdler} />;
+  return <AkisIstemci firsatlar={(firsatlar ?? []) as Firsat[]} profil={profil} kayitliIdler={kayitliIdler} ilkSiralama={siralama === "yeni" ? "yeni" : undefined} />;
 }
 
-export default function FirsatlarSayfasi() {
+export default function FirsatlarSayfasi({ searchParams }: PageProps<"/firsatlar">) {
   return (
     <main className="sayfa-gir">
-      <SayfaBasligi baslik="Fırsatlar" />
+      <SayfaBasligi baslik="Fırsatlar" sag={<Link href="/oner" className="cip shrink-0"><Plus className="size-4" aria-hidden />İlan öner</Link>} />
       <Suspense fallback={<KartIskeleti />}>
-        <Akis />
+        <Akis searchParams={searchParams as Promise<{ siralama?: string }>} />
       </Suspense>
     </main>
   );

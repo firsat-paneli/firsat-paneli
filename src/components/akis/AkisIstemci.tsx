@@ -5,10 +5,10 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import { FirsatKarti } from "./FirsatKarti";
 import { BOS_FILTRE, FiltrePaneli, panelFiltreSayisi, type FiltreDurumu } from "./Filtreler";
 import { BosDurum } from "@/components/tasarim/Sayfa";
-import { TUR_NOKTA } from "@/components/tasarim/tur";
 import { TURLER, UNIVERSITELER, universiteninMi } from "@/lib/secenekler";
 import { kalanGun, suresiGectiMi } from "@/lib/yardimcilar";
-import { SEVIYE_SIRASI, sanaUygunMuSeviyeli as sanaUygunMu } from "@/lib/seviye";
+import { SEVIYE_SIRASI } from "@/lib/seviye";
+import { profilDoluMu, sanaUygunMu, uygunlukOzeti, type Ozet } from "@/lib/uygunluk";
 import type { Firsat, FirsatTuru, KurumTipi, Profil } from "@/lib/tipler";
 
 const YENI_TURLER: FirsatTuru[] = ["kadro", "yukseklisans"];
@@ -32,21 +32,46 @@ function filtrele(liste: Firsat[], f: FiltreDurumu, q: string) {
   });
 }
 
-function sirala(liste: Firsat[]) {
+export type Siralama = "son_tarih" | "yeni" | "uygun";
+
+function tarihSirasi(a: Firsat, b: Firsat) {
+  // Süresi geçenler (arşiv) en sona, kendi içinde en yeni biten önce
+  const ga = suresiGectiMi(a), gb = suresiGectiMi(b);
+  if (ga !== gb) return ga ? 1 : -1;
+  if (ga && gb) return b.son_basvuru_tarihi!.localeCompare(a.son_basvuru_tarihi!);
+  if (!a.son_basvuru_tarihi) return b.son_basvuru_tarihi ? 1 : 0;
+  if (!b.son_basvuru_tarihi) return -1;
+  return a.son_basvuru_tarihi.localeCompare(b.son_basvuru_tarihi);
+}
+
+const UYUM_SIRA: Record<Ozet, number> = { uygun: 0, kontrol: 1, uygun_degil: 2 };
+
+function sirala(liste: Firsat[], siralama: Siralama, profil: Profil | null) {
   return [...liste].sort((a, b) => {
-    if (!a.son_basvuru_tarihi) return b.son_basvuru_tarihi ? 1 : 0;
-    if (!b.son_basvuru_tarihi) return -1;
-    return a.son_basvuru_tarihi.localeCompare(b.son_basvuru_tarihi);
+    if (siralama === "yeni") {
+      const fark = (b.eklenme_tarihi ?? "").localeCompare(a.eklenme_tarihi ?? "");
+      if (fark) return fark;
+    } else if (siralama === "uygun") {
+      const ua = uygunlukOzeti(a, profil), ub = uygunlukOzeti(b, profil);
+      const fark = (ua ? UYUM_SIRA[ua] : 3) - (ub ? UYUM_SIRA[ub] : 3);
+      if (fark) return fark;
+    }
+    return tarihSirasi(a, b);
   });
 }
 
-export function AkisIstemci({ firsatlar, profil, kayitliIdler }: { firsatlar: Firsat[]; profil: Profil | null; kayitliIdler: string[] }) {
+export function AkisIstemci({ firsatlar, profil, kayitliIdler, ilkSiralama }: { firsatlar: Firsat[]; profil: Profil | null; kayitliIdler: string[]; ilkSiralama?: Siralama }) {
   const [filtre, setFiltre] = useState<FiltreDurumu>(BOS_FILTRE);
-  const [sekme, setSekme] = useState<"uygun" | "tumu">(profil ? "uygun" : "tumu");
+  const [sekme, setSekme] = useState<"uygun" | "tumu">(profilDoluMu(profil) && !ilkSiralama ? "uygun" : "tumu");
   const [q, setQ] = useState("");
   const [panel, setPanel] = useState(false);
+  const profilDolu = profilDoluMu(profil);
+  const [siralama, setSiralama] = useState<Siralama>(ilkSiralama ?? "son_tarih");
   const kapat = useCallback(() => setPanel(false), []);
-  const aktifler = useMemo(() => sirala(firsatlar.filter((f) => !suresiGectiMi(f))), [firsatlar]);
+  const aktifler = useMemo(
+    () => sirala(filtre.arsiv ? firsatlar : firsatlar.filter((f) => !suresiGectiMi(f)), siralama, profil),
+    [firsatlar, filtre.arsiv, siralama, profil],
+  );
   const sehirler = useMemo(() => [...new Set(firsatlar.map((f) => f.sehir).filter((s): s is string => !!s))].sort((a, b) => a.localeCompare(b, "tr")), [firsatlar]);
   // Yalnızca en az bir ilanı olan üniversiteler listelenir (boş sonuç veren seçenek olmasın)
   const universiteler = useMemo(() => UNIVERSITELER.filter((u) => u.deger !== "Diğer" && firsatlar.some((f) => universiteninMi(f, u.deger))), [firsatlar]);
@@ -58,11 +83,12 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler }: { firsatlar: Fi
   const kaynak = sekme === "uygun" ? aktifler.filter((f) => sanaUygunMu(f, profil)) : aktifler;
   const sonuc = filtrele(kaynak, filtre, q);
   const panelSayi = panelFiltreSayisi(filtre);
+  const kontrolSayisi = sekme === "uygun" ? sonuc.filter((f) => uygunlukOzeti(f, profil) === "kontrol").length : 0;
 
   function temizle() { setFiltre(BOS_FILTRE); setQ(""); }
 
   let govde;
-  if (sekme === "uygun" && !profil) {
+  if (sekme === "uygun" && !profilDolu) {
     govde = (
       <BosDurum baslik="Sana uygun fırsatları gör" aciklama="Okul, bölüm ve sınıf bilgini ekle; şartlarına uyan ilanları öne çıkaralım.">
         <Link href="/baslangic" className="btn-vurgu inline-flex h-11 items-center rounded-[14px] px-5 font-semibold">Profilini doldur</Link>
@@ -79,9 +105,22 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler }: { firsatlar: Fi
   } else {
     govde = (
       <>
-        <p className="mb-3 text-sm text-[var(--soluk)]" aria-live="polite">{sonuc.length} fırsat</p>
-        <div key={sekme + filtre.turler.join()} className="flex flex-col gap-3">
-          {sonuc.map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i} sanaUygun={sanaUygunMu(f, profil)} kayitliMi={kayitli.has(f.id)} className="kart-satir" />)}
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <p className="text-sm text-[var(--soluk)]" aria-live="polite">
+            {sonuc.length} fırsat{kontrolSayisi > 0 && <> · <span className="text-[var(--turuncu)]">{kontrolSayisi} tanesinde kontrol gerekli</span></>}
+          </p>
+          <label className="flex shrink-0 items-center gap-1.5 text-sm text-[var(--ikincil)]">
+            <span className="hidden sm:inline">Sırala:</span>
+            <select value={siralama} onChange={(e) => setSiralama(e.target.value as Siralama)} aria-label="Sıralama"
+              className="cam h-9 rounded-full px-3 text-[13px] font-medium text-[var(--metin)] outline-none">
+              <option value="son_tarih">Son tarihe göre</option>
+              <option value="yeni">En yeni eklenen</option>
+              {profilDolu && <option value="uygun">Bana en uygun</option>}
+            </select>
+          </label>
+        </div>
+        <div key={sekme + filtre.turler.join()} className="flex flex-col gap-2.5">
+          {sonuc.map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i} uyum={uygunlukOzeti(f, profil)} soluk={suresiGectiMi(f)} kayitliMi={kayitli.has(f.id)} />)}
         </div>
       </>
     );
@@ -89,8 +128,8 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler }: { firsatlar: Fi
 
   return (
     <div>
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <label className="cam flex h-12 flex-1 items-center gap-2.5 rounded-[14px] px-4 transition-shadow focus-within:shadow-[0_0_0_4px_rgba(47,91,234,0.12)]">
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
+        <label className="cam flex h-12 shrink-0 items-center gap-2.5 rounded-[14px] border-[var(--cizgi)] md:flex-1 px-4 transition-shadow focus-within:border-[var(--vurgu)] focus-within:shadow-[0_0_0_4px_rgba(47,91,234,0.12)]">
           <Search className="size-[18px] text-[var(--soluk)]" aria-hidden />
           <span className="sr-only">Ara</span>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search"
@@ -107,17 +146,8 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler }: { firsatlar: Fi
           </button>
         </div>
       </div>
-      <div className="kaydir-gizli -mx-4 mt-3 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label="Türe göre süz">
-        <button type="button" className="cip" aria-pressed={!filtre.turler.length} onClick={() => setFiltre({ ...filtre, turler: [] })}>Hepsi</button>
-        {turSecenekleri.map((t) => (
-          <button key={t.deger} type="button" className="cip" aria-pressed={filtre.turler.includes(t.deger)}
-            onClick={() => setFiltre({ ...filtre, turler: filtre.turler.includes(t.deger) ? filtre.turler.filter((x) => x !== t.deger) : [...filtre.turler, t.deger] })}>
-            <i className="size-1.5 rounded-full" style={{ background: TUR_NOKTA[t.deger] }} aria-hidden />{t.etiket}
-          </button>
-        ))}
-      </div>
       {govde}
-      <FiltrePaneli acik={panel} kapat={kapat} deger={filtre} degistir={setFiltre} sehirler={sehirler} universiteler={universiteler} seviyeler={seviyeler} kurumlar={kurumlar} sonucSayisi={sonuc.length} />
+      <FiltrePaneli acik={panel} kapat={kapat} deger={filtre} degistir={setFiltre} sehirler={sehirler} turler={turSecenekleri} universiteler={universiteler} seviyeler={seviyeler} kurumlar={kurumlar} sonucSayisi={sonuc.length} />
     </div>
   );
 }

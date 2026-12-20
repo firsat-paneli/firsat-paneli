@@ -1,4 +1,5 @@
-import { Check } from "lucide-react";
+import { Check, CircleHelp } from "lucide-react";
+import type { Ozet } from "@/lib/uygunluk";
 import type { FirsatTuru } from "@/lib/tipler";
 import { TUR_ETIKET } from "@/lib/yardimcilar";
 
@@ -14,15 +15,21 @@ export const TUR_TON: Record<FirsatTuru, string> = {
   kadro: "147,51,234", yukseklisans: "2,132,199",
 };
 
-export function TurEtiketi({ tur, sanaUygun = false }: { tur: FirsatTuru; sanaUygun?: boolean }) {
+export function TurEtiketi({ tur, uyum = null }: { tur: FirsatTuru; uyum?: Ozet | null }) {
   return (
     <div className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-[var(--ikincil)]">
       <i className="size-1.5 shrink-0 rounded-full" style={{ background: TUR_NOKTA[tur] }} aria-hidden />
       <span className="truncate">{TUR_ETIKET[tur]}</span>
-      {sanaUygun && (
+      {uyum === "uygun" && (
         <span className="inline-flex items-center text-[var(--vurgu)]" title="Sana uygun">
           <Check className="size-3.5" strokeWidth={2.6} aria-hidden />
           <span className="sr-only">Sana uygun</span>
+        </span>
+      )}
+      {uyum === "kontrol" && (
+        <span className="inline-flex items-center text-[var(--turuncu)]" title="Şartları kontrol et">
+          <CircleHelp className="size-3.5" strokeWidth={2.4} aria-hidden />
+          <span className="sr-only">Şartları kontrol et</span>
         </span>
       )}
     </div>

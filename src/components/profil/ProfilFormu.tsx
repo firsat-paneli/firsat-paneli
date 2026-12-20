@@ -12,8 +12,9 @@ import type { CefrSeviye, FirsatTuru, OgrenimDurumu, Profil } from "@/lib/tipler
 import { SEVIYE_ETIKET, SEVIYE_SIRASI } from "@/lib/seviye";
 import { AranabilirSecim } from "./AranabilirSecim";
 
-// Kadro ve Yüksek lisans ilgi alanı olarak şimdilik sunulmuyor (ilgi_alanlari enum ise şema güncellemesi gerekir)
-const ILGI_TURLERI = TURLER.filter((t) => t.deger !== "kadro" && t.deger !== "yukseklisans");
+// Kadro ve Yüksek lisans ilgi alanı olarak supabase/04 çalıştırıldıktan sonra kaydedilebilir; değilse sessizce çıkarılır.
+const ILGI_TURLERI = TURLER;
+const YENI_ILGI = ["kadro", "yukseklisans"];
 
 const YOK = "yok";
 
@@ -28,6 +29,9 @@ export function ProfilFormu({ baslangic, mod }: { baslangic: Profil | null; mod:
   const [ilgi, setIlgi] = useState<FirsatTuru[]>(baslangic?.ilgi_alanlari ?? []);
   const [dil, setDil] = useState(baslangic?.dil ?? YOK);
   const [seviye, setSeviye] = useState<string>(baslangic?.dil_seviyesi ?? "");
+  const [bolumAdi, setBolumAdi] = useState(baslangic?.bolum_adi ?? "");
+  const [gano, setGano] = useState(baslangic?.gano != null ? String(baslangic.gano) : "");
+  const ogrenciMi = ogrenim === "lisans" || ogrenim === "onlisans";
   const [kaydediliyor, setKaydediliyor] = useState(false);
 
   function ilgiDegistir(t: FirsatTuru) {
@@ -36,6 +40,11 @@ export function ProfilFormu({ baslangic, mod }: { baslangic: Profil | null; mod:
 
   async function kaydet(e: React.FormEvent) {
     e.preventDefault();
+    const ganoSayi = gano.trim() ? Number(gano.replace(",", ".")) : null;
+    if (ganoSayi !== null && (Number.isNaN(ganoSayi) || ganoSayi < 0 || ganoSayi > 4)) {
+      toast.error("Not ortalamasını 4'lük sistemde yaz (ör. 3,12)");
+      return;
+    }
     setKaydediliyor(true);
     try {
       const user = await kullaniciGarantile();
@@ -45,13 +54,20 @@ export function ProfilFormu({ baslangic, mod }: { baslangic: Profil | null; mod:
         ad: ad || null,
         universite,
         bolum: bolum || null,
-        sinif: sinif === "hazirlik" ? null : Number(sinif),
+        sinif: !ogrenciMi || sinif === "hazirlik" ? null : Number(sinif),
         sehir,
         ilgi_alanlari: ilgi,
         dil: dil === YOK ? null : dil,
         dil_seviyesi: dil === YOK || !seviye ? null : (seviye as CefrSeviye),
       };
-      let { error } = await supabase.from("profiller").upsert({ ...satir, ogrenim_durumu: ogrenim as OgrenimDurumu }, { onConflict: "id" });
+      const tam = { ...satir, ogrenim_durumu: ogrenim as OgrenimDurumu, bolum_adi: bolumAdi.trim() || null, gano: ganoSayi };
+      let { error } = await supabase.from("profiller").upsert(tam, { onConflict: "id" });
+      // 04 SQL çalıştırılmadıysa yeni alanlar ve ilgi türleri olmadan kaydet
+      if (error && /bolum_adi|gano|ilgi_alanlari|invalid input value|check constraint/.test(error.message)) {
+        const eski = Object.fromEntries(Object.entries(tam).filter(([k]) => k !== "bolum_adi" && k !== "gano"));
+        ({ error } = await supabase.from("profiller").upsert({ ...eski, ilgi_alanlari: ilgi.filter((t) => !YENI_ILGI.includes(t)) }, { onConflict: "id" }));
+        if (!error && (bolumAdi.trim() || ganoSayi !== null)) toast.info("Bölüm adı ve not ortalaması henüz kaydedilemiyor (veritabanı güncellemesi bekleniyor)");
+      }
       // ogrenim_durumu sütunu henüz eklenmediyse (supabase/01-kadro-yukseklisans-sema.sql) onsuz kaydet
       if (error && /ogrenim_durumu/.test(error.message)) {
         ({ error } = await supabase.from("profiller").upsert(satir, { onConflict: "id" }));
@@ -77,14 +93,25 @@ export function ProfilFormu({ baslangic, mod }: { baslangic: Profil | null; mod:
       <div className="cam space-y-4 rounded-[20px] p-5 md:p-6">
       <div className="space-y-1">
         <Label htmlFor="ad">Ad</Label>
-        <Input id="ad" value={ad} onChange={(e) => setAd(e.target.value)} placeholder="Örn. Ayşe" autoComplete="given-name" className="h-11 rounded-[12px] border-white/80 bg-white/70" />
+        <Input id="ad" value={ad} onChange={(e) => setAd(e.target.value)} placeholder="Örn. Ayşe" autoComplete="given-name" className="h-11 rounded-[12px] border-[var(--cizgi)] bg-white/70" />
       </div>
       <AranabilirSecim etiket="Üniversite" deger={universite} degistir={setUniversite} secenekler={UNIVERSITELER} aramaIpucu="Üniversite ara (örn. bogazici)" />
       <Secim etiket="Öğrenim durumu" deger={ogrenim} degistir={setOgrenim} secenekler={SEVIYE_SIRASI.map((s) => ({ deger: s, etiket: SEVIYE_ETIKET[s] }))} />
-      <Secim etiket="Bölümünün alanı" deger={bolum} degistir={setBolum} secenekler={ALANLAR.map((a) => ({ deger: a, etiket: a }))} />
       <div className="grid gap-4 sm:grid-cols-2">
-      <Secim etiket="Sınıf" deger={sinif} degistir={setSinif} secenekler={SINIFLAR.map((s) => ({ deger: s.deger == null ? "hazirlik" : String(s.deger), etiket: s.etiket }))} />
+      <div className="space-y-1">
+        <Label htmlFor="bolum-adi">Bölüm</Label>
+        <Input id="bolum-adi" value={bolumAdi} onChange={(e) => setBolumAdi(e.target.value)} placeholder="Örn. Yazılım Mühendisliği" className="h-11 rounded-[12px] border-[var(--cizgi)] bg-white/70" />
+      </div>
+      <Secim etiket="Bölümünün alanı" deger={bolum} degistir={setBolum} secenekler={ALANLAR.map((a) => ({ deger: a, etiket: a }))} />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+      {ogrenciMi && <Secim etiket="Sınıf" deger={sinif} degistir={setSinif} secenekler={SINIFLAR.map((s) => ({ deger: s.deger == null ? "hazirlik" : String(s.deger), etiket: s.etiket }))} />}
       <Secim etiket="Şehir" deger={sehir} degistir={setSehir} secenekler={SEHIRLER.map((s) => ({ deger: s, etiket: s }))} />
+      <div className="space-y-1">
+        <Label htmlFor="gano">Not ortalaması (4&apos;lük, isteğe bağlı)</Label>
+        <Input id="gano" value={gano} onChange={(e) => setGano(e.target.value)} inputMode="decimal" placeholder="Örn. 3,12" className="h-11 rounded-[12px] border-[var(--cizgi)] bg-white/70" />
+        <p className="text-xs text-[var(--soluk)]">Burslardaki ortalama şartını kontrol etmek için. Kimseyle paylaşılmaz.</p>
+      </div>
       </div>
       <div className="space-y-1">
         <Label>İlgi alanların</Label>
@@ -121,7 +148,7 @@ function Secim({ etiket, deger, degistir, secenekler }: {
     <div className="space-y-1">
       <Label>{etiket}</Label>
       <Select value={deger || undefined} onValueChange={degistir}>
-        <SelectTrigger className="h-11 w-full rounded-[12px] border-white/80 bg-white/70"><SelectValue placeholder="Seç" /></SelectTrigger>
+        <SelectTrigger className="h-11 w-full rounded-[12px] border-[var(--cizgi)] bg-white/70"><SelectValue placeholder="Seç" /></SelectTrigger>
         <SelectContent>
           {secenekler.map((s) => <SelectItem key={s.deger} value={s.deger}>{s.etiket}</SelectItem>)}
         </SelectContent>

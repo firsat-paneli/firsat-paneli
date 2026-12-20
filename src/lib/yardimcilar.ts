@@ -1,4 +1,4 @@
-import type { CefrSeviye, Firsat, FirsatTuru, Profil } from "./tipler";
+import type { Firsat, FirsatTuru } from "./tipler";
 
 export const TUR_ETIKET: Record<FirsatTuru, string> = {
   erasmus: "Erasmus", staj: "Staj", hackathon: "Hackathon",
@@ -19,8 +19,6 @@ export const TUR_RENK: Record<FirsatTuru, string> = {
   kadro: "bg-violet-100 text-violet-800",
   yukseklisans: "bg-indigo-100 text-indigo-800",
 };
-
-const SEVIYE_SIRASI: CefrSeviye[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 // İstanbul saatine göre bugünün tarihi, "YYYY-MM-DD"
 function bugunMetni(): string {
@@ -75,42 +73,21 @@ export function konumYazisi(f: Firsat): string {
   return "Online/yüz yüze: Belirsiz";
 }
 
+/** İlan son 3 gün içinde mi eklendi? (eklenme_tarihi sütunu yoksa false) */
+export function yeniMi(f: Firsat): boolean {
+  if (!f.eklenme_tarihi) return false;
+  return Date.now() - new Date(f.eklenme_tarihi).getTime() < 3 * 86_400_000;
+}
+
+/** Kartta kısa konum: Online, şehir ya da hiçbir şey (belirsizse gürültü yapmasın). */
+export function kisaKonum(f: Firsat): string | null {
+  if (f.online === true) return "Online";
+  return f.sehir ?? null;
+}
+
 export function suresiGectiMi(f: Firsat): boolean {
   const k = kalanGun(f.son_basvuru_tarihi);
   return k !== null && k < 0;
 }
 
-export type Durum = "uygun" | "uygun_degil" | "sart_yok" | "bilinmiyor";
-
-export function uygunluk(f: Firsat, p: Profil | null) {
-  const okul: Durum =
-    f.universite === "tumu" ? "sart_yok"
-    : !p?.universite ? "bilinmiyor"
-    : p.universite === f.universite ? "uygun" : "uygun_degil";
-
-  const bolum: Durum =
-    f.uygun_bolumler.length === 0 ? "sart_yok"
-    : !p?.bolum ? "bilinmiyor"
-    : f.uygun_bolumler.includes(p.bolum) ? "uygun" : "uygun_degil";
-
-  const sinif: Durum =
-    f.uygun_siniflar.length === 0 ? "sart_yok"
-    : p?.sinif == null ? "bilinmiyor"
-    : f.uygun_siniflar.includes(p.sinif) ? "uygun" : "uygun_degil";
-
-  let dil: Durum;
-  if (!f.dil_sarti_dil) dil = "sart_yok";
-  else if (!p?.dil || (f.dil_sarti_seviye && !p.dil_seviyesi)) dil = "bilinmiyor";
-  else if (p.dil !== f.dil_sarti_dil) dil = "uygun_degil";
-  else if (!f.dil_sarti_seviye) dil = "uygun";
-  else dil = SEVIYE_SIRASI.indexOf(p.dil_seviyesi!) >= SEVIYE_SIRASI.indexOf(f.dil_sarti_seviye) ? "uygun" : "uygun_degil";
-
-  return { okul, bolum, sinif, dil };
-}
-
-export function sanaUygunMu(f: Firsat, p: Profil | null): boolean {
-  if (!p) return false;
-  if (suresiGectiMi(f)) return false;
-  const u = uygunluk(f, p);
-  return u.okul !== "uygun_degil" && u.bolum !== "uygun_degil" && u.sinif !== "uygun_degil";
-}
+export type { Durum } from "./uygunluk";
