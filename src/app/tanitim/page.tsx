@@ -30,7 +30,7 @@ async function Onizleme() {
   return (
     <section className="mt-6" aria-label="Örnek ilanlar">
       <p className="kucuk-et mb-2">Şu an {count ?? data.length} açık fırsat · örnek</p>
-      <div className="pointer-events-none grid grid-cols-2 gap-3 select-none" aria-hidden>
+      <div className="pointer-events-none flex flex-col gap-2.5 select-none" aria-hidden>
         {(data as Firsat[]).map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i} uyum={i === 0 ? "uygun" : null} kayitliMi={false} />)}
       </div>
     </section>
