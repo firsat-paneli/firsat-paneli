@@ -76,6 +76,9 @@ function sirala(liste: Firsat[], siralama: Siralama, profil: Profil | null) {
   });
 }
 
+/** Fırsatlar listesinde bir seferde gösterilen ilan sayısı. */
+const SAYFA_BOYU = 30;
+
 export function AkisIstemci({ firsatlar, profil, uye = true, kayitliIdler, ilkSiralama, ilkTur }: { firsatlar: Firsat[]; profil: Profil | null; uye?: boolean; kayitliIdler: string[]; ilkSiralama?: Siralama; ilkTur?: FirsatTuru }) {
   // Tanıtımdaki tür kutularından gelindiyse (?tur=burs) o tür seçili açılır
   const [filtre, setFiltre] = useState<FiltreDurumu>(ilkTur ? { ...BOS_FILTRE, turler: [ilkTur] } : BOS_FILTRE);
@@ -105,6 +108,11 @@ export function AkisIstemci({ firsatlar, profil, uye = true, kayitliIdler, ilkSi
   const sonuc = filtrele(kaynak, filtre, q);
   const panelSayi = panelFiltreSayisi(filtre);
   const kontrolSayisi = sekme === "uygun" ? sonuc.filter((f) => uygunlukOzeti(f, profil) === "kontrol").length : 0;
+  // Liste 30'ar 30'ar açılır; sekme, filtre, arama ya da sıralama değişince yeniden ilk 30'a döner
+  const listeAnahtari = [sekme, JSON.stringify(filtre), q, siralama].join("|");
+  const [sayfa, setSayfa] = useState({ anahtar: listeAnahtari, adet: SAYFA_BOYU });
+  const gosterilen = sayfa.anahtar === listeAnahtari ? sayfa.adet : SAYFA_BOYU;
+  const kalan = sonuc.length - gosterilen;
 
   function temizle() { setFiltre(BOS_FILTRE); setQ(""); }
 
@@ -151,8 +159,16 @@ export function AkisIstemci({ firsatlar, profil, uye = true, kayitliIdler, ilkSi
           </label>
         </div>
         <div key={sekme + filtre.turler.join()} className="flex flex-col gap-2.5">
-          {sonuc.map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i} uyum={uygunlukOzeti(f, profil)} soluk={suresiGectiMi(f)} kayitliMi={kayitli.has(f.id)} />)}
+          {sonuc.slice(0, gosterilen).map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i % SAYFA_BOYU} uyum={uygunlukOzeti(f, profil)} soluk={suresiGectiMi(f)} kayitliMi={kayitli.has(f.id)} />)}
         </div>
+        {kalan > 0 && (
+          <div className="mt-5 flex flex-col items-center gap-1.5">
+            <button type="button" onClick={() => setSayfa({ anahtar: listeAnahtari, adet: gosterilen + SAYFA_BOYU })} className="cip h-11 px-5 font-semibold">
+              Daha fazla göster ({Math.min(kalan, SAYFA_BOYU)})
+            </button>
+            <span className="text-xs text-[var(--soluk)]">{gosterilen} / {sonuc.length} gösteriliyor</span>
+          </div>
+        )}
       </>
     );
   }
