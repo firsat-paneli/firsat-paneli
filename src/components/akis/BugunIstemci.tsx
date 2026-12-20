@@ -48,9 +48,9 @@ export function BugunIstemci({ firsatlar, profil, kayitlar }: { firsatlar: Firsa
 
       <Bolum baslik="Son tarihi yaklaşanlar" sag={<Link href="/firsatlar" className="text-sm font-semibold text-[var(--vurgu)]">Tümü</Link>}>
         {yakin.length ? (
-          <div className="kaydir-gizli -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
+          <div className="flex flex-col gap-3">
             {yakin.slice(0, 6).map((f, i) => (
-              <FirsatKarti key={f.id} firsat={f} sira={i} sanaUygun={sanaUygunMu(f, profil)} kayitliMi={kayitli.has(f.id)} className="w-[168px] shrink-0 snap-start md:w-auto" />
+              <FirsatKarti key={f.id} firsat={f} sira={i} sanaUygun={sanaUygunMu(f, profil)} kayitliMi={kayitli.has(f.id)} className="kart-satir" />
             ))}
           </div>
         ) : (
