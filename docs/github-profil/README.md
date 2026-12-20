@@ -1,49 +1,21 @@
-<div align="center">
+# Merhaba, biz Xenon 👋
 
-# 📡 Fırsat Radarı
+CampusHack 2026 için **Fırsat Radarı**'nı geliştiren dört kişilik bir öğrenci ekibiyiz. Burs, staj, Erasmus, hackathon, sınav ve kampüs duyuruları onlarca siteye dağılmış durumda. Biz hepsini tek bir akışta topluyor, öğrencinin profiline uyanları öne çıkarıyoruz.
 
-**Fırsat seni bulsun.**
+- 📡 Türkiye'deki yaklaşık 195 üniversitenin duyurularını, ÖSYM'yi, TÜBİTAK'ı, burs ve hackathon sitelerini her 6 saatte bir otomatik tarıyoruz
+- ✅ Okul, bölüm, sınıf, not ortalaması ve dil şartına göre "başvurabilir miyim?" sorusunu tek tek cevaplıyoruz
+- 🗓️ Kaydedilen ilanlar takvime düşüyor; son tarihten 7 gün ve 1 gün önce hatırlatma gönderiliyor
+- 🛠️ Next.js, Supabase, GitHub Actions ve Vercel kullanıyoruz; uygulama öğrenciye ücretsiz
 
-Burs, staj, Erasmus, hackathon, sınav ve kampüs duyuruları tek akışta.<br/>
-Profiline uyanlar öne çıkar, son tarih yaklaşınca hatırlatılır.
+## Ekip
 
-### [🚀 Uygulamayı aç → firsat-paneli.vercel.app](https://firsat-paneli.vercel.app)
+- 🛠️ **Sena Sadık**: Full-stack geliştirici (altyapı, veri toplama, yönetici paneli)
+- 🎨 **Zehra Polatdemir**: Arayüz/UX tasarımı ve veri toplama geliştiricisi
+- 🕷️ **Kevser Gazcı**: Veri kazıma (scraper) geliştiricisi ve sunum
+- 📚 **Fatma Zehra Genç**: Araştırma, veri araştırması ve kaynak envanteri
 
-[Kaynak kod](https://github.com/firsat-paneli/firsat-paneli) · [Yedek demo videosu]([YEDEK VİDEO BAĞLANTISI]) · CampusHack 2026 · MCBÜ Veri Topluluğu
+## Öne çıkan proje
 
-</div>
+- [firsat-paneli](https://github.com/firsat-paneli/firsat-paneli): Öğrenci fırsatlarını tek akışta toplayan, profile göre süzen ve son tarihleri hatırlatan web uygulaması
 
----
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/firsat-paneli/firsat-paneli/main/docs/ekran/firsatlar.png" alt="Fırsatlar ekranı" width="62%"/>
-  &nbsp;
-  <img src="https://raw.githubusercontent.com/firsat-paneli/firsat-paneli/main/docs/ekran/bugun-mobil.png" alt="Bugün ekranı, mobil" width="26%"/>
-</p>
-
-## Neden?
-
-Bir öğrenci için fırsatlar onlarca yere dağılmış durumda: fakülte duyuruları, ÖSYM takvimi, TÜBİTAK, vakıfların burs sayfaları, hackathon siteleri… Son tarihler kaçıyor, "bu bana uygun mu?" sorusu her ilanda yeniden soruluyor.
-
-## Ne yapıyor?
-
-| | |
-| --- | --- |
-| 🔎 **Tek akış** | ~195 üniversite, ÖSYM, TÜBİTAK, burs ve hackathon siteleri her 6 saatte bir otomatik taranır |
-| ✅ **Başvurabilir miyim?** | Okul, bölüm, sınıf, not ortalaması ve dil şartı profilden tek tek kontrol edilir |
-| 🗓️ **Takvim ve hatırlatma** | Kaydettiğin ilan takvime düşer; son tarihten 7 ve 1 gün önce bildirim gelir |
-| 📊 **Bu hafta** | Önümüzdeki 7 günde biten başvurular tek kartta, tek dokunuşla paylaşılabilir |
-| 💸 **Ücretsiz** | Öğrenciye ücretsiz, ücretsiz bulut katmanlarında çalışır |
-
-**Teknoloji:** Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Supabase (Postgres + RLS) · GitHub Actions · Vercel
-
-## Ekip · Xenon
-
-| | Üye | Görev |
-| --- | --- | --- |
-| 🛠️ | **Sena Sadık** | Full-stack geliştirici (altyapı, veri toplama, yönetici paneli) |
-| 🎨 | **Zehra Polatdemir** | Arayüz/UX tasarımı ve veri toplama geliştiricisi |
-| 🕷️ | **Kevser Gazcı** | Veri kazıma (scraper) geliştiricisi ve sunum |
-| 📚 | **Fatma Zehra Genç** | Araştırma, veri araştırması ve kaynak envanteri |
-
-<p align="center"><sub>CampusHack 2026 · MCBÜ Veri Topluluğu · GSB ÜNİDES desteğiyle · 18–20 Aralık 2026</sub></p>
+🚀 [firsat-paneli.vercel.app](https://firsat-paneli.vercel.app) · CampusHack 2026 · MCBÜ Veri Topluluğu
