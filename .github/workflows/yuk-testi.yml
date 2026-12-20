@@ -36,7 +36,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Yük testi
         env:
-          HEDEF: ${{ inputs.hedef || vars.YUK_HEDEF || 'https://firsat-paneli.vercel.app' }}
+          HEDEF: ${{ inputs.hedef || vars.YUK_HEDEF }}
           SEVIYELER: ${{ inputs.seviyeler || '10,25,50' }}
           SURE: ${{ inputs.sure || '15' }}
         run: node yuk.mjs

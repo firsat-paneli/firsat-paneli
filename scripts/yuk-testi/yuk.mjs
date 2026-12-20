@@ -5,7 +5,12 @@
 //   HEDEF=https://firsat-paneli.vercel.app SEVIYELER=10,25,50 SURE=15 node yuk.mjs
 import autocannon from "autocannon";
 
-const HEDEF = (process.env.HEDEF || "https://firsat-paneli.vercel.app").replace(/\/$/, "");
+import { existsSync, readFileSync } from "node:fs";
+// Hedef: HEDEF ortam değişkeni, yoksa bu klasördeki hedef.txt, yoksa canlı site.
+// Birden çok adres virgülle verilebilir; her biri sırayla aynı testten geçer (önce/sonra karşılaştırması için).
+const dosya = new URL("./hedef.txt", import.meta.url);
+const HEDEFLER = (process.env.HEDEF || (existsSync(dosya) ? readFileSync(dosya, "utf8").trim() : "") || "https://firsat-paneli.vercel.app")
+  .split(",").map((h) => h.trim().replace(/\/$/, "")).filter(Boolean);
 const SEVIYELER = (process.env.SEVIYELER || "10,25,50").split(",").map(Number);
 const SURE = Number(process.env.SURE || 15);
 const ILAN = process.env.ILAN || "a0d02dc6-33a2-42f0-ade8-865e12c9d689";
