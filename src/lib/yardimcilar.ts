@@ -3,7 +3,7 @@ import type { Firsat, FirsatTuru } from "./tipler";
 export const TUR_ETIKET: Record<FirsatTuru, string> = {
   erasmus: "Erasmus", staj: "Staj", hackathon: "Hackathon",
   burs: "Burs", yarisma: "Yarışma", etkinlik: "Etkinlik",
-  sinav: "Sınav", duyuru: "Duyuru",
+  sinav: "Sınav/ÖSYM", duyuru: "Duyuru",
   kadro: "Akademik kadro", yukseklisans: "Yüksek lisans",
 };
 

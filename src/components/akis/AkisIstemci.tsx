@@ -12,11 +12,17 @@ import { profilDoluMu, sanaUygunMu, uygunlukOzeti, type Ozet } from "@/lib/uygun
 import type { Firsat, FirsatTuru, KurumTipi, Profil } from "@/lib/tipler";
 
 const YENI_TURLER: FirsatTuru[] = ["kadro", "yukseklisans"];
+// "Yarışmalar" filtresi hackathon ve yarışma ilanlarını birlikte gösterir (filtrede ayrı "Yarışma" çipi yok)
+const YARISMA_TURLERI: FirsatTuru[] = ["hackathon", "yarisma"];
+
+function turEslesir(secili: FirsatTuru[], tur: FirsatTuru) {
+  return secili.includes(tur) || (secili.includes("hackathon") && YARISMA_TURLERI.includes(tur));
+}
 
 function filtrele(liste: Firsat[], f: FiltreDurumu, q: string) {
   const ara = q.trim().toLocaleLowerCase("tr");
   return liste.filter((x) => {
-    if (f.turler.length && !f.turler.includes(x.tur)) return false;
+    if (f.turler.length && !turEslesir(f.turler, x.tur)) return false;
     if (f.sehir && x.sehir !== f.sehir) return false;
     if (f.universite && !universiteninMi(x, f.universite)) return false;
     if (f.seviyeler.length && !(x.seviyeler ?? []).some((s) => f.seviyeler.includes(s))) return false;
@@ -78,7 +84,9 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler, ilkSiralama }: { 
   const seviyeler = useMemo(() => SEVIYE_SIRASI.filter((s) => firsatlar.some((f) => f.seviyeler?.includes(s))), [firsatlar]);
   const kurumlar = useMemo(() => [...new Set(firsatlar.map((f) => f.kurum_tipi).filter((k): k is KurumTipi => !!k))], [firsatlar]);
   // Kadro ve Yüksek lisans çipleri yalnızca bu türde ilan varsa görünür
-  const turSecenekleri = TURLER.filter((t) => !YENI_TURLER.includes(t.deger) || firsatlar.some((f) => f.tur === t.deger));
+  const turSecenekleri = TURLER
+    .filter((t) => t.deger !== "yarisma" && (!YENI_TURLER.includes(t.deger) || firsatlar.some((f) => f.tur === t.deger)))
+    .map((t) => (t.deger === "hackathon" ? { ...t, etiket: "Yarışmalar" } : t));
   const kayitli = new Set(kayitliIdler);
   const kaynak = sekme === "uygun" ? aktifler.filter((f) => sanaUygunMu(f, profil)) : aktifler;
   const sonuc = filtrele(kaynak, filtre, q);
