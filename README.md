@@ -6,6 +6,10 @@
 
 CampusHack 2026 (MCBÜ Veri Topluluğu, 18–20 Aralık 2026) için geliştirildi.
 
+| Fırsatlar (masaüstü) | Bugün (mobil) |
+| --- | --- |
+| ![Fırsatlar listesi](docs/ekran/firsatlar.png) | ![Bugün ekranı, mobil](docs/ekran/bugun-mobil.png) |
+
 ## Sorun
 
 Bir öğrenci için önemli fırsatlar onlarca yere dağılmış durumda: ÖSYM takvimi, fakülte duyuruları, Erasmus ofisi, vakıfların burs sayfaları, İŞKUR... Son başvuru tarihi kaçırılıyor, "bu bana uygun mu?" sorusu her ilanda yeniden soruluyor.
@@ -13,6 +17,7 @@ Bir öğrenci için önemli fırsatlar onlarca yere dağılmış durumda: ÖSYM 
 ## Ne yapıyor?
 
 - **Bugün:** profiline uyan fırsat sayısı, son ziyaretten beri eklenen ilanlar, 14 gün içinde biten başvurular, yaklaşan sınav ve etkinlikler, başvuru takibin.
+- **Bu hafta:** Bugün ekranında önümüzdeki 7 günde biten başvurular, sınav/etkinlikler ve kaydettiğin ilanlardan bitenler; tek dokunuşla paylaşılabilen haftalık özet.
 - **Fırsatlar:** kare kart ızgarası; arama, tür çipleri, şehir/biçim/“son tarihi yaklaşanlar”/“süresi geçenler” filtreleri; son tarihe, eklenme zamanına ya da uygunluğa göre sıralama; yeni ilanlarda “Yeni” etiketi. “Sana uygun” sekmesi okul, seviye, bölüm, sınıf, not ortalaması ve dil şartlarına göre süzer. Şartı bilinmeyen ilanlar “uygun” değil “kontrol gerekli” olarak işaretlenir.
 - **İlan öner:** kulüpler ve öğrenciler etkinlik ya da fırsat önerir; yöneticiler `/yonetim` sayfasından yayınlar. Hata bildirimleri de aynı sayfada kapatılır.
 - **Detay:** son başvuru ve sınav/etkinlik günü yan yana; okul, bölüm, sınıf ve dil şartı için tek tek **uygunluk kontrolü** (✓ / ✗ / şart yok / bilinmiyor). “Detaylar” ve “Başvuruya git” ayrı bağlantılardır.
@@ -37,6 +42,51 @@ Bir öğrenci için önemli fırsatlar onlarca yere dağılmış durumda: ÖSYM 
 | Yayın | Vercel |
 
 Veri modeli: `firsatlar` (ilanlar), `profiller` (öğrenci profili), `kaydedilenler` (kayıtlar ve başvuru durumu), `ilan_bildirimleri`, `ilan_onerileri`. Uygunluk hesabı `src/lib/uygunluk.ts` içinde; tarih hesapları İstanbul saatine göre yapılır.
+
+## Mimari
+
+```mermaid
+flowchart LR
+  subgraph Kaynaklar
+    U[195 üniversite<br/>duyuru sayfası]
+    T[ÖSYM · TÜBİTAK]
+    B[Burs siteleri<br/>estk · bursoo]
+    H[Coderspace · Techcareer<br/>CompeteRadar]
+  end
+  subgraph GA[GitHub Actions · zamanlanmış]
+    K[Toplayıcılar<br/>fetch + cheerio]
+    A[Kural tabanlı ayrıştırma<br/>tarih · tür · şart<br/>+ isteğe bağlı yapay zekâ]
+  end
+  DB[(Supabase Postgres<br/>RLS · anonim oturum)]
+  W[Next.js 16 · Vercel<br/>Partial Prerender]
+  O((Öğrenci))
+  U --> K
+  T --> K
+  B --> K
+  H --> K
+  K --> A -->|upsert, tekrar ayıklama| DB
+  DB --> W --> O
+  DB -.->|7 ve 1 gün kala| R[Hatırlatma: e-posta / push] -.-> O
+```
+
+## Neden bu çözüm? (optimizasyon)
+
+| | Bugünkü yol | Fırsat Radarı |
+| --- | --- | --- |
+| Kaynak sayısı | Öğrenci tek tek 5–10 sayfayı gezer | Üniversiteler, ÖSYM, TÜBİTAK, burs ve hackathon siteleri tek akışta |
+| Güncellik | Arkadaştan, WhatsApp grubundan geç duyulur | Zamanlanmış otomatik tarama (6 saatte bir) |
+| Uygunluk | Her ilanda şartlar elle okunur | Profilden otomatik kontrol |
+| Son tarih | Takvime elle yazılır | Kaydet → takvim + 7/1 gün kala hatırlatma |
+| Maliyet | Öğrencinin zamanı | Öğrenciye ücretsiz; ücretsiz katmanlarda çalışıyor |
+
+**Teknik tercihler:**
+
+- **Zamanlanmış toplu tarama, istek başına değil.** Kaynak siteler belirli aralıklarla taranır; kullanıcı sayısı ne olursa olsun kaynak sitelere giden yük sabit kalır. 50 kullanıcı da 50.000 kullanıcı da aynı veritabanını okur.
+- **Kural tabanlı ayrıştırma, yapay zekâ isteğe bağlı.** Tarih, tür ve şart çıkarımı düzenli ifadelerle yapılır; yapay zekâ yalnızca anahtar tanımlıysa devreye girer. Maliyet ve gecikme sıfıra yakın.
+- **Tekrar önleme.** Aynı ilan farklı kaynaklardan gelse de tek kayıt olur, değişirse güncellenir.
+- **Ücretsiz katmanlar.** GitHub Actions (public repo), Supabase ve Vercel ücretsiz katmanlarıyla çalışır.
+- **Partial Prerender.** Sayfaların iskeleti önceden hazırlanır, yalnızca kişiye özel kısım istekte doldurulur; ilk açılış hızlıdır.
+- **Dayanıklı tarama.** Erişilemeyen site (403, sertifika, zaman aşımı) diğerlerini durdurmaz.
 
 ## Kurulum
 
