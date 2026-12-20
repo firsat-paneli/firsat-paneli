@@ -16,7 +16,7 @@ const SAYFALAR = [
   { ad: "Sayılar API (önbellekli)", yol: "/api/sayilar" },
 ];
 
-async function tekIstek(yol) {
+async function tekIstek(HEDEF, yol) {
   const bas = performance.now();
   const yanit = await fetch(HEDEF + yol, { headers: { "accept-encoding": "identity" }, redirect: "manual" });
   const ilkBayt = performance.now() - bas;
@@ -37,10 +37,12 @@ function calistir(url, baglanti) {
   });
 }
 
+for (const HEDEF of HEDEFLER) {
+console.log(`\n=== ${HEDEF} ===`);
 const sonuc = { hedef: HEDEF, zaman: new Date().toISOString(), sayfalar: [] };
 for (const s of SAYFALAR) {
   const tek = [];
-  for (let i = 0; i < 3; i++) tek.push(await tekIstek(s.yol)); // ilki soğuk başlangıç olabilir
+  for (let i = 0; i < 3; i++) tek.push(await tekIstek(HEDEF, s.yol)); // ilki soğuk başlangıç olabilir
   const yuk = [];
   for (const b of SEVIYELER) {
     const r = await calistir(HEDEF + s.yol, b);
@@ -55,3 +57,4 @@ for (const s of SAYFALAR) {
   console.log(`${s.ad} · tek istek: ${JSON.stringify(tek)}`);
 }
 console.log("SONUC_JSON " + JSON.stringify(sonuc));
+}
