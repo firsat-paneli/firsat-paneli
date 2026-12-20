@@ -15,9 +15,21 @@ hakkinda hakkindaki duyuru duyurusu duyurulari ilan ilani ilanlari ilanimiz bilg
 kapsaminda kapsamindaki universitemize universitemiz universitemizde universitemizin universite universitesi
 tahsis edilen kontenjan kontenjanlari kontenjanlar kilavuzu kilavuz tercih tercihleri sureci surec
 ve ile icin olan olarak bir bu da de ya veya mi
-son gun tarih tarihi tarihli tarihleri yeni guncel onemli dikkatine ogrenci ogrencileri ogrencilerimiz ogrencilerimizin
+son gun tarih tarihi tarihli tarihleri suresi sure uzatimi uzatma yeni guncel onemli dikkatine ogrenci ogrencileri ogrencilerimiz ogrencilerimizin
 program programi programlari egitimi
 `.split(/\s+/).filter(Boolean));
+
+// Birçok farklı ilanda geçen genel konu sözcükleri. İki ilanın aynı sayılması için bunların dışında da
+// ortak, ayırt edici sözcükleri olmalı (ör. "Erasmus Öğrenim Hareketliliği" her üniversitede ayrı bir ilandır).
+const GENEL_KONU = new Set(`
+erasmus ka131 ka171 ka152 ka220 ogrenim hareketlilik hareketliligi hareketliligin
+staj stajyer staji stajlari lisansustu yuksek lisans doktora alim alimi uluslararasi
+burs bursu burslari sinav sinavi ingilizce yabanci dil yeterlik seviye tespit teknoloj yarisma yarismalari
+egitim kurs kursu sertifika etkinlik etkinligi seminer konferans webinar kariyer is personel
+ogretim uyesi elemani gorevlisi gorevli arastirma tesvik odenegi universite
+`.split(/\s+/).filter(Boolean));
+// Gövdelenmiş halleri de (ör. "uluslararasi" -> "uluslarara") karşılaştırmaya girsin
+const genelMi = (k) => GENEL_KONU.has(k) || [...GENEL_KONU].some((g) => govde(g) === k);
 
 /** Türkçe harfleri ve şapkalı harfleri düzleştirip sözcüklere ayırır. */
 function sozcukler(s) {
@@ -40,10 +52,10 @@ function govde(k) {
 export function konuAnahtari(baslik) {
   const set = new Set();
   for (const k of sozcukler(baslik)) {
-    if (KALIP.has(k) || k.length < 2) continue;
-    if (/^20\d\d$/.test(k) || /^\d{1,2}$/.test(k)) continue; // yıl, gün, sıra numarası
+    if (KALIP.has(k) || (k.length < 2 && !/^\d$/.test(k))) continue; // tek harf atılır, tek rakam (sınav sıra no) kalır
+    if (/^20\d\d$/.test(k)) continue; // yıl (sıra numaraları kalır: "e-YDS 2027/6" ile "2027/2" ayrı sınavdır)
     const g = govde(k);
-    if (!KALIP.has(g) && g.length >= 2) set.add(g);
+    if (!KALIP.has(g) && (g.length >= 2 || /^\d$/.test(g))) set.add(g);
   }
   return set;
 }
@@ -58,13 +70,29 @@ export function ayniIlanMi(x, y) {
   if (x.kaynak_url && x.kaynak_url === y.kaynak_url) return true;
   if (x.kaynak_id && x.kaynak_id === y.kaynak_id) return false; // aynı kaynağın iki ayrı ilanı
   if (!tarihUyumlu(x.son_basvuru_tarihi, y.son_basvuru_tarihi)) return false;
+  // Üniversiteye özgü ilan türleri: farklı kurumun ilanı farklı fırsattır
+  if (["erasmus", "yukseklisans", "kadro"].includes(x.tur ?? y.tur) && x.kurum && y.kurum && x.kurum !== y.kurum) return false;
   const a = x._anahtar ?? konuAnahtari(x.baslik), b = y._anahtar ?? konuAnahtari(y.baslik);
   if (a.size < 2 || b.size < 2) return false;
+  // Sayılar (1416, 2205, sınav sıra no) iki tarafta da varsa aynı olmalı
+  const sayiA = [...a].filter((k) => /^\d+$/.test(k)).sort().join(), sayiB = [...b].filter((k) => /^\d+$/.test(k)).sort().join();
+  if (sayiA && sayiB && sayiA !== sayiB) return false;
   let ortak = 0;
   for (const k of a) if (b.has(k)) ortak++;
   const kucuk = Math.min(a.size, b.size);
   // Küçük küme tamamen diğerinin içindeyse ya da en az 3 ortak sözcük küçük kümenin %70'iyse
-  return ortak === kucuk || (ortak >= 3 && ortak / kucuk >= 0.7);
+  if (!(ortak === kucuk || (ortak >= 3 && ortak / kucuk >= 0.7))) return false;
+  // Ayırt edici ortak sözcük şartı: en az 2 tane ya da 3+ haneli bir program numarası (1416, 2205)
+  const ayirici = [...a].filter((k) => b.has(k) && !genelMi(k));
+  if (ayirici.length >= 2 || ayirici.some((k) => /^\d{3,}$/.test(k))) return true;
+  // Tek ayırt edici sözcük ("Ulusal Staj Programı") yalnızca kısa başlık uzun olanın içinde kalıyorsa ve
+  // uzun başlıkta en fazla bir ayırt edici sözcük fazlaysa yeter ("TEV Bursu" ile "TEV-Garring Danimarka Bursu" ayrıdır)
+  if (ayirici.length === 1 && ortak === kucuk) {
+    const [buyuk, kucukKume] = a.size >= b.size ? [a, b] : [b, a];
+    const fazla = [...buyuk].filter((k) => !kucukKume.has(k) && !genelMi(k));
+    return fazla.length <= 1;
+  }
+  return false;
 }
 
 /** Bir grup içinde tutulacak ilan: elle girilmiş > daha çok bilgi > genel (tüm üniversiteler) > kısa ve temiz başlık. */
