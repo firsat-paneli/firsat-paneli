@@ -89,3 +89,14 @@ supabase/              şema değişiklikleri ve örnek veri SQL'leri
 - **Kadro (araştırma görevlisi) ve yüksek lisans ilanları:** öğrenim seviyesi ve kurum tipi filtreleri.
 - Afiş görsellerinden (OCR) ve diğer üniversitelerin sitelerinden ilan toplama.
 - E-posta hatırlatmaları, diğer üniversitelere genişleme.
+
+## Ekip
+
+Xenon ekibi:
+
+| Üye | Rol |
+| --- | --- |
+| Sena Sadık | Full-stack geliştirici (altyapı, veri toplama, yönetici paneli) |
+| Zehra Polatdemir | Arayüz/UX tasarımı ve veri toplama geliştiricisi |
+| Kevser Gazcı | Veri kazıma (scraper) geliştiricisi ve sunum |
+| Fatma Zehra Genç | Araştırma, veri araştırması ve kaynak envanteri |
