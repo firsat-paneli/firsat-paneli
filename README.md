@@ -6,9 +6,9 @@
 
 CampusHack 2026 (MCBÜ Veri Topluluğu, 18–20 Aralık 2026) için geliştirildi.
 
-| Fırsatlar (masaüstü) | Bugün (mobil) |
+| Tanıtım | Sana özel |
 | --- | --- |
-| ![Fırsatlar listesi](docs/ekran/firsatlar.png) | ![Bugün ekranı, mobil](docs/ekran/bugun-mobil.png) |
+| ![Tanıtım ekranı: Hackathon kaçırma.](docs/ekran/tanitim.png) | ![Sana özel ekranı](docs/ekran/sana-ozel.png) |
 
 ## Sorun
 

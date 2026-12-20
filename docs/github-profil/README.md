@@ -8,8 +8,8 @@ CampusHack 2026 için **Fırsat Radarı**'nı geliştiren dört kişilik bir ö�
 - 🛠️ Next.js, Supabase, GitHub Actions ve Vercel kullanıyoruz; uygulama öğrenciye ücretsiz
 
 <p>
-  <img src="https://raw.githubusercontent.com/firsat-paneli/firsat-paneli/main/docs/ekran/firsatlar.png" alt="Fırsatlar ekranı" width="66%"/>
-  <img src="https://raw.githubusercontent.com/firsat-paneli/firsat-paneli/main/docs/ekran/bugun-mobil.png" alt="Bugün ekranı, mobil" width="28%"/>
+  <img src="https://raw.githubusercontent.com/firsat-paneli/firsat-paneli/main/docs/ekran/tanitim.png" alt="Tanıtım ekranı" width="49%"/>
+  <img src="https://raw.githubusercontent.com/firsat-paneli/firsat-paneli/main/docs/ekran/sana-ozel.png" alt="Sana özel ekranı" width="49%"/>
 </p>
 
 ## Ekip
