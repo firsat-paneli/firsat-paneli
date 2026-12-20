@@ -8,7 +8,7 @@ import { BosDurum } from "@/components/tasarim/Sayfa";
 import { TURLER, UNIVERSITELER, universiteninMi } from "@/lib/secenekler";
 import { kalanGun, suresiGectiMi } from "@/lib/yardimcilar";
 import { SEVIYE_SIRASI } from "@/lib/seviye";
-import { profilDoluMu, sanaUygunMu, uygunlukOzeti, type Ozet } from "@/lib/uygunluk";
+import { ilgiAlaninaUyarMi, profilDoluMu, sanaUygunMu, uygunlukOzeti, type Ozet } from "@/lib/uygunluk";
 import type { Firsat, FirsatTuru, KurumTipi, Profil } from "@/lib/tipler";
 
 const YENI_TURLER: FirsatTuru[] = ["kadro", "yukseklisans"];
@@ -88,7 +88,7 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler, ilkSiralama }: { 
     .filter((t) => t.deger !== "yarisma" && (!YENI_TURLER.includes(t.deger) || firsatlar.some((f) => f.tur === t.deger)))
     .map((t) => (t.deger === "hackathon" ? { ...t, etiket: "Yarışmalar" } : t));
   const kayitli = new Set(kayitliIdler);
-  const kaynak = sekme === "uygun" ? aktifler.filter((f) => sanaUygunMu(f, profil)) : aktifler;
+  const kaynak = sekme === "uygun" ? aktifler.filter((f) => sanaUygunMu(f, profil) && ilgiAlaninaUyarMi(f, profil)) : aktifler;
   const sonuc = filtrele(kaynak, filtre, q);
   const panelSayi = panelFiltreSayisi(filtre);
   const kontrolSayisi = sekme === "uygun" ? sonuc.filter((f) => uygunlukOzeti(f, profil) === "kontrol").length : 0;

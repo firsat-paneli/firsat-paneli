@@ -129,3 +129,14 @@ export function sanaUygunMu(f: Firsat, p: Profil | null): boolean {
   const o = uygunlukOzeti(f, p);
   return o === "uygun" || o === "kontrol";
 }
+
+// Profilde hackathon ve yarışma ayrı seçilir ama ikisinden biri seçiliyse ikisi birlikte "yarışmalar" sayılır.
+const YARISMA_GRUBU = ["hackathon", "yarisma"];
+
+/** İlan türü profilin ilgi alanlarına uyuyor mu? İlgi alanı seçilmemişse her tür uyar. */
+export function ilgiAlaninaUyarMi(f: Firsat, p: Profil | null): boolean {
+  const ilgi = p?.ilgi_alanlari ?? [];
+  if (!ilgi.length) return true;
+  if (ilgi.includes(f.tur)) return true;
+  return YARISMA_GRUBU.includes(f.tur) && ilgi.some((t) => YARISMA_GRUBU.includes(t));
+}
