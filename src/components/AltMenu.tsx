@@ -1,16 +1,17 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, Compass, LogIn, Sparkles, User, UserPlus } from "lucide-react";
+import { Bookmark, Compass, Sparkles, User, UserPlus } from "lucide-react";
 import { Logo } from "@/components/tasarim/Logo";
 import { cn } from "@/lib/utils";
 import { useUye } from "@/lib/uye";
 
-// Giriş yapmamış ziyaretçi: Sana özel (profil arka plandaki anonim oturuma yazılır) ve fırsatlar açık, gerisi hesap ister
+// Giriş yapmamış ziyaretçi: Sana özel, Fırsatlar ve Kaydettiklerim açık (profil ve kayıtlar arka plandaki anonim oturuma yazılır).
+// Telefondaki alt çubukta yer dar: Oturum aç yalnızca masaüstü menüsünde ve Kayıt ol sayfasında.
 const MISAFIR = [
   { href: "/bugun", etiket: "Sana özel", Simge: Sparkles },
   { href: "/firsatlar", etiket: "Fırsatlar", Simge: Compass },
-  { href: "/giris", etiket: "Oturum aç", Simge: LogIn },
+  { href: "/kaydettiklerim", etiket: "Kaydettiklerim", Simge: Bookmark },
   { href: "/kayit", etiket: "Kayıt ol", Simge: UserPlus },
 ];
 
@@ -70,7 +71,7 @@ export function AltMenu() {
   );
 }
 
-/** Giriş yapmamış ziyaretçinin menüsü: Sana özel, Fırsatlar, Oturum aç, Kayıt ol. */
+/** Giriş yapmamış ziyaretçinin menüsü: Sana özel, Fırsatlar, Kaydettiklerim, Oturum aç, Kayıt ol. */
 function MisafirMenu({ yol, detay }: { yol: string; detay: boolean }) {
   return (
     <>
@@ -84,6 +85,9 @@ function MisafirMenu({ yol, detay }: { yol: string; detay: boolean }) {
             <Link href="/firsatlar" aria-current={yol.startsWith("/firsat") ? "page" : undefined}
               className={cn("rounded-full px-4 py-2 text-sm font-medium text-[var(--ikincil)] transition-colors hover:text-[var(--metin)]",
                 yol.startsWith("/firsat") && "bg-slate-900/[0.06] text-[var(--metin)]")}>Fırsatlar</Link>
+            <Link href="/kaydettiklerim" aria-current={yol.startsWith("/kaydettiklerim") ? "page" : undefined}
+              className={cn("rounded-full px-4 py-2 text-sm font-medium text-[var(--ikincil)] transition-colors hover:text-[var(--metin)]",
+                yol.startsWith("/kaydettiklerim") && "bg-slate-900/[0.06] text-[var(--metin)]")}>Kaydettiklerim</Link>
             <span className="mx-1 h-5 w-px bg-slate-900/10" aria-hidden />
             <Link href={`/giris?sonra=${encodeURIComponent(yol)}`} className="rounded-full px-4 py-2 text-sm font-medium text-[var(--ikincil)] transition-colors hover:text-[var(--metin)]">Oturum aç</Link>
             <Link href="/kayit" className="btn-vurgu ml-1 rounded-full px-4 py-2 text-sm font-semibold">Kayıt ol</Link>
@@ -97,7 +101,7 @@ function MisafirMenu({ yol, detay }: { yol: string; detay: boolean }) {
             const aktif = href === "/firsatlar" ? yol.startsWith("/firsat") : yol.startsWith(href);
             const vurgulu = href === "/kayit";
             return (
-              <Link key={href} href={href === "/giris" ? `/giris?sonra=${encodeURIComponent(yol)}` : href} aria-current={aktif ? "page" : undefined}
+              <Link key={href} href={href} aria-current={aktif ? "page" : undefined}
                 className={cn("flex flex-1 flex-col items-center gap-0.5 rounded-[20px] py-1.5 text-[11px] font-medium text-[var(--soluk)] transition-colors",
                   (aktif || vurgulu) && "text-[var(--vurgu)]")}>
                 <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors", (aktif || vurgulu) && "bg-[#2F5BEA]/10")}>

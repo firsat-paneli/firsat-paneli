@@ -5,7 +5,7 @@ import { Bookmark } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { profilSatiriGarantile } from "@/lib/kullanici";
-import { kayitIste, simdiUyeMi } from "@/lib/uye";
+import { simdiUyeMi } from "@/lib/uye";
 import { cn } from "@/lib/utils";
 
 export function KaydetButonu({ firsatId, kayitliMi, gorunum = "simge", baslik }: { firsatId: string; kayitliMi: boolean; gorunum?: "simge" | "cam"; baslik?: string }) {
@@ -17,8 +17,8 @@ export function KaydetButonu({ firsatId, kayitliMi, gorunum = "simge", baslik }:
     e.preventDefault();
     e.stopPropagation();
     const yeni = !kayitli;
-    // Giriş yapmamış ziyaretçi kaydetmek isterse "Kayıt ol / Oturum aç" penceresi açılır
-    if (yeni && !(await simdiUyeMi())) { kayitIste("Bu fırsatı kaydet"); return; }
+    // Giriş yapmamış ziyaretçi de kaydedebilir: kayıt arka plandaki anonim oturuma yazılır, kayıt olunca hesaba taşınır
+    const uye = await simdiUyeMi();
     setKayitli(yeni);
     setBekliyor(true);
     try {
@@ -28,7 +28,12 @@ export function KaydetButonu({ firsatId, kayitliMi, gorunum = "simge", baslik }:
         ? await supabase.from("kaydedilenler").insert({ ogrenci_id: ogrenciId, firsat_id: firsatId })
         : await supabase.from("kaydedilenler").delete().eq("ogrenci_id", ogrenciId).eq("firsat_id", firsatId);
       if (error) throw error;
-      toast.success(yeni ? "Kaydedildi" : "Kaydedilenlerden çıkarıldı");
+      if (yeni && !uye) {
+        toast.success("Kaydedildi", {
+          description: "Bu cihazda saklanıyor. Kaybetmemek ve hatırlatma almak için kayıt ol.",
+          action: { label: "Kayıt ol", onClick: () => router.push("/kayit?sonra=/kaydettiklerim") },
+        });
+      } else toast.success(yeni ? "Kaydedildi" : "Kaydedilenlerden çıkarıldı");
       router.refresh();
     } catch {
       setKayitli(!yeni);
