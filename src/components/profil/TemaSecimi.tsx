@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 
-const SECENEKLER = [["system", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]] as const;
+const SECENEKLER = [["light", "Açık"], ["dark", "Koyu"]] as const;
 
 export function TemaSecimi() {
   const { theme, setTheme } = useTheme();
@@ -12,7 +12,7 @@ export function TemaSecimi() {
   return (
     <div className="segment" role="tablist" aria-label="Tema">
       {SECENEKLER.map(([d, e]) => (
-        <button key={d} type="button" role="tab" aria-selected={hazir && (theme ?? "system") === d} onClick={() => setTheme(d)}>{e}</button>
+        <button key={d} type="button" role="tab" aria-selected={hazir && (theme ?? "light") === d} onClick={() => setTheme(d)}>{e}</button>
       ))}
     </div>
   );
