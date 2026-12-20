@@ -5,7 +5,6 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import { FirsatKarti } from "./FirsatKarti";
 import { BOS_FILTRE, FiltrePaneli, panelFiltreSayisi, type FiltreDurumu } from "./Filtreler";
 import { BosDurum } from "@/components/tasarim/Sayfa";
-import { TUR_NOKTA } from "@/components/tasarim/tur";
 import { TURLER, UNIVERSITELER, universiteninMi } from "@/lib/secenekler";
 import { kalanGun, suresiGectiMi } from "@/lib/yardimcilar";
 import { SEVIYE_SIRASI } from "@/lib/seviye";
@@ -120,8 +119,8 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler, ilkSiralama }: { 
             </select>
           </label>
         </div>
-        <div key={sekme + filtre.turler.join()} className="flex flex-col gap-3">
-          {sonuc.map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i} uyum={uygunlukOzeti(f, profil)} soluk={suresiGectiMi(f)} kayitliMi={kayitli.has(f.id)} className="kart-satir" />)}
+        <div key={sekme + filtre.turler.join()} className="flex flex-col gap-2.5">
+          {sonuc.map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i} uyum={uygunlukOzeti(f, profil)} soluk={suresiGectiMi(f)} kayitliMi={kayitli.has(f.id)} />)}
         </div>
       </>
     );
@@ -129,8 +128,8 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler, ilkSiralama }: { 
 
   return (
     <div>
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <label className="cam flex h-12 flex-1 items-center gap-2.5 rounded-[14px] border-[var(--cizgi)] px-4 transition-shadow focus-within:border-[var(--vurgu)] focus-within:shadow-[0_0_0_4px_rgba(47,91,234,0.12)]">
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
+        <label className="cam flex h-12 shrink-0 items-center gap-2.5 rounded-[14px] border-[var(--cizgi)] md:flex-1 px-4 transition-shadow focus-within:border-[var(--vurgu)] focus-within:shadow-[0_0_0_4px_rgba(47,91,234,0.12)]">
           <Search className="size-[18px] text-[var(--soluk)]" aria-hidden />
           <span className="sr-only">Ara</span>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search"
@@ -147,17 +146,8 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler, ilkSiralama }: { 
           </button>
         </div>
       </div>
-      <div className="kaydir-gizli -mx-4 mt-3 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label="Türe göre süz">
-        <button type="button" className="cip" aria-pressed={!filtre.turler.length} onClick={() => setFiltre({ ...filtre, turler: [] })}>Hepsi</button>
-        {turSecenekleri.map((t) => (
-          <button key={t.deger} type="button" className="cip" aria-pressed={filtre.turler.includes(t.deger)}
-            onClick={() => setFiltre({ ...filtre, turler: filtre.turler.includes(t.deger) ? filtre.turler.filter((x) => x !== t.deger) : [...filtre.turler, t.deger] })}>
-            <i className="size-1.5 rounded-full" style={{ background: TUR_NOKTA[t.deger] }} aria-hidden />{t.etiket}
-          </button>
-        ))}
-      </div>
       {govde}
-      <FiltrePaneli acik={panel} kapat={kapat} deger={filtre} degistir={setFiltre} sehirler={sehirler} universiteler={universiteler} seviyeler={seviyeler} kurumlar={kurumlar} sonucSayisi={sonuc.length} />
+      <FiltrePaneli acik={panel} kapat={kapat} deger={filtre} degistir={setFiltre} sehirler={sehirler} turler={turSecenekleri} universiteler={universiteler} seviyeler={seviyeler} kurumlar={kurumlar} sonucSayisi={sonuc.length} />
     </div>
   );
 }
