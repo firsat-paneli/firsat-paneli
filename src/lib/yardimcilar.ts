@@ -91,3 +91,14 @@ export function suresiGectiMi(f: Firsat): boolean {
 }
 
 export type { Durum } from "./uygunluk";
+
+/** İlanların en son kontrol edildiği gün, okunur hâlde ("bugün", "dün", "18 Aralık 2026"). Hiç tarih yoksa null. */
+export function sonGuncellemeYazisi(firsatlar: Pick<Firsat, "son_kontrol_tarihi">[]): string | null {
+  let enSon: string | null = null;
+  for (const f of firsatlar) if (f.son_kontrol_tarihi && (!enSon || f.son_kontrol_tarihi > enSon)) enSon = f.son_kontrol_tarihi;
+  if (!enSon) return null;
+  const k = kalanGun(enSon.slice(0, 10));
+  if (k === 0) return "bugün";
+  if (k === -1) return "dün";
+  return tarihYaz(enSon.slice(0, 10));
+}
