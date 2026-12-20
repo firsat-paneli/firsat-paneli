@@ -6,6 +6,7 @@ import { kalanGun, kisaKonum, suresiGectiMi } from "@/lib/yardimcilar";
 import { ilgiAlaninaUyarMi, profilDoluMu, sanaUygunMu, uygunlukOzeti } from "@/lib/uygunluk";
 import type { Firsat, FirsatTuru, KayitDurumu, Profil } from "@/lib/tipler";
 import { YeniIlanSayaci } from "./YeniIlanSayaci";
+import { HaftalikOzet } from "./HaftalikOzet";
 
 function tarihParca(t: string) {
   const [y, a, g] = t.split("-").map(Number);
@@ -60,6 +61,8 @@ export function BugunIstemci({ firsatlar, profil, kayitlar }: { firsatlar: Firsa
           <Link href="/baslangic?sonra=/bugun" className="btn-vurgu inline-flex h-11 items-center rounded-[14px] px-5 font-semibold">Profilini doldur</Link>
         </BosDurum>
       )}
+
+      <div className="mt-4"><HaftalikOzet uygun={profilDolu ? uygun : aktif} tumu={aktif} kayitli={kayitli} /></div>
 
       <Bolum baslik="Son tarihi yaklaşanlar" sag={<Link href="/firsatlar" className="text-sm font-semibold text-[var(--vurgu)]">Tümü</Link>}>
         {yakin.length ? (
