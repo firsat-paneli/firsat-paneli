@@ -3,15 +3,20 @@
 //  - tercihi "tarayici" olan ve push aboneliği bulunan öğrencilere telefon/tarayıcı bildirimi (site kapalıyken de) gönderir.
 //
 // Gerekli: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
-// E-posta için: RESEND_API_KEY, HATIRLATMA_GONDEREN (ör. "Fırsat Radarı <hatirlatma@alanadi.com>")
+// E-posta için HATIRLATMA_GONDEREN (ör. "Fırsat Radarı <ekip@gmail.com>") ve iki yoldan biri:
+//   - SMTP (ör. Gmail): SMTP_HOST, SMTP_KULLANICI, SMTP_SIFRE, isteğe bağlı SMTP_PORT (varsayılan 465)
+//   - Resend: RESEND_API_KEY (doğrulanmış alan adı gerekir)
+//   İkisi de tanımlıysa SMTP kullanılır.
 // Push için: VAPID_PUBLIC_KEY (Vercel'deki NEXT_PUBLIC_VAPID_PUBLIC_KEY ile aynı), VAPID_PRIVATE_KEY, VAPID_KONU (ör. mailto:siz@ornek.com)
 // İsteğe bağlı: SITE_ADRESI (varsayılan https://firsat-paneli.vercel.app), HATIRLAT_KURU=1 (göndermeden listeler)
 import webpush from "web-push";
+import nodemailer from "nodemailer";
 import { istemci } from "./kaydet.mjs";
 
 const SITE = process.env.SITE_ADRESI || "https://firsat-paneli.vercel.app";
 const herKuru = process.env.HATIRLAT_KURU === "1";
-const epostaKuru = herKuru || !process.env.RESEND_API_KEY || !process.env.HATIRLATMA_GONDEREN;
+const smtpVar = !!(process.env.SMTP_HOST && process.env.SMTP_KULLANICI && process.env.SMTP_SIFRE);
+const epostaKuru = herKuru || !process.env.HATIRLATMA_GONDEREN || (!smtpVar && !process.env.RESEND_API_KEY);
 const pushKuru = herKuru || !process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY;
 
 const bugun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
@@ -48,7 +53,17 @@ export function epostaIcerigi(liste) {
   return { konu, html };
 }
 
+let smtp = null;
 async function gonder(alici, { konu, html }) {
+  if (smtpVar) {
+    const port = Number(process.env.SMTP_PORT || 465);
+    smtp ??= nodemailer.createTransport({
+      host: process.env.SMTP_HOST, port, secure: port === 465,
+      auth: { user: process.env.SMTP_KULLANICI, pass: process.env.SMTP_SIFRE.replace(/\s+/g, "") },
+    });
+    await smtp.sendMail({ from: process.env.HATIRLATMA_GONDEREN, to: alici, subject: konu, html });
+    return;
+  }
   const y = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
@@ -114,7 +129,8 @@ async function pushGonder(sb, id) {
 async function main() {
   const sb = istemci();
   if (!sb) { console.log("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY yok; çıkılıyor"); return; }
-  if (epostaKuru) console.log("E-posta kuru: gönderilmeyecek (RESEND_API_KEY veya HATIRLATMA_GONDEREN eksik ya da HATIRLAT_KURU=1)");
+  if (epostaKuru) console.log("E-posta kuru: gönderilmeyecek (HATIRLATMA_GONDEREN ya da SMTP_*/RESEND_API_KEY eksik, ya da HATIRLAT_KURU=1)");
+  if (!epostaKuru) console.log(`E-posta yolu: ${smtpVar ? `SMTP (${process.env.SMTP_HOST})` : "Resend"}`);
   if (pushKuru) console.log("Push kuru: gönderilmeyecek (VAPID_PUBLIC_KEY veya VAPID_PRIVATE_KEY eksik ya da HATIRLAT_KURU=1)");
   else webpush.setVapidDetails(process.env.VAPID_KONU || "mailto:destek@firsat-radari.app", process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
 

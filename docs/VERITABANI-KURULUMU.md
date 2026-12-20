@@ -70,18 +70,26 @@ Profil > Hesap bölümü anonim hesabı e-postaya bağlar ve başka cihazda giri
    - **Site URL:** `https://firsat-paneli.vercel.app`
    - **Redirect URLs:** `https://firsat-paneli.vercel.app/auth/geri` ve önizlemeler için `https://*-xenon-0850.vercel.app/auth/geri`
 3. (Önerilir) **Authentication** → **Emails** → "Magic Link" ve "Change Email Address" şablonlarına `{{ .Token }}` ekleyin. Böylece e-postada bağlantının yanında 6 haneli kod da çıkar; öğrenci bağlantıyı başka cihazda açsa bile kodu yazarak devam eder.
-4. Supabase'in yerleşik e-posta servisi saatte birkaç e-postayla sınırlıdır. Gerçek kullanımda **Authentication** → **Emails** → **SMTP Settings** ile kendi SMTP'nizi (ör. Resend) bağlayın.
+4. Supabase'in yerleşik e-posta servisi saatte birkaç e-postayla sınırlıdır. Gerçek kullanımda **Authentication** → **Emails** → **SMTP Settings** ile kendi SMTP'nizi (ör. Gmail, bkz. 6. bölüm) bağlayın.
 
 ## 6. E-posta hatırlatmaları (isteğe bağlı)
 
-`.github/workflows/hatirlat.yml` her sabah 08:43'te (İstanbul) çalışır ve hatırlatma tercihi "E-posta" olan öğrencilere son tarihi 7 ve 1 gün kalan kayıtlarını tek e-postada gönderir. Ek olarak iki secret gerekir:
+`.github/workflows/hatirlat.yml` her sabah 08:43'te (İstanbul) çalışır ve hatırlatma tercihi "E-posta" olan öğrencilere son tarihi 7 ve 1 gün kalan kayıtlarını tek e-postada gönderir. Gönderim için iki yoldan biri yeterlidir.
+
+**A) Gmail ile (alan adı gerekmez):** Ekip Gmail hesabında 2 Adımlı Doğrulama'yı açın, https://myaccount.google.com/apppasswords adresinden bir uygulama şifresi oluşturun ve şu secret'ları ekleyin:
 
 | Name | Secret |
 | --- | --- |
-| `RESEND_API_KEY` | https://resend.com hesabından API anahtarı (ücretsiz katman yeterli) |
-| `HATIRLATMA_GONDEREN` | Doğrulanmış alan adından gönderen, ör. `Fırsat Radarı <hatirlatma@alanadi.com>` |
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_KULLANICI` | Gmail adresi |
+| `SMTP_SIFRE` | 16 haneli uygulama şifresi (Gmail şifresi değil) |
+| `HATIRLATMA_GONDEREN` | `Fırsat Radarı <gmail-adresi@gmail.com>` (adres SMTP_KULLANICI ile aynı olmalı) |
 
-Bu iki secret yoksa iş akışı hata vermez, kimlere e-posta gideceğini yalnızca loga yazar (kuru çalışma).
+`SMTP_PORT` isteğe bağlıdır (varsayılan 465). Aynı bilgiler Supabase → **Authentication** → **Emails** → **SMTP Settings** ekranına da girilerek giriş/kayıt e-postaları bu hesaptan gönderilebilir. Gmail günde yaklaşık 500 e-postaya izin verir.
+
+**B) Resend ile (doğrulanmış alan adı gerekir):** `RESEND_API_KEY` ve `HATIRLATMA_GONDEREN` (ör. `Fırsat Radarı <hatirlatma@alanadi.com>`). İkisi birden tanımlıysa SMTP kullanılır.
+
+Bu secret'lar yoksa iş akışı hata vermez, kimlere e-posta gideceğini yalnızca loga yazar (kuru çalışma).
 
 ## 7. Site kapalıyken bildirim (web push, isteğe bağlı)
 
