@@ -80,8 +80,8 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler }: { firsatlar: Fi
     govde = (
       <>
         <p className="mb-3 text-sm text-[var(--soluk)]" aria-live="polite">{sonuc.length} fırsat</p>
-        <div key={sekme + filtre.turler.join()} className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-          {sonuc.map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i} sanaUygun={sanaUygunMu(f, profil)} kayitliMi={kayitli.has(f.id)} />)}
+        <div key={sekme + filtre.turler.join()} className="flex flex-col gap-3">
+          {sonuc.map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i} sanaUygun={sanaUygunMu(f, profil)} kayitliMi={kayitli.has(f.id)} className="kart-satir" />)}
         </div>
       </>
     );
