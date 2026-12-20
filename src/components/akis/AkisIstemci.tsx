@@ -76,9 +76,10 @@ function sirala(liste: Firsat[], siralama: Siralama, profil: Profil | null) {
   });
 }
 
-export function AkisIstemci({ firsatlar, profil, kayitliIdler, ilkSiralama }: { firsatlar: Firsat[]; profil: Profil | null; kayitliIdler: string[]; ilkSiralama?: Siralama }) {
-  const [filtre, setFiltre] = useState<FiltreDurumu>(BOS_FILTRE);
-  const [sekme, setSekme] = useState<"uygun" | "tumu">(profilDoluMu(profil) && !ilkSiralama ? "uygun" : "tumu");
+export function AkisIstemci({ firsatlar, profil, uye = true, kayitliIdler, ilkSiralama, ilkTur }: { firsatlar: Firsat[]; profil: Profil | null; uye?: boolean; kayitliIdler: string[]; ilkSiralama?: Siralama; ilkTur?: FirsatTuru }) {
+  // Tanıtımdaki tür kutularından gelindiyse (?tur=burs) o tür seçili açılır
+  const [filtre, setFiltre] = useState<FiltreDurumu>(ilkTur ? { ...BOS_FILTRE, turler: [ilkTur] } : BOS_FILTRE);
+  const [sekme, setSekme] = useState<"uygun" | "tumu">(profilDoluMu(profil) && !ilkSiralama && !ilkTur ? "uygun" : "tumu");
   const [q, setQ] = useState("");
   const [panel, setPanel] = useState(false);
   const profilDolu = profilDoluMu(profil);
@@ -110,9 +111,18 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler, ilkSiralama }: { 
   let govde;
   if (sekme === "uygun" && !profilDolu) {
     govde = (
-      <BosDurum baslik="Sana uygun fırsatları gör" aciklama="Okul, bölüm ve sınıf bilgini ekle; şartlarına uyan ilanları öne çıkaralım.">
-        <Link href="/baslangic" className="btn-vurgu inline-flex h-11 items-center rounded-[14px] px-5 font-semibold">Profilini doldur</Link>
-      </BosDurum>
+      uye ? (
+        <BosDurum baslik="Sana uygun fırsatları gör" aciklama="Okul, bölüm ve sınıf bilgini ekle; şartlarına uyan ilanları öne çıkaralım.">
+          <Link href="/baslangic" className="btn-vurgu inline-flex h-11 items-center rounded-[14px] px-5 font-semibold">Profilini doldur</Link>
+        </BosDurum>
+      ) : (
+        <BosDurum baslik="Sana uygun fırsatları gör" aciklama="Kayıt ol, okulunu ve sınıfını ekle; şartlarına uyan ilanları öne çıkaralım.">
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link href="/kayit?sonra=/firsatlar" className="btn-vurgu inline-flex h-11 items-center rounded-[14px] px-5 font-semibold">Kayıt ol</Link>
+            <Link href="/giris?sonra=/firsatlar" className="cip h-11">Oturum aç</Link>
+          </div>
+        </BosDurum>
+      )
     );
   } else if (!aktifler.length) {
     govde = <BosDurum baslik="Henüz fırsat yok" aciklama="Kaynaklar eklendikçe ilanlar burada görünecek." />;

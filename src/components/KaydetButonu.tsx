@@ -5,6 +5,7 @@ import { Bookmark } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { profilSatiriGarantile } from "@/lib/kullanici";
+import { kayitIste, simdiUyeMi } from "@/lib/uye";
 import { cn } from "@/lib/utils";
 
 export function KaydetButonu({ firsatId, kayitliMi, gorunum = "simge", baslik }: { firsatId: string; kayitliMi: boolean; gorunum?: "simge" | "cam"; baslik?: string }) {
@@ -16,6 +17,8 @@ export function KaydetButonu({ firsatId, kayitliMi, gorunum = "simge", baslik }:
     e.preventDefault();
     e.stopPropagation();
     const yeni = !kayitli;
+    // Giriş yapmamış ziyaretçi kaydetmek isterse "Kayıt ol / Oturum aç" penceresi açılır
+    if (yeni && !(await simdiUyeMi())) { kayitIste("Bu fırsatı kaydet"); return; }
     setKayitli(yeni);
     setBekliyor(true);
     try {

@@ -17,7 +17,8 @@ async function Bugun() {
   await connection(); // "X gün kaldı" bugünün tarihine bağlı: her istekte hesaplansın
   const profil = await profilGetir();
   const cerezler = await cookies();
-  if (!profil && !cerezler.get("profil_atlandi")) redirect(cerezler.get("tanitim_goruldu") ? "/baslangic" : "/tanitim");
+  // Bu sayfa yalnızca üyelere açık (proxy); profilini hiç doldurmamış üye önce bilgilerini girer
+  if (!profil && !cerezler.get("profil_atlandi")) redirect("/baslangic");
 
   const supabase = await createClient();
   const { data: firsatlar, error } = await supabase.from("firsatlar").select("*");

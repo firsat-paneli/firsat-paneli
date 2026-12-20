@@ -5,10 +5,10 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 
-const TASIMA = "kayit_tasima_kodu";
+export const TASIMA = "kayit_tasima_kodu";
 
 /** Giriş sonrası: bu cihazdaki anonim kayıtları yeni hesaba taşır (supabase/05). */
-async function bekleyenTasimayiTamamla() {
+export async function bekleyenTasimayiTamamla() {
   let kod: string | null = null;
   try { kod = localStorage.getItem(TASIMA); } catch { return 0; }
   if (!kod) return 0;

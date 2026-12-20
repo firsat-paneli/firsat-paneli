@@ -18,9 +18,12 @@ export async function GET(istek: NextRequest) {
   else if (tokenHash && tur) hata = (await supabase.auth.verifyOtp({ token_hash: tokenHash, type: tur })).error?.message ?? null;
   else hata = searchParams.get("error_description") ?? "Bağlantı eksik";
 
-  const hedef = new URL("/profil", origin);
-  hedef.searchParams.set("hesap", hata ? "hata" : "tamam");
+  // Kayıt ol / Oturum aç sayfasından gelindiyse oraya dönülür; profildeki hesap kutusundan gelindiyse profile
+  const sonrasi = decodeURIComponent(istek.cookies.get("giris_sonrasi")?.value ?? "");
+  const hedef = !hata && sonrasi.startsWith("/") && !sonrasi.startsWith("//") ? new URL(sonrasi, origin) : new URL("/profil", origin);
+  if (hedef.pathname === "/profil") hedef.searchParams.set("hesap", hata ? "hata" : "tamam");
   const yanit = NextResponse.redirect(hedef);
+  yanit.cookies.set("giris_sonrasi", "", { path: "/", maxAge: 0 });
   // Giriş yapılan hesap dolu profile sahipse başlangıç ekranı tekrar açılmasın
   if (!hata) yanit.cookies.set("tanitim_goruldu", "1", { path: "/", maxAge: 31536000 });
   return yanit;

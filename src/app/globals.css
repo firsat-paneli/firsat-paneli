@@ -289,3 +289,12 @@ body::before {
 .dark .text-slate-700 { color: #CBD5E1; }
 .dark .bg-red-50\/80 { background-color: rgba(248, 113, 113, 0.1); }
 .dark .border-red-200 { border-color: rgba(248, 113, 113, 0.3); }
+
+/* Logo: radar halkaları + dönen tarama (public/tanitim.html ile aynı) */
+.logo-radar { position: relative; width: 26px; height: 26px; flex: none; border-radius: 50%; background: radial-gradient(circle, rgba(47, 91, 234, 0.18), transparent 70%); border: 1.5px solid rgba(47, 91, 234, 0.55); }
+.logo-radar::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 1.5px solid rgba(47, 91, 234, 0.4); }
+.logo-radar::after { content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--vurgu); box-shadow: 0 0 10px var(--vurgu); }
+.logo-radar i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(47, 91, 234, 0) 0 270deg, rgba(47, 91, 234, 0.15) 320deg, rgba(47, 91, 234, 0.65) 360deg); animation: logo-tarama 2.6s linear infinite; }
+.logo-radar i::after { content: ""; position: absolute; left: 50%; top: 0; width: 1.5px; height: 50%; margin-left: -0.75px; border-radius: 2px; background: linear-gradient(0deg, var(--vurgu), rgba(47, 91, 234, 0.2)); }
+@keyframes logo-tarama { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .logo-radar i { animation: none; } }
