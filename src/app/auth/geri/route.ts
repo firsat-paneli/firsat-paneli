@@ -20,8 +20,11 @@ export async function GET(istek: NextRequest) {
 
   // Kayıt ol / Oturum aç sayfasından gelindiyse oraya dönülür; profildeki hesap kutusundan gelindiyse profile
   const sonrasi = decodeURIComponent(istek.cookies.get("giris_sonrasi")?.value ?? "");
-  const hedef = !hata && sonrasi.startsWith("/") && !sonrasi.startsWith("//") ? new URL(sonrasi, origin) : new URL("/profil", origin);
-  if (hedef.pathname === "/profil") hedef.searchParams.set("hesap", hata ? "hata" : "tamam");
+  const kayitAkisi = sonrasi.startsWith("/") && !sonrasi.startsWith("//");
+  let hedef: URL;
+  if (kayitAkisi && !hata) hedef = new URL(sonrasi, origin);
+  else if (kayitAkisi) { hedef = new URL("/giris", origin); hedef.searchParams.set("durum", "baglanti"); }
+  else { hedef = new URL("/profil", origin); hedef.searchParams.set("hesap", hata ? "hata" : "tamam"); }
   const yanit = NextResponse.redirect(hedef);
   yanit.cookies.set("giris_sonrasi", "", { path: "/", maxAge: 0 });
   // Giriş yapılan hesap dolu profile sahipse başlangıç ekranı tekrar açılmasın
