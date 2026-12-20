@@ -6,6 +6,8 @@
 
 CampusHack 2026 (MCBÜ Veri Topluluğu, 18–20 Aralık 2026) için geliştirildi.
 
+**Örnek kullanıcı:** canlı sitede **Oturum aç** ile `senasadik489@gmail.com` / `489277` bilgileriyle giriş yapabilirsiniz.
+
 | Fırsatlar (masaüstü) | Bugün (mobil) |
 | --- | --- |
 | ![Fırsatlar listesi](docs/ekran/firsatlar.png) | ![Bugün ekranı, mobil](docs/ekran/bugun-mobil.png) |
