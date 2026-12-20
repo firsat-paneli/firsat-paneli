@@ -167,3 +167,15 @@ test("detay: 'benzer yarışmalar' bloğundaki tarih alınmaz", () => {
   const d = genelDetay(html, "https://www.competeradar.com.tr/yarisma/arbiter-hacks-v1", "Arbiter Hacks V1");
   assert.doesNotMatch(d.metin, /22 Aralık/);
 });
+
+test("baslikTemizle: başlığa karışan özet, tarih, sayaç ve BÜYÜK harf", async () => {
+  const { baslikTemizle, GENEL_BASLIK } = await import("./genel.mjs");
+  assert.equal(baslikTemizle("Milli Teknoloji Uzmanlık Programları Başvuruları Başladı T.C. Sanayi ve Teknoloji Bakanlığı tarafından Milli Teknoloji Hamlesi kapsamında, teknoloji sektörünün ihtiyaç duyduğu nitelikli i... 01 Aralık 2026 239"), "Milli Teknoloji Uzmanlık Programları Başvuruları Başladı");
+  assert.equal(baslikTemizle("Erasmus+ Öğrenim Hareketliliği Başvuruları Başladı Üniversitemiz öğrencilerinin 2027-2028 akademik yılı... 12.12.2026"), "Erasmus+ Öğrenim Hareketliliği Başvuruları Başladı");
+  assert.equal(baslikTemizle("2026 Yılı 1416 Bursları Başvuru Süreci Devam Ediyor 11 Aralık, 2026"), "2026 Yılı 1416 Bursları Başvuru Süreci Devam Ediyor");
+  assert.equal(baslikTemizle("2026-2027 AKADEMİK YILI ZORUNLU İNGİLİZCE HAZIRLIK SINAVI – II HAKKINDA BİLGİLENDİRME"), "2026-2027 Akademik yılı zorunlu İngilizce hazırlık sınavı – II hakkında bilgilendirme");
+  assert.equal(baslikTemizle("KPSS-2026-2: Bazı Kurum ve Kuruluşlarının Kadro ve Pozisyonlarına 2.Yerleştirme"), "KPSS-2026-2: Bazı Kurum ve Kuruluşlarının Kadro ve Pozisyonlarına 2.Yerleştirme");
+  assert.ok(GENEL_BASLIK.test("Burs Duyuruları"));
+  assert.ok(GENEL_BASLIK.test("Tüm Haberler"));
+  assert.ok(!GENEL_BASLIK.test("1416 Bursları 2026 Başvuruları Hakkında"));
+});

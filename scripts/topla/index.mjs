@@ -7,7 +7,9 @@
 import { appendFileSync } from "node:fs";
 import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
 import { detayAyristir, listeAyristir, sayfaGetir } from "./banu.mjs";
-import { genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
+import { GENEL_BASLIK, baslikTemizle, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
+import { tekrarlariAyikla } from "./tekrar.mjs";
+import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
 import { OTO_ALAKASIZ, OTO_FIRSAT, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
 import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, turkiyeMi } from "./kural.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
@@ -157,6 +159,7 @@ async function main() {
       if (oge.kapandi) { ele("başvurular kapandı", oge.baslik); continue; }
       if (oge.yayin && gunFarki(bugun, oge.yayin) > EN_ESKI_GUN) { ele("eski", oge.baslik); continue; }
       if (basliklar.has(normal(oge.baslik))) { ele("tekrar", oge.baslik); continue; }
+      if (GENEL_BASLIK.test(oge.baslik.trim())) { ele("liste sayfası başlığı", oge.baslik); continue; }
       if (ALAKASIZ_BASLIK.test(oge.baslik.toLocaleLowerCase("tr"))) { ele("ilgisiz (başlık)", oge.baslik); continue; }
       if (kaynak.otomatik && (oge.baslik.length < 12 || OTO_ALAKASIZ.test(oge.baslik) || !OTO_FIRSAT.test(oge.baslik))) { ele("fırsat değil (başlık)", oge.baslik); continue; }
       let d;
@@ -166,7 +169,9 @@ async function main() {
           if (AYRINTI && !ornekGosterildi.has(kaynak.id)) { ornekGosterildi.add(kaynak.id); yaz(`  · örnek metin (${oge.baslik}): ${detay.metin.slice(0, 400).replace(/\n/g, " ¶ ")}`); }
           if (detay.kapandi) { ele("başvurular kapandı (detay)", oge.baslik); continue; }
           // Listedeki başlık genellikle daha düzgündür; kısaltılmışsa sayfadakini kullan
-          const baslik = oge.baslik.length >= 10 && !/(\.\.\.|…)$/.test(oge.baslik) ? oge.baslik : detay.baslik || oge.baslik;
+          // Listede özet karışmış başlık temizlenince kısa kalmışsa ve sayfadaki başlık onunla başlıyorsa sayfadakini kullan
+          const sayfadaki = detay.baslikBulundu ? baslikTemizle(detay.baslik) : "";
+          const baslik = oge.baslik.length >= 10 && !/(\.\.\.|…)$/.test(oge.baslik) ? oge.baslik : sayfadaki || baslikTemizle(detay.baslik) || oge.baslik;
           // Liste kartındaki metin (ör. "Son başvuru 20 Aralık") ilanın kendisine aittir, önce o okunur.
           // İlan başlığı sayfada bulunamadıysa sayfa metnine güvenilmez: kenar çubuğundaki başka ilanların tarihleri olabilir.
           const kart = oge.ozet && oge.ozet !== oge.baslik ? oge.ozet : "";
@@ -175,7 +180,7 @@ async function main() {
           d = { ...oge, baslik, metin: ingilizceyiCevir(metin), baglantilar: detay.baslikBulundu ? detay.baglantilar : [], yayin: oge.yayin ?? detay.yayin };
         } else {
           const detay = detayAyristir(await getir(oge.url), oge.url, oge.baslik);
-          d = { ...oge, baslik: detay.baslik || oge.baslik, metin: detay.metin || oge.ozet, baglantilar: detay.baglantilar };
+          d = { ...oge, baslik: baslikTemizle(detay.baslik || oge.baslik), metin: detay.metin || oge.ozet, baglantilar: detay.baglantilar };
         }
       } catch (e) {
         yaz(`  ! ${oge.baslik}: ${e.message}`);
@@ -198,6 +203,7 @@ async function main() {
       const kartTuru = kaynak.kartTuru?.find(([desen]) => desen.test(oge.ozet ?? ""));
       if (kartTuru) satir.tur = kartTuru[1];
       if (kaynak.otomatik && /\s[|–]\s/.test(satir.baslik)) { ele("başlık yerine site adı geldi", satir.baslik); continue; }
+      if (GENEL_BASLIK.test(satir.baslik.trim())) { ele("liste sayfası başlığı", satir.baslik); continue; }
       if (!guncelMi(satir, d.yayin, kaynak)) { ele(`güncel değil (son ${satir.son_basvuru_tarihi ?? "-"}, gün ${satir.etkinlik_tarihi ?? "-"}, yayın ${d.yayin})`, d.baslik); continue; }
       basliklar.add(normal(oge.baslik));
       adresler.add(oge.url);
@@ -224,10 +230,29 @@ async function main() {
     }
   }));
 
+  // Aynı ilan farklı kaynaklardan farklı başlıklarla gelebilir: hem bu turdakiler hem veritabanındakilerle karşılaştır
+  let mevcut = [];
+  if (sb) {
+    try { mevcut = await aktifIlanlar(sb, bugun); } catch (e) { console.log(`! Mevcut ilanlar okunamadı, yalnızca bu turdaki tekrarlar ayıklanıyor: ${e.message}`); }
+  }
+  const { tut, ele: tekrarlar } = tekrarlariAyikla(satirlar, mevcut);
+  if (tekrarlar.length) {
+    console.log(`Tekrar ayıklama: ${tekrarlar.length} ilan aynı fırsatın kopyası olduğu için yazılmadı`);
+    for (const t of tekrarlar) console.log(`  = ${t.satir.baslik} (${t.satir.kurum}) → ${t.yerine}`);
+  }
+  satirlar.length = 0;
+  satirlar.push(...tut);
+
   let sonuc = { yazilan: 0, atlanan: 0 };
   if (sb) {
     sonuc = await kaydet(sb, satirlar);
     console.log(`Veritabanı: ${sonuc.yazilan} satır eklendi/güncellendi, ${sonuc.atlanan} elle düzenlenmiş satır atlandı.`);
+    try {
+      const t = await veritabaniTemizle(sb, { bugun });
+      console.log(`Temizlik: ${t.duzeltilen} başlık düzeltildi, ${t.silinen} tekrar/liste sayfası silindi.`);
+    } catch (e) {
+      console.log(`! Temizlik yapılamadı: ${e.message}`);
+    }
   } else {
     console.log(JSON.stringify(satirlar, null, 2));
   }

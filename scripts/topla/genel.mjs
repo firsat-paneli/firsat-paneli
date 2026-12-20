@@ -15,14 +15,53 @@ function aralikliMetin($, e) {
 }
 
 const BAS_TARIH = /^(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?\s+\d{4}|[A-Za-zÇĞİÖŞÜçğıöşü]{3}\.?\s*\d{1,2}\s*\d{4})\s*/;
-const SON_TARIH = /\s*(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?\s+\d{4})$/;
-/** Kart başlığından tarih ve "devamı" gibi ekleri ayıklar. */
+// Sondaki tarih; ardından görüntülenme/yorum sayısı gelebilir: "… 01 Aralık 2026 239", "… 11 Aralık, 2026"
+const SON_TARIH = /\s*[-–|·,]?\s*(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?,?\s+\d{4})(\s+\d{1,2}:\d{2})?(\s+\d{1,6})?$/;
+// Liste kartında başlığın arkasına özet eklenmişse, başlığın bittiği yerdeki tipik son sözcükler
+const BASLIK_SONU = /^(.{15,140}(?<=\s)(başladı|başlıyor|başlamıştır|başlamaktadır|açıldı|açılmıştır|uzatıldı|devam ediyor|duyurusu|duyuru|hakkında|ilanı|ilanları|programı|programları|başvuruları|bursu|bursları|yarışması|çağrısı|yapılacak|düzenleniyor|düzenlenecek)[!.]?)\s+(?=[A-ZÇĞİÖŞÜ0-9])/i;
+const OZEL_AD = new Map(["ingilizce", "almanca", "fransızca", "türkçe", "arapça", "rusça", "erasmus", "türkiye", "avrupa", "farabi", "mevlana"].map((k) => [k, k.charAt(0).toLocaleUpperCase("tr") + k.slice(1)]));
+const KISALTMA = new Set(["ÖSYM", "YÖK", "KPSS", "ALES", "YDS", "YÖKDİL", "TÜBİTAK", "BANÜ", "MCBÜ", "ODTÜ", "İTÜ", "YTÜ", "İŞKUR", "TEV", "KYK", "AB", "ABD", "TC", "T.C.", "GSB", "MEB", "AR-GE", "TEKNOFEST", "TÜSEB", "KOSGEB", "ERASMUS+", "KA131", "KA152", "KA171", "FPV", "YLSY", "II", "III", "IV", "VI"]);
+
+/** TAMAMI BÜYÜK harfli başlığı cümle düzenine çevirir; kısaltmalar ve roma rakamları korunur. */
+export function buyukHarfDuzelt(t) {
+  const harfler = t.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g, "");
+  if (harfler.length < 12 || harfler.replace(/[^a-zçğıöşü]/g, "").length / harfler.length > 0.2) return t;
+  let ilk = true;
+  return t.split(/(\s+)/).map((k) => {
+    if (/^\s+$/.test(k) || !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(k)) return k;
+    const sade = k.replace(/[(),:;!?"“”]/g, "");
+    if (KISALTMA.has(sade.toLocaleUpperCase("tr"))) { ilk = false; return k; }
+    const kucuk = k.toLocaleLowerCase("tr").replace(/[a-zçğıöşü]+/g, (w) => OZEL_AD.get(w) ?? w);
+    const sonuc = ilk ? kucuk.replace(/^([^a-zçğıöşü]*)([a-zçğıöşü])/, (_, on, h) => on + h.toLocaleUpperCase("tr")) : kucuk;
+    ilk = false;
+    return sonuc;
+  }).join("");
+}
+
+/** Kart başlığından tarih, sayaç, özet ve "devamı" gibi ekleri ayıklar. */
 export function baslikTemizle(b) {
   let t = temiz(b);
-  t = t.replace(BAS_TARIH, "").replace(SON_TARIH, "");
+  t = t.replace(BAS_TARIH, "");
   t = t.replace(/^\d{1,2}\s+(oca|şub|mar|nis|may|haz|tem|ağu|eyl|eki|kas|ara)[a-zçğıöşü]*\.?\s+(?=[A-ZÇĞİÖŞÜ0-9])/i, ""); // "14 Ara. Umre…"
-  return t.replace(/\s*(detaylı bilgi için tıklayınız|devamını oku|devamı|incele|görüntüle)\.?$/i, "").trim();
+  t = t.replace(/\s*(detaylı bilgi için tıklayınız|devamını oku|devamı|incele|görüntüle)\.?$/i, "");
+  t = t.replace(SON_TARIH, "");
+  // Ortada "…" varsa arkasındaki her şey (kısaltılmış özet, tarih, sayaç) başlığa ait değildir
+  // (Sondaki "…" de kısaltılmış özet işaretidir: başlıklar genellikle kısaltılmaz, özetler kısaltılır.)
+  const kesik = /\s*(\.\.\.|…)/.exec(t);
+  if (kesik && (kesik.index + kesik[0].length < t.length || kesik.index > 60)) {
+    const once = t.slice(0, kesik.index);
+    const bas = BASLIK_SONU.exec(once + " X");
+    t = bas ? bas[1] : once;
+  } else if (t.length > 110) {
+    const bas = BASLIK_SONU.exec(t);
+    if (bas && bas[1].length >= 25) t = bas[1];
+  }
+  t = t.replace(/\s*(\.\.\.|…)$/, "").replace(/\s+[!]$/, "!").trim();
+  return buyukHarfDuzelt(t);
 }
+
+/** Bir ilan değil, sitenin kategori/liste sayfası başlığı mı? ("Burs Duyuruları", "Tüm Haberler") */
+export const GENEL_BASLIK = /^(tüm |güncel |son |diğer )?(burs|staj|erasmus|kariyer|öğrenci|genel|akademik|idari|etkinlik|sınav|enstitü|fakülte|bölüm)?\s*(duyuru(lar|ları)?|ilan(lar|ları)?|haber(ler|leri)?|etkinlik(ler|leri)?|bursları|stajları|fırsatları|arşiv(i)?)$/i;
 const iki = (n) => String(n).padStart(2, "0");
 
 const AYLAR = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"];
