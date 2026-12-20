@@ -26,9 +26,17 @@ export async function proxy(request: NextRequest) {
   // Oturumu yeniler. Arka plandaki anonim oturum "giriş yapılmış" sayılmaz.
   const { data } = await supabase.auth.getClaims();
   const uye = !!data?.claims && data.claims.is_anonymous !== true;
-  if (uye) return response;
-
   const yol = request.nextUrl.pathname;
+  if (uye) {
+    // Giriş yapmış biri kayıt/giriş sayfasına gelirse ana sayfasına döner (yanlışlıkla e-postası değişmesin)
+    if (yol === "/kayit" || yol === "/giris") {
+      const yanit = NextResponse.redirect(new URL("/", request.url));
+      response.cookies.getAll().forEach((c) => yanit.cookies.set(c));
+      return yanit;
+    }
+    return response;
+  }
+
   const cerezleriTasi = (yanit: NextResponse) => {
     response.cookies.getAll().forEach((c) => yanit.cookies.set(c));
     return yanit;
