@@ -46,11 +46,13 @@ export function KayitTakvimi({ kayitlar }: { kayitlar: KayitliFirsat[] }) {
   const oGun = secili ? olaylar.filter((o) => ayniGun(gun(o.tarih), secili)) : [];
 
   return (
-    <div className="space-y-3">
-      <div className="cam rounded-[20px] p-2 md:max-w-sm"><Calendar mode="single" selected={secili} onSelect={setSecili} locale={tr}
-        modifiers={modifiers} modifiersClassNames={modifiersClassNames} className="mx-auto rounded-[16px] bg-transparent" /></div>
+    <div className="mx-auto w-full max-w-[560px] space-y-3">
+      {/* Takvim büyük ve sayfanın ortasında: hücre boyu telefonda 40px, tablette 48px, masaüstünde 64px */}
+      <div className="cam mx-auto w-fit rounded-[20px] p-2 md:p-4"><Calendar mode="single" selected={secili} onSelect={setSecili} locale={tr}
+        modifiers={modifiers} modifiersClassNames={modifiersClassNames}
+        className="mx-auto rounded-[16px] bg-transparent [--cell-size:--spacing(10)] sm:[--cell-size:--spacing(12)] md:[--cell-size:--spacing(16)] md:text-base" /></div>
       {!secili ? (
-        <p className="text-sm text-muted-foreground">Bir güne dokun, o günün son başvurularını ve sınav/etkinliklerini gör</p>
+        <p className="text-center text-sm text-muted-foreground">Bir güne dokun, o günün son başvurularını ve sınav/etkinliklerini gör</p>
       ) : oGun.length ? (
         <ul className="cam divide-y divide-slate-900/5 overflow-hidden rounded-[20px]">
           {oGun.map((o) => (
@@ -63,9 +65,9 @@ export function KayitTakvimi({ kayitlar }: { kayitlar: KayitliFirsat[] }) {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">Bu gün kayıtlı bir tarih yok</p>
+        <p className="text-center text-sm text-muted-foreground">Bu gün kayıtlı bir tarih yok</p>
       )}
-      {belirsiz > 0 && <p className="text-xs text-muted-foreground">Tarihi belli olmayan {belirsiz} kayıt yalnızca listede görünür</p>}
+      {belirsiz > 0 && <p className="text-center text-xs text-muted-foreground">Tarihi belli olmayan {belirsiz} kayıt yalnızca listede görünür</p>}
     </div>
   );
 }
