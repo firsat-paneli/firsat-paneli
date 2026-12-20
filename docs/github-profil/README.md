@@ -7,6 +7,11 @@ CampusHack 2026 için **Fırsat Radarı**'nı geliştiren dört kişilik bir ö�
 - 🗓️ Kaydedilen ilanlar takvime düşüyor; son tarihten 7 gün ve 1 gün önce hatırlatma gönderiliyor
 - 🛠️ Next.js, Supabase, GitHub Actions ve Vercel kullanıyoruz; uygulama öğrenciye ücretsiz
 
+<p>
+  <img src="https://raw.githubusercontent.com/firsat-paneli/firsat-paneli/main/docs/ekran/firsatlar.png" alt="Fırsatlar ekranı" width="66%"/>
+  <img src="https://raw.githubusercontent.com/firsat-paneli/firsat-paneli/main/docs/ekran/bugun-mobil.png" alt="Bugün ekranı, mobil" width="28%"/>
+</p>
+
 ## Ekip
 
 - 🛠️ **Sena Sadık**: Full-stack geliştirici (altyapı, veri toplama, yönetici paneli)
