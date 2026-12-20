@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const UYE_SAYFALARI = ["/bugun", "/kaydettiklerim", "/profil", "/baslangic"];
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
@@ -21,8 +23,24 @@ export async function proxy(request: NextRequest) {
       },
     }
   );
-  // Oturumu yeniler. Giriş ekranı olmadığı için kimseyi yönlendirmiyoruz.
-  await supabase.auth.getClaims();
+  // Oturumu yeniler. Arka plandaki anonim oturum "giriş yapılmış" sayılmaz.
+  const { data } = await supabase.auth.getClaims();
+  const uye = !!data?.claims && data.claims.is_anonymous !== true;
+  if (uye) return response;
+
+  const yol = request.nextUrl.pathname;
+  const cerezleriTasi = (yanit: NextResponse) => {
+    response.cookies.getAll().forEach((c) => yanit.cookies.set(c));
+    return yanit;
+  };
+  // Giriş yapmamış herkes ana adreste tanıtımı görür; fırsatlar /firsatlar adresinde herkese açık
+  if (yol === "/") return cerezleriTasi(NextResponse.rewrite(new URL("/tanitim.html", request.url)));
+  // Hesaba bağlı sayfalar giriş ister
+  if (UYE_SAYFALARI.some((s) => yol === s || yol.startsWith(s + "/"))) {
+    const hedef = new URL(yol.startsWith("/baslangic") ? "/kayit" : "/giris", request.url);
+    if (!yol.startsWith("/baslangic")) hedef.searchParams.set("sonra", yol);
+    return cerezleriTasi(NextResponse.redirect(hedef));
+  }
   return response;
 }
 

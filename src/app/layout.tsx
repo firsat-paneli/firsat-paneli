@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AnonimGiris } from "@/components/AnonimGiris";
 import { HatirlatmaKontrol } from "@/components/HatirlatmaKontrol";
 import { AltMenu } from "@/components/AltMenu";
+import { KayitPenceresi } from "@/components/KayitPenceresi";
 import { TemaSaglayici } from "@/components/TemaSaglayici";
 import "./globals.css";
 
@@ -34,6 +35,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="alt-bosluk mx-auto max-w-[1120px] px-4 pt-6 md:px-6 md:pt-24">{children}</div>
         <Suspense fallback={null}>
           <AltMenu />
+        </Suspense>
+        <Suspense fallback={null}>
+          <KayitPenceresi />
         </Suspense>
         <Toaster position="top-center" />
         </TemaSaglayici>

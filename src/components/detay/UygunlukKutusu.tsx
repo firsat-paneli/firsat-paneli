@@ -16,14 +16,26 @@ const OZET = {
   uygun_degil: { metin: "Bazı şartları karşılamıyorsun", renk: "text-[var(--kirmizi)]" },
 };
 
-export function UygunlukKutusu({ firsat, profil }: { firsat: Firsat; profil: Profil | null }) {
+export function UygunlukKutusu({ firsat, profil, uye = true }: { firsat: Firsat; profil: Profil | null; uye?: boolean }) {
   if (!profilDoluMu(profil)) {
     return (
       <section className="mt-7">
         <h2 className="mb-3 text-lg font-semibold tracking-tight">Uygunluk</h2>
         <div className="cam rounded-[20px] p-5">
-          <p className="text-[15px]">Bu fırsata uygun olup olmadığını görmek için profilini doldur.</p>
-          <Link href="/baslangic" className="btn-vurgu mt-3 inline-flex h-10 items-center rounded-[12px] px-4 text-sm font-semibold">Profilini doldur</Link>
+          {uye ? (
+            <>
+              <p className="text-[15px]">Bu fırsata uygun olup olmadığını görmek için profilini doldur.</p>
+              <Link href="/baslangic" className="btn-vurgu mt-3 inline-flex h-10 items-center rounded-[12px] px-4 text-sm font-semibold">Profilini doldur</Link>
+            </>
+          ) : (
+            <>
+              <p className="text-[15px]">Kayıt ol, şartları senin bilgilerinle kontrol edelim.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link href="/kayit" className="btn-vurgu inline-flex h-10 items-center rounded-[12px] px-4 text-sm font-semibold">Kayıt ol</Link>
+                <Link href="/giris" className="cip h-10">Oturum aç</Link>
+              </div>
+            </>
+          )}
         </div>
       </section>
     );

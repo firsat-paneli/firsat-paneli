@@ -83,7 +83,7 @@ async function Detay({ params }: Props) {
 
       <DetayEylemleri firsat={f} />
       <SonTarihKutusu firsat={f} />
-      <UygunlukKutusu firsat={f} profil={profil} />
+      <UygunlukKutusu firsat={f} profil={profil} uye={!!user && !user.is_anonymous} />
 
       {f.aciklama && (
         <section className="mt-7">
