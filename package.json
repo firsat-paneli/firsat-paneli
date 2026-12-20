@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test:osym": "node --test scripts/osym.test.mjs",
-    "test:burs": "tsx --test src/lib/burs/burs.test.ts"
+    "test:burs": "tsx --test src/lib/burs/burs.test.ts",
+    "test:yonetici": "tsx --test src/lib/yonetici/yonetici.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
