@@ -1,0 +1,42 @@
+name: Yük testi
+
+# Okuma yapan sayfalara artan eşzamanlı bağlantıyla yük uygular ve sürelerini ölçer.
+# Elle çalıştırılır ya da yuk-testi* dallarına push ile tetiklenir. Yazma ve yapay zekâ uçlarına dokunmaz.
+on:
+  push:
+    branches: ["yuk-testi*"]
+    paths: ["scripts/yuk-testi/**", ".github/workflows/yuk-testi.yml"]
+  workflow_dispatch:
+    inputs:
+      hedef:
+        description: "Test edilecek adres"
+        default: "https://firsat-paneli.vercel.app"
+      seviyeler:
+        description: "Eşzamanlı bağlantı seviyeleri"
+        default: "10,25,50"
+      sure:
+        description: "Her seviyenin süresi (saniye)"
+        default: "15"
+
+permissions:
+  contents: read
+
+jobs:
+  yuk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: scripts/yuk-testi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Yük testi
+        env:
+          HEDEF: ${{ inputs.hedef || vars.YUK_HEDEF }}
+          SEVIYELER: ${{ inputs.seviyeler || '10,25,50' }}
+          SURE: ${{ inputs.sure || '15' }}
+        run: node yuk.mjs

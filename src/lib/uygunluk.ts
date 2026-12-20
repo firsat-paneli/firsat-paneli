@@ -24,9 +24,12 @@ export function profilDoluMu(p: Profil | null | undefined): p is Profil {
   return !!p?.universite;
 }
 
+// Biçimlendirici bir kez kurulur: her ilan için yeniden kurmak uygunluk hesabının en pahalı adımıydı
+const ISTANBUL_GUN = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" });
+
 function suresiGecti(f: Firsat) {
   if (!f.son_basvuru_tarihi) return false;
-  const bugun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+  const bugun = ISTANBUL_GUN.format(new Date());
   return f.son_basvuru_tarihi < bugun;
 }
 
@@ -129,8 +132,12 @@ export function uygunlukOzeti(f: Firsat, p: Profil | null): Ozet | null {
  * Yapay zekâ ilanı öğrenciye yönelik saymadıysa (ihale, personel alımı, haber...) kişisel listeye girmez; Tümü'nde kalır.
  */
 export function sanaUygunMu(f: Firsat, p: Profil | null): boolean {
+  return ozettenSanaUygunMu(f, f.yz_ilgili === false ? null : uygunlukOzeti(f, p));
+}
+
+/** sanaUygunMu'nun önceden hesaplanmış özetle çalışan hâli (uzun listelerde özet bir kez hesaplanır). */
+export function ozettenSanaUygunMu(f: Pick<Firsat, "yz_ilgili">, o: Ozet | null): boolean {
   if (f.yz_ilgili === false) return false;
-  const o = uygunlukOzeti(f, p);
   return o === "uygun" || o === "kontrol";
 }
 

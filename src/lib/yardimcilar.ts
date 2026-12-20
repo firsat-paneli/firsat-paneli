@@ -21,8 +21,11 @@ export const TUR_RENK: Record<FirsatTuru, string> = {
 };
 
 // İstanbul saatine göre bugünün tarihi, "YYYY-MM-DD"
+const ISTANBUL_GUN = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" });
+const UZUN_TARIH = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
 function bugunMetni(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+  return ISTANBUL_GUN.format(new Date());
 }
 
 function gunNo(yyyyAaGg: string): number {
@@ -63,8 +66,7 @@ export function aciliyetRengi(tarih: string | null): "normal" | "turuncu" | "kir
 export function tarihYaz(tarih: string | null): string {
   if (!tarih) return "Belirsiz";
   const [y, a, g] = tarih.split("-").map(Number);
-  return new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
-    .format(new Date(Date.UTC(y, a - 1, g)));
+  return UZUN_TARIH.format(new Date(Date.UTC(y, a - 1, g)));
 }
 
 export function konumYazisi(f: Firsat): string {

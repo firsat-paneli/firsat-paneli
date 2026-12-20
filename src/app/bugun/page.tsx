@@ -4,7 +4,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { profilGetir } from "@/lib/profil";
+import { oturumKullanicisi, profilGetir } from "@/lib/profil";
+import { listeIlanlari } from "@/lib/ilanlar";
 import { profilDoluMu } from "@/lib/uygunluk";
 import { BugunIstemci } from "@/components/akis/BugunIstemci";
 import { HataKutusu, KartIskeleti, SayfaBasligi } from "@/components/tasarim/Sayfa";
@@ -19,19 +20,18 @@ async function Bugun() {
   const profil = await profilGetir();
   const cerezler = await cookies();
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await oturumKullanicisi();
   // Üyeye ve misafire açık (proxy). Profilini doldurmamış kişi önce bilgilerini girer;
   // misafire bu sayfa her zaman önce bilgilerini sorar (filtreleme bunlara göre yapılır).
   const misafir = !user || user.is_anonymous === true;
   if (!profilDoluMu(profil) && (misafir || (!profil && !cerezler.get("profil_atlandi")))) redirect("/baslangic?sonra=/bugun");
 
-  const { data: firsatlar, error } = await supabase.from("firsatlar").select("*");
-
-  let kayitlar: { firsat_id: string; durum: KayitDurumu }[] = [];
-  if (user) {
-    const { data } = await supabase.from("kaydedilenler").select("firsat_id, durum").eq("ogrenci_id", user.id);
-    kayitlar = (data ?? []) as typeof kayitlar;
-  }
+  // İlanlar ve kayıtlar aynı anda istenir
+  const [{ data: firsatlar, error }, kayitSorgusu] = await Promise.all([
+    listeIlanlari(supabase),
+    user ? supabase.from("kaydedilenler").select("firsat_id, durum").eq("ogrenci_id", user.id) : Promise.resolve(null),
+  ]);
+  const kayitlar = (kayitSorgusu?.data ?? []) as { firsat_id: string; durum: KayitDurumu }[];
 
   return (
     <>
