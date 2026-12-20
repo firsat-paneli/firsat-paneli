@@ -66,7 +66,7 @@ export function HesapKutusu({ sonuc }: { sonuc?: "tamam" | "hata" }) {
     setBekliyor(false);
     if (error) {
       const m = error.message;
-      toast.error(/already|registered|exists/i.test(m) ? "Bu e-posta başka bir hesaba bağlı. 'Giriş yap' sekmesini kullan."
+      toast.error(/already|registered|exists/i.test(m) ? "Bu e-postayla zaten bir hesap var. 'Oturum aç' sekmesini kullan."
         : /signups not allowed|not found/i.test(m) ? "Bu e-postaya bağlı hesap bulunamadı"
         : "Gönderilemedi: " + m);
       return;
@@ -81,7 +81,7 @@ export function HesapKutusu({ sonuc }: { sonuc?: "tamam" | "hata" }) {
     const { error } = await createClient().auth.verifyOtp({ email: gonderildi, token: kod.trim(), type: mod === "bagla" ? "email_change" : "email" });
     setBekliyor(false);
     if (error) { toast.error("Kod doğrulanamadı: " + error.message); return; }
-    toast.success(mod === "bagla" ? "Hesabın e-postana bağlandı" : "Giriş yapıldı");
+    toast.success(mod === "bagla" ? "Kaydın tamamlandı" : "Oturum açıldı");
     if (mod === "giris") {
       const n = await bekleyenTasimayiTamamla();
       if (n > 0) toast.success(`Bu cihazdaki ${n} kayıt hesabına taşındı`);
@@ -125,13 +125,13 @@ export function HesapKutusu({ sonuc }: { sonuc?: "tamam" | "hata" }) {
   return (
     <div className="space-y-3">
       <div className="segment" role="tablist" aria-label="Hesap">
-        <button type="button" role="tab" aria-selected={mod === "bagla"} onClick={() => setMod("bagla")}>E-postana bağla</button>
-        <button type="button" role="tab" aria-selected={mod === "giris"} onClick={() => setMod("giris")}>Giriş yap</button>
+        <button type="button" role="tab" aria-selected={mod === "bagla"} onClick={() => setMod("bagla")}>Kayıt ol</button>
+        <button type="button" role="tab" aria-selected={mod === "giris"} onClick={() => setMod("giris")}>Oturum aç</button>
       </div>
       <p className="text-sm text-[var(--ikincil)]">
         {mod === "bagla"
-          ? "Şu an hesabın yalnızca bu tarayıcıda. E-postana bağlarsan kayıtların telefonunda ve bilgisayarında aynı olur, tarayıcı verisi silinse de kaybolmaz ve e-postayla hatırlatma alabilirsin. Şifre yok; e-postana gelen bağlantıyla doğrularsın."
-          : "Başka bir cihazda e-postana bağladığın hesaba geç. Bu cihazda şu ana kadar kaydettiklerin de o hesaba taşınır."}
+          ? "Şu an hesabın yalnızca bu tarayıcıda. E-postanla kayıt olursan kaydettiğin ilanlar telefonunda ve bilgisayarında aynı olur, tarayıcı verisi silinse de kaybolmaz ve e-postayla hatırlatma alabilirsin. Şifre yok; e-postana gelen bağlantıyla doğrularsın."
+          : "Daha önce kayıt olduysan e-postanla oturum aç. Bu cihazda şu ana kadar kaydettiklerin de o hesaba taşınır."}
       </p>
       {durum.bekleyen && mod === "bagla" && <p className="text-sm text-[var(--turuncu)]">{durum.bekleyen} için onay bekleniyor. E-postanı kontrol et.</p>}
       <form onSubmit={gonder} className="flex gap-2">

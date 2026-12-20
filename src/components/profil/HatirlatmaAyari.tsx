@@ -36,7 +36,7 @@ export function HatirlatmaAyari({ tercih }: { tercih: Tercih }) {
   }
 
   const secenekler: { deger: Tercih; etiket: string; aciklama: string; kapali?: boolean }[] = [
-    { deger: "eposta", etiket: "E-posta", aciklama: epostaVar ? "Telefonda da çalışır, uygulama kapalıyken bile gelir." : "Önce yukarıdan hesabını e-postana bağla.", kapali: !epostaVar },
+    { deger: "eposta", etiket: "E-posta", aciklama: epostaVar ? "Telefonda da çalışır, uygulama kapalıyken bile gelir." : "Önce yukarıdan e-postanla kayıt ol.", kapali: !epostaVar },
     { deger: "tarayici", etiket: "Tarayıcı bildirimi", aciklama: izin === "desteklenmiyor" ? "Bu tarayıcı bildirimleri desteklemiyor." : push ? "Site kapalıyken de gelir. iPhone'da önce siteyi ana ekrana ekle." : "Yalnızca site açıkken çalışır.", kapali: izin === "desteklenmiyor" },
     { deger: "kapali", etiket: "Kapalı", aciklama: "Hatırlatma gönderilmez." },
   ];
