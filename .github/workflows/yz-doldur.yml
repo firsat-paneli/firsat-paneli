@@ -1,0 +1,61 @@
+name: Yapay zekâ ile doldur
+
+# İlanları yapay zekâyla bir kez okuyup boş kalan şartları (bölüm, sınıf, seviye, ortalama, tarih...) doldurur.
+# Gerekli repo secret'ları: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DEEPSEEK_API_KEY
+# Önce Supabase'de supabase/06-yapay-zeka.sql çalıştırılmalı.
+# Her sabah toplayıcılardan sonra yalnızca yeni (işlenmemiş) ilanları işler; elle de çalıştırılabilir.
+on:
+  schedule:
+    - cron: "13 5 * * *" # UTC; İstanbul saatiyle 08:13 (07:00 burs taramasından sonra)
+  workflow_dispatch:
+    inputs:
+      sinir:
+        description: "En fazla kaç ilan işlensin (deneme için 5)"
+        type: string
+        default: "5"
+      kuru:
+        description: "Kuru çalıştırma (veritabanına yazmadan sonuçları göster)"
+        type: boolean
+        default: true
+      yeniden:
+        description: "Daha önce işlenen ilanları da yeniden işle"
+        type: boolean
+        default: false
+
+concurrency:
+  group: yz-doldur
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  doldur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: scripts/topla
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/topla/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Doldur
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL }}
+          YZ_SINIR: ${{ inputs.sinir || '1000' }}
+          YZ_KURU: ${{ inputs.kuru && '1' || '0' }}
+          YZ_YENIDEN: ${{ inputs.yeniden && '1' || '0' }}
+        run: |
+          if [ -z "$DEEPSEEK_API_KEY" ]; then
+            echo "DEEPSEEK_API_KEY secret'ı tanımlı değil; atlanıyor."
+            exit 0
+          fi
+          node yz-doldur.mjs

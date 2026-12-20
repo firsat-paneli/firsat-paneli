@@ -11,6 +11,26 @@ export function istemci() {
   return createClient(url, anahtar, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
+// yz-doldur.mjs'nin doldurduğu şart alanları
+export const YZ_ALANLARI = ["son_basvuru_tarihi", "basvuru_baslangic_tarihi", "etkinlik_tarihi", "yer", "sehir", "online", "uygun_bolumler", "uygun_siniflar",
+  "dil_sarti_dil", "dil_sarti_seviye", "seviyeler", "kurum_tipi", "sinav_sarti", "min_gano", "basvuru_linki"];
+const bosMu = (v) => v == null || (Array.isArray(v) && v.length === 0) || v === "";
+
+/**
+ * Yapay zekânın daha önce doldurduğu alanları korur: toplayıcı aynı ilanı tekrar yazarken bir alanı boş
+ * getirirse (yapay zekâsız kural tabanlı sonuç), veritabanındaki dolu değer silinmesin.
+ */
+export function yzDegerleriniKoru(satirlar, mevcut) {
+  const eski = new Map(mevcut.filter((m) => m.yz_islendi).map((m) => [m.kaynak_url, m]));
+  return satirlar.map((s) => {
+    const m = eski.get(s.kaynak_url);
+    if (!m) return s;
+    const y = { ...s };
+    for (const a of YZ_ALANLARI) if (a in y && bosMu(y[a]) && !bosMu(m[a])) y[a] = m[a];
+    return y;
+  });
+}
+
 /** Aynı kaynak_url'ye sahip satırlardan yalnızca ilkini bırakır. */
 export function tekillestir(satirlar) {
   const gorulen = new Set();
@@ -30,7 +50,9 @@ export async function kaydet(sb, satirlar, log = console.log) {
   const mevcut = [];
   for (let i = 0; i < satirlar.length; i += 50) {
     const parca = satirlar.slice(i, i + 50).map((s) => s.kaynak_url);
-    const { data, error: okumaHatasi } = await sb.from("firsatlar").select("kaynak_url, otomatik").in("kaynak_url", parca);
+    let { data, error: okumaHatasi } = await sb.from("firsatlar").select(`kaynak_url, otomatik, yz_islendi, ${YZ_ALANLARI.join(", ")}`).in("kaynak_url", parca);
+    // 06 SQL çalıştırılmadıysa (yz_* yok) ya da eski şemada eksik sütun varsa yalnızca temel alanları oku
+    if (okumaHatasi && !/kaynak_url|otomatik/.test(okumaHatasi.message)) ({ data, error: okumaHatasi } = await sb.from("firsatlar").select("kaynak_url, otomatik").in("kaynak_url", parca));
     if (okumaHatasi) {
       if (/kaynak_url|otomatik/.test(okumaHatasi.message)) throw new Error("Tabloda kaynak_url/otomatik sütunu yok: önce supabase/03-otomatik-toplama.sql dosyasını çalıştırın.");
       throw new Error(`Okuma hatası: ${okumaHatasi.message}`);
@@ -38,7 +60,7 @@ export async function kaydet(sb, satirlar, log = console.log) {
     mevcut.push(...(data ?? []));
   }
   const elle = new Set(mevcut.filter((m) => m.otomatik === false).map((m) => m.kaynak_url));
-  let yazilacak = satirlar.filter((s) => !elle.has(s.kaynak_url));
+  let yazilacak = yzDegerleriniKoru(satirlar.filter((s) => !elle.has(s.kaynak_url)), mevcut);
 
   for (let deneme = 0; deneme < 4; deneme++) {
     const { error } = await sb.from("firsatlar").upsert(yazilacak, { onConflict: "kaynak_url" });

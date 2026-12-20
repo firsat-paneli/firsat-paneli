@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { YzOzetKutusu } from "@/components/YzRozeti";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -84,6 +85,7 @@ async function Detay({ params }: Props) {
       <DetayEylemleri firsat={f} />
       <SonTarihKutusu firsat={f} />
       <UygunlukKutusu firsat={f} profil={profil} uye={!!user && !user.is_anonymous} />
+      <YzOzetKutusu firsat={f} />
 
       {f.aciklama && (
         <section className="mt-7">

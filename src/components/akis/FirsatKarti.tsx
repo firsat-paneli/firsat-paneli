@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { KaydetButonu } from "@/components/KaydetButonu";
 import { KartTarihRozeti } from "@/components/SonTarihRozeti";
+import { YzRozeti } from "@/components/YzRozeti";
 import { TUR_NOKTA, TUR_TON, TurEtiketi } from "@/components/tasarim/tur";
 import { basvuruAcilisYazisi, kisaKonum, tarihYaz, yeniMi } from "@/lib/yardimcilar";
 import type { Ozet } from "@/lib/uygunluk";
@@ -42,6 +43,7 @@ export function FirsatKarti({ firsat, uyum = null, kayitliMi, sira = 0, classNam
         <div className="flex min-w-0 items-center gap-1.5">
           <TurEtiketi tur={firsat.tur} uyum={uyum} />
           {yeni && <span className="rounded-full bg-[var(--vurgu)] px-1.5 py-px text-[10px] font-bold tracking-wide text-white uppercase">Yeni</span>}
+          <YzRozeti firsat={firsat} />
         </div>
         <h3 className="line-clamp-2 text-[15px] leading-snug font-semibold tracking-tight md:text-base">
           <Link href={`/firsat/${firsat.id}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
@@ -62,6 +64,7 @@ export function FirsatKarti({ firsat, uyum = null, kayitliMi, sira = 0, classNam
             </span>
           )}
         </div>
+        {firsat.yz_ozet && <p className="line-clamp-2 text-[13px] leading-snug text-[var(--soluk)]">{firsat.yz_ozet}</p>}
         {/* Telefonda tarih alt satırda */}
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden">{tarih}</div>
       </div>

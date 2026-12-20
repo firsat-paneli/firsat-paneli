@@ -1,5 +1,5 @@
-// İsteğe bağlı yapay zekâ ayrıştırması (Anthropic Messages API).
-// ANTHROPIC_API_KEY yoksa hiç çağrılmaz; toplayıcı kural tabanlı sonuçla devam eder.
+// İsteğe bağlı yapay zekâ ayrıştırması: DeepSeek (DEEPSEEK_API_KEY) ya da Anthropic (ANTHROPIC_API_KEY).
+// İkisi de yoksa hiç çağrılmaz; toplayıcı kural tabanlı sonuçla devam eder.
 // Model yalnızca metinde açıkça yazanı doldurur; çıktısı ayrıca doğrulanır (tarih biçimi, izinli değerler, bağlantılar).
 
 const ALANLAR = ["Mühendislik", "Bilişim", "Teknoloji", "Fen Bilimleri", "Matematik", "Tıp", "Sağlık Bilimleri", "Hukuk", "Ekonomi", "İşletme", "Sosyal Bilimler", "İletişim", "Eğitim", "Denizcilik", "Güzel Sanatlar", "Diğer"];
@@ -35,6 +35,7 @@ const ARAC = {
       sinav_sarti: { type: ["string", "null"], description: "ör. 'ALES en az 70, YDS en az 50'; yoksa null" },
       min_gano: { type: ["number", "null"], description: "4'lük sistemde en düşük not ortalaması şartı (ör. 2.5). 100'lük verildiyse null. Yoksa null." },
       basvuru_linki: { type: ["string", "null"], description: "Yalnızca verilen bağlantı listesinden ya da metinde geçen bir adres" },
+      guven: { type: "string", enum: ["yuksek", "orta", "dusuk"], description: "Bilgiler metinde net yazıyorsa yuksek, kısmen çıkarımsa orta, metin çok belirsiz ya da kısaysa dusuk" },
     },
     required: ["ilgili", "tur", "baslik", "aciklama", "son_basvuru_tarihi", "basvuru_baslangic_tarihi", "etkinlik_tarihi", "universite", "uygun_bolumler", "uygun_siniflar", "seviyeler"],
   },
@@ -50,7 +51,8 @@ Kurallar:
 - Yüksek lisans/doktora programları, araştırma görevlisi ve öğretim elemanı ilanları için diploma şartını seviyeler alanına yaz (ör. yüksek lisans programı: lisans, mezun).
 - Açıklamayı kendi cümlelerinle yaz, metni kopyalama.`;
 
-export const yzAcik = () => !!process.env.ANTHROPIC_API_KEY;
+export const yzSaglayici = () => (process.env.DEEPSEEK_API_KEY ? "deepseek" : process.env.ANTHROPIC_API_KEY ? "anthropic" : null);
+export const yzAcik = () => yzSaglayici() !== null;
 
 function dogrula(g, { baglantilar, metin, universite }) {
   const tarihMi = (s) => (typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) ? s : null);
@@ -80,11 +82,17 @@ function dogrula(g, { baglantilar, metin, universite }) {
     sinav_sarti: typeof g.sinav_sarti === "string" && g.sinav_sarti.trim() ? g.sinav_sarti.trim().slice(0, 200) : null,
     basvuru_linki: izinliLink(g.basvuru_linki),
     min_gano: typeof g.min_gano === "number" && g.min_gano > 0 && g.min_gano <= 4 ? Math.round(g.min_gano * 100) / 100 : null,
+    guven: ["yuksek", "orta", "dusuk"].includes(g.guven) ? g.guven : "dusuk",
   };
 }
 
 export async function yzIleAyristir({ baslik, metin, yayin, baglantilar = [], kaynakAd, universite = null }) {
   const kullanici = `Kaynak: ${kaynakAd}\nKaynağın üniversitesi: ${universite ?? "yok (üniversite dışı site): universite her zaman tumu"}\nYayın tarihi: ${yayin ?? "bilinmiyor"}\nBaşlık: ${baslik}\n\nMetin:\n${metin.slice(0, 6000)}\n\nBağlantılar:\n${baglantilar.slice(0, 15).map((b) => `- ${b.metin || "(metinsiz)"}: ${b.url}`).join("\n") || "(yok)"}`;
+  const girdi = yzSaglayici() === "deepseek" ? await deepseekCagir(kullanici) : await anthropicCagir(kullanici);
+  return dogrula(girdi, { baglantilar, metin, universite });
+}
+
+async function anthropicCagir(kullanici) {
   const yanit = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
@@ -102,5 +110,29 @@ export async function yzIleAyristir({ baslik, metin, yayin, baglantilar = [], ka
   const veri = await yanit.json();
   const arac = veri.content?.find((c) => c.type === "tool_use");
   if (!arac) throw new Error("YZ yapılandırılmış yanıt vermedi");
-  return dogrula(arac.input, { baglantilar, metin, universite });
+  return arac.input;
+}
+
+/** DeepSeek (OpenAI uyumlu) JSON modu: şema sistem mesajında verilir, çıktı yine dogrula() ile süzülür. */
+async function deepseekCagir(kullanici) {
+  const sistem = `${SISTEM}\n\nYanıtın YALNIZCA aşağıdaki JSON şemasına uyan tek bir JSON nesnesi olsun (açıklama, markdown yok):\n${JSON.stringify(ARAC.input_schema)}`;
+  const yanit = await fetch("https://api.deepseek.com/chat/completions", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}` },
+    body: JSON.stringify({
+      model: process.env.DEEPSEEK_MODEL || "deepseek-flash",
+      temperature: 0,
+      max_tokens: 1200,
+      response_format: { type: "json_object" },
+      messages: [{ role: "system", content: sistem }, { role: "user", content: kullanici }],
+    }),
+    signal: AbortSignal.timeout(90_000),
+  });
+  if (!yanit.ok) throw new Error(`YZ HTTP ${yanit.status}: ${(await yanit.text()).slice(0, 200)}`);
+  const veri = await yanit.json();
+  const metin = veri.choices?.[0]?.message?.content ?? "";
+  const eslesme = metin.match(/\{[\s\S]*\}/);
+  if (!eslesme) throw new Error("YZ JSON döndürmedi");
+  return JSON.parse(eslesme[0]);
+
 }
