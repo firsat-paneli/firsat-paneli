@@ -16,6 +16,8 @@ export interface Firsat {
   seviyeler?: OgrenimDurumu[] | null; kurum_tipi?: KurumTipi | null; sinav_sarti?: string | null;
   // supabase/04-kullanici-ozellikleri.sql ile gelir
   min_gano?: number | null; eklenme_tarihi?: string | null;
+  // supabase/06-yapay-zeka.sql ile gelir (scripts/topla/yz-doldur.mjs doldurur)
+  yz_ozet?: string | null; yz_guven?: "yuksek" | "orta" | "dusuk" | null; yz_islendi?: string | null;
 }
 
 export interface Profil {
