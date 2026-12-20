@@ -18,6 +18,7 @@ export interface Firsat {
   min_gano?: number | null; eklenme_tarihi?: string | null;
   // supabase/06-yapay-zeka.sql ile gelir (scripts/topla/yz-doldur.mjs doldurur)
   yz_ozet?: string | null; yz_guven?: "yuksek" | "orta" | "dusuk" | null; yz_islendi?: string | null;
+  yz_ilgili?: boolean | null; // false: model bunu öğrenciye yönelik bir fırsat saymadı
 }
 
 export interface Profil {

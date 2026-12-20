@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
 import { FirsatKarti } from "./FirsatKarti";
 import { BOS_FILTRE, FiltrePaneli, panelFiltreSayisi, type FiltreDurumu } from "./Filtreler";
 import { BosDurum } from "@/components/tasarim/Sayfa";
@@ -49,6 +49,18 @@ function filtrele(liste: Firsat[], f: FiltreDurumu, q: string) {
 }
 
 export type Siralama = "son_tarih" | "yeni" | "uygun";
+
+const SAYFA_BOYU = 30;
+
+/** Sayfa numaraları: az sayfada hepsi, çoksa ilk, son ve seçilinin çevresi ("…" ile). */
+function sayfaNumaralari(toplam: number, secili: number): (number | "…")[] {
+  if (toplam <= 7) return Array.from({ length: toplam }, (_, i) => i + 1);
+  const set = new Set([1, toplam, secili - 1, secili, secili + 1].filter((n) => n >= 1 && n <= toplam));
+  const sirali = [...set].sort((a, b) => a - b);
+  const sonuc: (number | "…")[] = [];
+  sirali.forEach((n, i) => { if (i && n - sirali[i - 1] > 1) sonuc.push("…"); sonuc.push(n); });
+  return sonuc;
+}
 
 function tarihSirasi(a: Firsat, b: Firsat) {
   // Süresi geçenler (arşiv) en sona, kendi içinde en yeni biten önce
@@ -106,6 +118,17 @@ export function AkisIstemci({ firsatlar, profil, uye = true, kayitliIdler, ilkSi
   const panelSayi = panelFiltreSayisi(filtre);
   const kontrolSayisi = sekme === "uygun" ? sonuc.filter((f) => uygunlukOzeti(f, profil) === "kontrol").length : 0;
 
+  // Liste 30'arlık sayfalarla gösterilir; sekme, arama, filtre ya da sıralama değişince ilk sayfaya dönülür
+  const listeAnahtari = JSON.stringify([sekme, q, filtre, siralama]);
+  const [sayfaDurumu, setSayfaDurumu] = useState({ anahtar: listeAnahtari, no: 1 });
+  const sayfaSayisi = Math.max(1, Math.ceil(sonuc.length / SAYFA_BOYU));
+  const sayfa = sayfaDurumu.anahtar === listeAnahtari ? Math.min(sayfaDurumu.no, sayfaSayisi) : 1;
+  const sayfadakiler = sonuc.slice((sayfa - 1) * SAYFA_BOYU, sayfa * SAYFA_BOYU);
+  function sayfayaGit(no: number) {
+    setSayfaDurumu({ anahtar: listeAnahtari, no });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function temizle() { setFiltre(BOS_FILTRE); setQ(""); }
 
   let govde;
@@ -150,9 +173,32 @@ export function AkisIstemci({ firsatlar, profil, uye = true, kayitliIdler, ilkSi
             </select>
           </label>
         </div>
-        <div key={sekme + filtre.turler.join()} className="flex flex-col gap-2.5">
-          {sonuc.map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i} uyum={uygunlukOzeti(f, profil)} soluk={suresiGectiMi(f)} kayitliMi={kayitli.has(f.id)} />)}
+        <div key={sekme + filtre.turler.join() + sayfa} className="flex flex-col gap-2.5">
+          {sayfadakiler.map((f, i) => <FirsatKarti key={f.id} firsat={f} sira={i} uyum={uygunlukOzeti(f, profil)} soluk={suresiGectiMi(f)} kayitliMi={kayitli.has(f.id)} />)}
         </div>
+        {sayfaSayisi > 1 && (
+          <nav aria-label="Sayfalar" className="mt-5 flex flex-col items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              <button type="button" className="cip h-9 disabled:opacity-40" disabled={sayfa === 1} onClick={() => sayfayaGit(sayfa - 1)} aria-label="Önceki sayfa">
+                <ChevronLeft className="size-4" aria-hidden />
+              </button>
+              {sayfaNumaralari(sayfaSayisi, sayfa).map((n, i) => n === "…"
+                ? <span key={`b${i}`} className="px-1 text-sm text-[var(--soluk)]" aria-hidden>…</span>
+                : (
+                  <button key={n} type="button" onClick={() => sayfayaGit(n)} aria-current={n === sayfa ? "page" : undefined}
+                    className={n === sayfa ? "btn-vurgu h-9 min-w-9 rounded-full px-3 text-sm font-semibold" : "cip h-9 min-w-9 justify-center"}>
+                    {n}
+                  </button>
+                ))}
+              <button type="button" className="cip h-9 disabled:opacity-40" disabled={sayfa === sayfaSayisi} onClick={() => sayfayaGit(sayfa + 1)} aria-label="Sonraki sayfa">
+                <ChevronRight className="size-4" aria-hidden />
+              </button>
+            </div>
+            <p className="text-[13px] text-[var(--soluk)]">
+              {sonuc.length} fırsattan {(sayfa - 1) * SAYFA_BOYU + 1}–{Math.min(sayfa * SAYFA_BOYU, sonuc.length)} arası
+            </p>
+          </nav>
+        )}
       </>
     );
   }

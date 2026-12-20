@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { FirsatKarti } from "./FirsatKarti";
 import { Bolum, BosDurum } from "@/components/tasarim/Sayfa";
 import { kalanGun, kisaKonum, suresiGectiMi } from "@/lib/yardimcilar";
-import { profilDoluMu, sanaUygunMu, uygunlukOzeti } from "@/lib/uygunluk";
+import { ilgiAlaninaUyarMi, profilDoluMu, sanaUygunMu, uygunlukOzeti } from "@/lib/uygunluk";
 import type { Firsat, FirsatTuru, KayitDurumu, Profil } from "@/lib/tipler";
 import { YeniIlanSayaci } from "./YeniIlanSayaci";
 
@@ -26,7 +26,8 @@ export function BugunIstemci({ firsatlar, profil, kayitlar }: { firsatlar: Firsa
   const aktif = firsatlar.filter((f) => !suresiGectiMi(f));
   const kayitli = new Set(kayitlar.map((k) => k.firsat_id));
   const profilDolu = profilDoluMu(profil);
-  const uygun = profilDolu ? aktif.filter((f) => sanaUygunMu(f, profil)) : [];
+  // Fırsatlar > Sana uygun sekmesiyle aynı kural: şartlar ve profildeki ilgi alanları
+  const uygun = profilDolu ? aktif.filter((f) => sanaUygunMu(f, profil) && ilgiAlaninaUyarMi(f, profil)) : [];
   const kesinUygun = uygun.filter((f) => uygunlukOzeti(f, profil) === "uygun").length;
   const yakin = (profilDolu ? uygun : aktif)
     .filter((f) => { const k = kalanGun(f.son_basvuru_tarihi); return k !== null && k >= 0 && k <= 14; })
@@ -56,7 +57,7 @@ export function BugunIstemci({ firsatlar, profil, kayitlar }: { firsatlar: Firsa
         </Link>
       ) : (
         <BosDurum baslik="Sana uygun fırsatları gör" aciklama="Okul ve bölümünü ekle, uyanları öne çıkaralım.">
-          <Link href="/baslangic" className="btn-vurgu inline-flex h-11 items-center rounded-[14px] px-5 font-semibold">Profilini doldur</Link>
+          <Link href="/baslangic?sonra=/bugun" className="btn-vurgu inline-flex h-11 items-center rounded-[14px] px-5 font-semibold">Profilini doldur</Link>
         </BosDurum>
       )}
 

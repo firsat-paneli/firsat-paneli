@@ -17,8 +17,8 @@ async function Bugun() {
   await connection(); // "X gün kaldı" bugünün tarihine bağlı: her istekte hesaplansın
   const profil = await profilGetir();
   const cerezler = await cookies();
-  // Bu sayfa yalnızca üyelere açık (proxy); profilini hiç doldurmamış üye önce bilgilerini girer
-  if (!profil && !cerezler.get("profil_atlandi")) redirect("/baslangic");
+  // Üyeye ve arka plandaki anonim oturumla gelen misafire açık (proxy); profilini hiç doldurmamış kişi önce bilgilerini girer
+  if (!profil && !cerezler.get("profil_atlandi")) redirect("/baslangic?sonra=/bugun");
 
   const supabase = await createClient();
   const { data: firsatlar, error } = await supabase.from("firsatlar").select("*");
@@ -39,7 +39,7 @@ async function Bugun() {
   );
 }
 
-export const metadata: Metadata = { title: "Bugün · Fırsat Radarı" };
+export const metadata: Metadata = { title: "Sana özel · Fırsat Radarı" };
 
 export default function BugunSayfasi() {
   return (
