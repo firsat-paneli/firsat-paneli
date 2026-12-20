@@ -2,7 +2,7 @@
 
 Üniversite öğrencileri için burs, staj, Erasmus, sınav ve kampüs duyurularını tek yerde toplayan, **profiline uyanları öne çıkaran** web uygulaması. Türkiye genelinde yaklaşık 195 üniversitenin duyurularını otomatik toplar; pilot okul Bandırma Onyedi Eylül Üniversitesi (BANÜ).
 
-**Canlı:** https://firsat-paneli.vercel.app · **Yedek demo videosu:**https://drive.google.com/file/d/1PJf5B43_DwWL-vhqn1MY6ACM7asUqS9d/view?usp=sharing (canlı demo aksarsa)
+**Canlı:** https://firsat-paneli.vercel.app · **Yedek demo videosu:** https://drive.google.com/file/d/1PJf5B43_DwWL-vhqn1MY6ACM7asUqS9d/view?usp=sharing (canlı demo aksarsa)
 
 CampusHack 2026 (MCBÜ Veri Topluluğu, 18–20 Aralık 2026) için geliştirildi.
 
