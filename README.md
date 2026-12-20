@@ -1,8 +1,8 @@
 # Fırsat Radarı 
 
-Üniversite öğrencileri için burs, staj, Erasmus, sınav ve kampüs duyurularını tek yerde toplayan, **profiline uyanları öne çıkaran** web uygulaması. Pilot okul: Bandırma Onyedi Eylül Üniversitesi (BANÜ).
+Üniversite öğrencileri için burs, staj, Erasmus, sınav ve kampüs duyurularını tek yerde toplayan, **profiline uyanları öne çıkaran** web uygulaması. Türkiye genelinde yaklaşık 195 üniversitenin duyurularını otomatik toplar; pilot okul Bandırma Onyedi Eylül Üniversitesi (BANÜ).
 
-**Canlı:** https://firsat-paneli.vercel.app
+**Canlı:** https://firsat-paneli.vercel.app · **Yedek demo videosu:** [YEDEK VİDEO BAĞLANTISI] (canlı demo aksarsa)
 
 CampusHack 2026 (MCBÜ Veri Topluluğu, 18–20 Aralık 2026) için geliştirildi.
 
@@ -90,18 +90,52 @@ flowchart LR
 
 ## Kurulum
 
+Gerekenler: Node.js 20+, ücretsiz bir [Supabase](https://supabase.com) projesi, (yayın için) Vercel hesabı.
+
+### 1. Kodu indirin
+
 ```bash
 git clone https://github.com/firsat-paneli/firsat-paneli.git
 cd firsat-paneli
 npm ci
 ```
 
-Proje köküne `.env.local` dosyası oluşturun (bu dosyayı commit etmeyin):
+### 2. Veritabanını kurun
+
+1. Supabase'de yeni bir proje açın.
+2. **Authentication > Sign In / Providers** altında **Allow anonymous sign-ins** seçeneğini açın (uygulama anonim oturumla başlar). E-posta ile giriş için **Email** sağlayıcısı açık kalsın.
+3. **SQL Editor**'de `supabase/` klasöründeki dosyaları **sırayla** çalıştırın. Hepsini tekrar çalıştırmak güvenlidir:
+
+| Sıra | Dosya | Ne yapar |
+| --- | --- | --- |
+| 1 | `00-temel-tablolar.sql` | `firsatlar`, `profiller`, `kaydedilenler` tabloları ve erişim (RLS) kuralları |
+| 2 | `01-kadro-yukseklisans-sema.sql` | kadro / yüksek lisans türleri, öğrenim seviyesi alanları |
+| 3 | `02-kadro-yukseklisans-veri.sql` | örnek kadro ve yüksek lisans ilanları |
+| 4 | `03-otomatik-toplama.sql` | toplayıcı için `kaynak_url` (tekrar önleme) ve `otomatik` alanları |
+| 5 | `04-kullanici-ozellikleri.sql` | not ortalaması, notlar, hata bildirimi ve ilan önerisi tabloları |
+| 6 | `05-yonetim-ve-bildirim.sql` | yöneticiler, tarayıcı bildirimi abonelikleri, cihazlar arası kayıt taşıma |
+| 7 | `06-yapay-zeka.sql` | yapay zekâ özet ve güven alanları |
+| isteğe bağlı | `demo-verisi.sql` | ÖSYM 2027 sınavları ve BANÜ duyuruları ile örnek veri |
+
+### 3. Ortam değişkenleri
+
+Proje köküne `.env.local` dosyası oluşturun (bu dosyayı commit etmeyin). Değerler Supabase > **Project Settings > API** sayfasındadır:
 
 ```
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
+NEXT_PUBLIC_SUPABASE_URL=https://<proje>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable / anon anahtar>
 ```
+
+İsteğe bağlı (yalnızca sunucuda; Vercel > Settings > Environment Variables):
+
+| Değişken | Ne için |
+| --- | --- |
+| `SUPABASE_SERVICE_ROLE_KEY` | `/yonetici` paneli ve günlük burs taraması (`/api/burs-kazi`) |
+| `YONETICI_SIFRE` | `/yonetici` paneline giriş şifresi |
+| `CRON_SECRET` | Vercel zamanlanmış burs taramasını korur |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | tarayıcı bildirimleri |
+
+### 4. Çalıştırın
 
 ```bash
 npm run dev      # http://localhost:3000
@@ -109,13 +143,19 @@ npm run build    # üretim derlemesi
 npm run lint
 ```
 
-### Örnek veri
+### 5. Otomatik veri toplamayı açın
 
-`supabase/demo-verisi.sql` dosyası ÖSYM 2027 sınavlarını (YDS, ALES, YÖKDİL, e-YDS, KPSS) ve BANÜ duyurularını ekler. Supabase > SQL Editor'de çalıştırılır; tekrar çalıştırmak güvenlidir.
+GitHub > repo > **Settings > Secrets and variables > Actions** altına `SUPABASE_URL` ve `SUPABASE_SERVICE_ROLE_KEY` ekleyin (ayrıntı: [docs/VERITABANI-KURULUMU.md](docs/VERITABANI-KURULUMU.md)). Ardından **Actions > Fırsat toplayıcı > Run workflow**. Sonrasında her 6 saatte bir kendiliğinden çalışır.
+
+> `service_role` anahtarı tablolara tam erişim verir: yalnızca GitHub Secrets ve Vercel ortam değişkenlerine girin; koda veya `.env.local` dışındaki dosyalara yazmayın.
+
+### 6. Yayınlayın
+
+Repoyu Vercel'e bağlayın, 3. adımdaki değişkenleri Vercel'e girin. `main`'e her birleştirmede site otomatik güncellenir.
 
 ## Sürekli güncel veri
 
-`scripts/topla` içindeki toplayıcı, GitHub Actions ile **her 6 saatte bir** BANÜ birimlerinin duyuru sayfalarını (Rektörlük, Kariyer Merkezi, Erasmus, Yabancı Diller, Lisansüstü Enstitüsü, SKS, Öğrenci İşleri) tarar; tarihleri ve türü çıkarıp `firsatlar` tablosunu günceller. `ANTHROPIC_API_KEY` tanımlıysa bölüm, sınıf, dil ve seviye şartlarını yapay zekâ ile çıkarır. Kurulum ve ayrıntılar: [scripts/topla/BENIOKU.md](scripts/topla/BENIOKU.md).
+`scripts/topla` içindeki toplayıcı, GitHub Actions ile **her 6 saatte bir** Türkiye'deki yaklaşık 195 üniversitenin duyuru sayfalarını, TÜBİTAK'ı ve hackathon sitelerini (Coderspace, Techcareer, CompeteRadar) tarar; ÖSYM takvimi ve burs siteleri ayrı zamanlanmış işlerle toplanır. Tarihleri ve türü çıkarıp `firsatlar` tablosunu günceller. `ANTHROPIC_API_KEY` tanımlıysa bölüm, sınıf, dil ve seviye şartlarını yapay zekâ ile çıkarır. Kurulum ve ayrıntılar: [scripts/topla/BENIOKU.md](scripts/topla/BENIOKU.md).
 
 ## Klasör yapısı
 
@@ -131,7 +171,7 @@ src/
     ui/                shadcn/ui bileşenleri
   lib/                 Supabase istemcileri, tipler, uygunluk ve tarih yardımcıları
 scripts/topla/          zamanlanmış duyuru toplayıcı (GitHub Actions)
-supabase/              şema değişiklikleri ve örnek veri SQL'leri
+supabase/              00 → 06 sırayla çalıştırılan şema dosyaları ve örnek veri
 ```
 
 ## Yol haritası
