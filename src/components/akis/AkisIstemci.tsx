@@ -116,9 +116,9 @@ export function AkisIstemci({ firsatlar, profil, uye = true, kayitliIdler, ilkSi
           <Link href="/baslangic" className="btn-vurgu inline-flex h-11 items-center rounded-[14px] px-5 font-semibold">Profilini doldur</Link>
         </BosDurum>
       ) : (
-        <BosDurum baslik="Sana uygun fırsatları gör" aciklama="Kayıt ol, okulunu ve sınıfını ekle; şartlarına uyan ilanları öne çıkaralım.">
+        <BosDurum baslik="Sana uygun fırsatları gör" aciklama="Okulunu, bölümünü ve sınıfını seç; şartlarına uyan ilanları hemen gösterelim. Hesap açman gerekmez.">
           <div className="flex flex-wrap justify-center gap-2">
-            <Link href="/kayit?sonra=/firsatlar" className="btn-vurgu inline-flex h-11 items-center rounded-[14px] px-5 font-semibold">Kayıt ol</Link>
+            <Link href="/baslangic?sonra=/firsatlar" className="btn-vurgu inline-flex h-11 items-center rounded-[14px] px-5 font-semibold">Profilini doldur</Link>
             <Link href="/giris?sonra=/firsatlar" className="cip h-11">Oturum aç</Link>
           </div>
         </BosDurum>

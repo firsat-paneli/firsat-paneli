@@ -18,8 +18,10 @@ const YENI_ILGI = ["kadro", "yukseklisans"];
 
 const YOK = "yok";
 
-export function ProfilFormu({ baslangic, mod }: { baslangic: Profil | null; mod: "olustur" | "duzenle" }) {
+export function ProfilFormu({ baslangic, mod, sonra }: { baslangic: Profil | null; mod: "olustur" | "duzenle"; sonra?: string }) {
   const router = useRouter();
+  // Misafir (anonim oturum) için "/" tanıtım sayfasıdır; profilden sonra fırsatlara döner
+  const donus = sonra ?? "/";
   const [ad, setAd] = useState(baslangic?.ad ?? "");
   const [universite, setUniversite] = useState(baslangic?.universite ?? "BANÜ");
   const [bolum, setBolum] = useState(baslangic?.bolum ?? "");
@@ -74,7 +76,7 @@ export function ProfilFormu({ baslangic, mod }: { baslangic: Profil | null; mod:
       }
       if (error) throw error;
       toast.success("Profil kaydedildi");
-      if (mod === "olustur") router.push("/");
+      if (mod === "olustur") router.push(donus);
       router.refresh();
     } catch (err) {
       toast.error("Kaydedilemedi: " + (err instanceof Error ? err.message : String(err)));
@@ -85,7 +87,7 @@ export function ProfilFormu({ baslangic, mod }: { baslangic: Profil | null; mod:
 
   function atla() {
     document.cookie = "profil_atlandi=1; path=/; max-age=31536000";
-    router.push("/");
+    router.push(donus);
   }
 
   return (
