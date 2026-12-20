@@ -6,7 +6,7 @@ import { FirsatKarti } from "./FirsatKarti";
 import { BOS_FILTRE, FiltrePaneli, panelFiltreSayisi, type FiltreDurumu } from "./Filtreler";
 import { BosDurum } from "@/components/tasarim/Sayfa";
 import { TURLER, UNIVERSITELER, universiteninMi } from "@/lib/secenekler";
-import { kalanGun, suresiGectiMi } from "@/lib/yardimcilar";
+import { kalanGun, sonGuncellemeYazisi, suresiGectiMi } from "@/lib/yardimcilar";
 import { SEVIYE_SIRASI } from "@/lib/seviye";
 import { ilgiAlaninaUyarMi, profilDoluMu, sanaUygunMu, uygunlukOzeti, type Ozet } from "@/lib/uygunluk";
 import type { Firsat, FirsatTuru, KurumTipi, Profil } from "@/lib/tipler";
@@ -72,6 +72,7 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler, ilkSiralama }: { 
   const [q, setQ] = useState("");
   const [panel, setPanel] = useState(false);
   const profilDolu = profilDoluMu(profil);
+  const sonGuncelleme = useMemo(() => sonGuncellemeYazisi(firsatlar), [firsatlar]);
   const [siralama, setSiralama] = useState<Siralama>(ilkSiralama ?? "son_tarih");
   const kapat = useCallback(() => setPanel(false), []);
   const aktifler = useMemo(
@@ -116,6 +117,7 @@ export function AkisIstemci({ firsatlar, profil, kayitliIdler, ilkSiralama }: { 
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-sm text-[var(--soluk)]" aria-live="polite">
             {sonuc.length} fırsat{kontrolSayisi > 0 && <> · <span className="text-[var(--turuncu)]">{kontrolSayisi} tanesinde kontrol gerekli</span></>}
+            {sonGuncelleme && <> · <span className="whitespace-nowrap" title="Kaynaklar her gün otomatik taranır">Son güncelleme: {sonGuncelleme}</span></>}
           </p>
           <label className="flex shrink-0 items-center gap-1.5 text-sm text-[var(--ikincil)]">
             <span className="hidden sm:inline">Sırala:</span>
