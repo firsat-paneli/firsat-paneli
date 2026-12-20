@@ -55,3 +55,27 @@ test("veritabanındaki ilanın güncellemesi tekrar sayılmaz", () => {
   assert.equal(tut.length, 1);
   assert.equal(ele.length, 0);
 });
+
+test("ilk canlı çalışmada yanlış birleşen ilanlar artık ayrı kalır", () => {
+  const e = (baslik, kurum, ek = {}) => ({ ...s(baslik, kurum), kurum, ...ek });
+  // Farklı üniversitelerin Erasmus ve lisansüstü ilanları
+  assert.ok(!ayniIlanMi(e("Erasmus Öğrenim Hareketliliği Başvuruları Başladı!", "Gazi", { tur: "erasmus" }), e("Erasmus+ Öğrenim Hareketliliği (KA131)", "BANÜ", { tur: "erasmus" })));
+  assert.ok(!ayniIlanMi(e("Erasmus Öğrenim Hareketliliği Başvuruları Başladı!", "Gazi"), e("Erasmus+ Öğrenim Hareketliliği (KA131)", "BANÜ")));
+  assert.ok(!ayniIlanMi(e("Aksaray Üniversitesi Lisansüstü Öğrenci Alımı", "Aksaray", { tur: "yukseklisans" }), e("2026-2027 Akademik Yılı Bahar Yarıyılı II. Lisansüstü Uluslararası Öğrenci Alım İlanı", "Bartın", { tur: "yukseklisans" })));
+  assert.ok(!ayniIlanMi(e("2026-2027 Eğitim-Öğretim Yılı Bahar Yarıyılı Lisansüstü Öğrenci Alım İlanı", "A"), e("2026-2027 Akademik Yılı Bahar Yarıyılı II. Lisansüstü Uluslararası Öğrenci Alım İlanı", "B")));
+  // Ayrı sınavlar
+  assert.ok(!ayniIlanMi(s("e-YDS 2027/6 İngilizce", "osym-a"), s("e-YDS 2027/2 İngilizce", "osym-b")));
+  assert.ok(!ayniIlanMi(s("Kayıtlar Devam Ediyor - İngilizce YDS-YÖKDİL Hazırlık Kursu", "a"), s("e-YDS 2027/2 İngilizce", "osym")));
+  // Aynı vakfın farklı bursları
+  assert.ok(!ayniIlanMi(s("TEV Üniversite (Eğitim) Bursu", "bursoo"), s("TEV-Garring Vakfı Danimarka Bursu (DTU)", "tev")));
+  // Doğru birleşenler korunur
+  assert.ok(ayniIlanMi(s("2205 - Lisans Burs Programı", "a"), s("TÜBİTAK 2205 Yurt İçi Lisans Burs Programı", "tubitak")));
+  assert.ok(ayniIlanMi(s("1416 Burs Başvuruları Başladı", "a"), s("2026 Yılı 1416 Bursları Kapsamında Üniversitemize Tahsis Edilen Kontenjanlar", "b")));
+});
+
+test("ulusal programın üniversite duyuruları birleşir", () => {
+  for (const b of ["2027 Ulusal Staj Programı Başvuru Süresi Uzatıldı!", "2027 Ulusal Staj Programı’nın başvuru süresi uzatıldı", "Ulusal Staj Programı 2027 Yılı Başvuru Süresi Uzatıldı"]) {
+    assert.ok(ayniIlanMi(s("Ulusal Staj Programı 2027", "iskur"), s(b, "uni")), b);
+  }
+  assert.ok(!ayniIlanMi(s("TEV Üniversite (Eğitim) Bursu", "bursoo"), s("TEV-Garring Vakfı Danimarka Bursu (DTU)", "tev")));
+});

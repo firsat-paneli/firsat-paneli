@@ -8,7 +8,7 @@ import { ayniIlanMi, konuAnahtari, puan } from "./tekrar.mjs";
 // Bir tekrar grubunda bunların satırı tutulur; üniversite kopyası silinir ve toplayıcı onu bir daha eklemez.
 const BAGIMSIZ_KAYNAK = new Set(["bursoo", "estk", "osym"]);
 
-const ALANLAR = "id, baslik, kaynak_id, kaynak_url, son_basvuru_tarihi, basvuru_linki, etkinlik_tarihi, aciklama, universite, otomatik";
+const ALANLAR = "id, baslik, tur, kurum, kaynak_id, kaynak_url, son_basvuru_tarihi, basvuru_linki, etkinlik_tarihi, aciklama, universite, otomatik";
 
 /** Güncel (süresi geçmemiş ya da tarihsiz) ilanları sayfa sayfa okur. */
 export async function aktifIlanlar(sb, bugun) {
