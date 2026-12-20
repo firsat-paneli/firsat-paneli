@@ -47,6 +47,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 .menu nav a.ince{padding:8px 14px;border-radius:999px;color:var(--ikincil);font-size:14px;font-weight:500;transition:color .2s,background .2s}
 .menu nav a.ince:hover{color:var(--metin);background:rgba(15,23,42,.05)}
+@media (max-width:720px){.menu .giris-baglanti{display:none}}
 @media (max-width:560px){.menu .ayir{display:none}.menu .ust-firsat svg{display:none}.menu nav{gap:2px}.menu nav a.ince{padding:8px 8px;font-size:13.5px}.menu .logo-yazi{display:none}}
 .dugme{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .3s var(--egri),box-shadow .3s,background .3s}
 .dugme:active{transform:scale(.97)}
@@ -397,9 +398,11 @@ html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
   <div class="kap">
     <a href="/" class="logo" aria-label="Fırsat Radarı"><span class="logo-radar" aria-hidden="true"><i></i></span><span class="logo-yazi">Fırsat Radarı</span></a>
     <nav aria-label="Sayfa içi">
-      <a class="ince ust-firsat" href="/firsatlar" data-git="firsatlar"><svg width="16" height="16"><use href="#s-pusula"/></svg>Fırsatlar</a>
+      <a class="ince" href="/bugun" data-git="sana-ozel">Sana özel</a>
+      <a class="ince" href="/firsatlar" data-git="firsatlar">Fırsatlar</a>
+      <a class="ince" href="/kaydettiklerim" data-git="kaydettiklerim">Kaydettiklerim</a>
       <span class="ayir" aria-hidden="true"></span>
-      <a class="ince" href="/giris" data-git="giris">Oturum aç</a>
+      <a class="ince giris-baglanti" href="/giris" data-git="giris">Oturum aç</a>
       <a class="dugme dugme-ana dugme-kucuk" href="/kayit" data-git="baslangic">Kayıt ol</a>
     </nav>
   </div>
