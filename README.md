@@ -1,4 +1,4 @@
-# Fırsat Radarı (geçici ad)
+# Fırsat Radarı 
 
 Üniversite öğrencileri için burs, staj, Erasmus, sınav ve kampüs duyurularını tek yerde toplayan, **profiline uyanları öne çıkaran** web uygulaması. Pilot okul: Bandırma Onyedi Eylül Üniversitesi (BANÜ).
 
