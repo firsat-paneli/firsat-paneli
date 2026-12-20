@@ -1,7 +1,7 @@
 name: Hatırlatmalar (e-posta ve push)
 
 # Her sabah, son tarihi 7 ve 1 gün kalan kayıtlar için hatırlatma gönderir:
-#  - tercihi "E-posta" olanlara e-posta (RESEND_API_KEY, HATIRLATMA_GONDEREN)
+#  - tercihi "E-posta" olanlara e-posta (HATIRLATMA_GONDEREN + SMTP_HOST/SMTP_KULLANICI/SMTP_SIFRE ya da RESEND_API_KEY)
 #  - tercihi "Tarayıcı bildirimi" olanlara telefon/tarayıcı bildirimi (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_KONU)
 # Gerekli repo secret'ları: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY. Diğerleri yoksa o kanal kuru çalışır.
 on:
@@ -42,6 +42,10 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           HATIRLATMA_GONDEREN: ${{ secrets.HATIRLATMA_GONDEREN }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_KULLANICI: ${{ secrets.SMTP_KULLANICI }}
+          SMTP_SIFRE: ${{ secrets.SMTP_SIFRE }}
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_KONU: ${{ secrets.VAPID_KONU }}
