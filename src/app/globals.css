@@ -213,6 +213,8 @@ body::before {
 }
 .kart:active { transform: scale(0.985); }
 @media (min-width: 768px) { .kart { min-height: 210px; padding: 20px; } }
+/* liste görünümü: her satırda bir kart, içerik kadar yükseklik */
+.kart.kart-satir { min-height: 0; }
 
 /* geçişler */
 @keyframes sayfa-gir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
