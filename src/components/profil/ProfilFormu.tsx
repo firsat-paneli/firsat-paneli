@@ -87,7 +87,8 @@ export function ProfilFormu({ baslangic, mod, sonra }: { baslangic: Profil | nul
 
   function atla() {
     document.cookie = "profil_atlandi=1; path=/; max-age=31536000";
-    router.push(donus);
+    // Atlayan kişi fırsatlara geçer (Sana özel'e dönmek misafiri yine bu forma getirirdi)
+    router.push("/firsatlar");
   }
 
   return (
