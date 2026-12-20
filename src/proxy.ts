@@ -43,6 +43,9 @@ export async function proxy(request: NextRequest) {
   };
   // Giriş yapmamış herkes ana adreste tanıtımı görür; fırsatlar /firsatlar adresinde herkese açık
   if (yol === "/") return cerezleriTasi(NextResponse.rewrite(new URL("/tanitim.html", request.url)));
+  // Profil formu arka plandaki anonim oturumla da doldurulabilir: misafir hesap açmadan "Sana uygun" listesini görür.
+  // Kayıt olunca aynı kullanıcı kalıcı hesaba dönüştüğünden profil kaybolmaz.
+  if (data?.claims && (yol === "/baslangic" || yol.startsWith("/baslangic/"))) return response;
   // Hesaba bağlı sayfalar giriş ister
   if (UYE_SAYFALARI.some((s) => yol === s || yol.startsWith(s + "/"))) {
     const hedef = new URL(yol.startsWith("/baslangic") ? "/kayit" : "/giris", request.url);

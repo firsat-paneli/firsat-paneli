@@ -86,6 +86,9 @@ function dogrula(g, { baglantilar, metin, universite }) {
   };
 }
 
+/**
+ * @param {{ baslik: string; metin: string; yayin?: string | null; baglantilar?: { metin: string; url: string }[]; kaynakAd: string; universite?: string | null }} girdi
+ */
 export async function yzIleAyristir({ baslik, metin, yayin, baglantilar = [], kaynakAd, universite = null }) {
   const kullanici = `Kaynak: ${kaynakAd}\nKaynağın üniversitesi: ${universite ?? "yok (üniversite dışı site): universite her zaman tumu"}\nYayın tarihi: ${yayin ?? "bilinmiyor"}\nBaşlık: ${baslik}\n\nMetin:\n${metin.slice(0, 6000)}\n\nBağlantılar:\n${baglantilar.slice(0, 15).map((b) => `- ${b.metin || "(metinsiz)"}: ${b.url}`).join("\n") || "(yok)"}`;
   const girdi = yzSaglayici() === "deepseek" ? await deepseekCagir(kullanici) : await anthropicCagir(kullanici);
