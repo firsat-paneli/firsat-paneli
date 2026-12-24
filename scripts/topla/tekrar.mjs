@@ -78,9 +78,19 @@ function tarihUyumlu(a, b) {
 const OKULUN_ISLEMI = /lisansüstü|yüksek lisans|doktora|enstitüsü|yatay geçiş|dikey geçiş|çift ?ana ?dal|yan ?dal|yemek bursu|kısmi zamanlı|özel öğrenci|erasmus|tömer|iş ?kur/i;
 const ULUSAL = /1416|ylsy|tübitak|yök |teknofest|mundus/i;
 
+/** Adresin değişmeyen kısmı: site aynı sayfayı bir "www" ile bir onsuz verebilir. */
+export const adresAnahtari = (url) => String(url ?? "").replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+
+/** Veritabanındaki ilan başka yazılışlı adresle geldiyse eski adresini korur; yoksa ilan ikinci kez eklenir ve kaydedenler onu kaybeder. */
+export function adresleriEsle(satirlar, mevcut) {
+  const eski = new Map(mevcut.filter((m) => m.kaynak_url).map((m) => [adresAnahtari(m.kaynak_url), m.kaynak_url]));
+  const ayni = new Set(mevcut.map((m) => m.kaynak_url));
+  return satirlar.map((s) => (ayni.has(s.kaynak_url) ? s : { ...s, kaynak_url: eski.get(adresAnahtari(s.kaynak_url)) ?? s.kaynak_url }));
+}
+
 /** İki ilan aynı fırsatı mı anlatıyor? */
 export function ayniIlanMi(x, y) {
-  if (x.kaynak_url && x.kaynak_url === y.kaynak_url) return true;
+  if (x.kaynak_url && y.kaynak_url && adresAnahtari(x.kaynak_url) === adresAnahtari(y.kaynak_url)) return true;
   if (x.kaynak_id && x.kaynak_id === y.kaynak_id) return false; // aynı kaynağın iki ayrı ilanı
   if (!tarihUyumlu(x.son_basvuru_tarihi, y.son_basvuru_tarihi)) return false;
   // Başka bir üniversitenin ilanını iki okul da duyurmuşsa duyuran kurumun farklı olması önemsizdir

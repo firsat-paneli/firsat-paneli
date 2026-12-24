@@ -81,7 +81,7 @@ async function main() {
   const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, ""), anahtar = process.env.SUPABASE_ANAHTAR?.replace(/\s+/g, "");
   let ham;
   // Toplayıcının kuru çıktısında veritabanı numarası yoktur; adresten hep aynı numara üretilir
-  if (i > 0) ham = JSON.parse(await readFile(process.argv[i + 1], "utf8")).map((s) => ({ ...s, id: s.id ?? kimlik(s.detay_linki) }));
+  if (i > 0) ham = JSON.parse(await readFile(process.argv[i + 1], "utf8")).map((s) => ({ ...s, id: s.id ?? kimlik(String(s.detay_linki).replace(/^https?:\/\/(www\.)?/i, "")) }));
   else if (url && anahtar) ham = await supabasedenOku(url, anahtar);
   else throw new Error("SUPABASE_URL ve SUPABASE_ANAHTAR gerekli (ya da --dosya)");
   const bugun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());

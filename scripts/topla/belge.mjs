@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { extractText } from "unpdf";
 import { TARAYICI } from "./banu.mjs";
-import { tarihleriSinifla } from "./kural.mjs";
+import { tarihleriBul, tarihleriSinifla } from "./kural.mjs";
 
 const EN_BUYUK = 8_000_000; // bayt
 const EN_UZUN = 30_000; // harf: son başvuru tarihi ilanın ilk sayfalarındadır
@@ -77,7 +77,11 @@ export async function devamdanTarih({ baslik, metin, baglantilar, url, yayin }, 
     try {
       const icerik = aday.tur === "sayfa" ? await sayfaMetni(aday.url, baslik) : await belgeGetir(aday);
       const tarih = icerik && belgedenTarih(icerik, yayin);
-      if (tarih) return { ...tarih, kaynak: aday.url };
+      if (tarih) {
+        // Tarihin geçtiği yer denetim için günlüğe yazılır
+        const yer = tarihleriBul(icerik, yayin).find((t) => t.iso === tarih.son_basvuru_tarihi)?.konum ?? 0;
+        return { ...tarih, kaynak: aday.url, cumle: icerik.slice(Math.max(0, yer - 160), yer + 60).replace(/\s+/g, " ").trim() };
+      }
     } catch { /* okunamayan ek: ilan tarihsiz kalır */ }
   }
   return null;

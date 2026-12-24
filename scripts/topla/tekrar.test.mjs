@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ayniIlanMi, konuAnahtari, tekrarlariAyikla } from "./tekrar.mjs";
+import { ayniIlanMi, konuAnahtari, adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 
 const s = (baslik, kaynak_id, son = "2026-12-22", ek = {}) => ({ baslik, kaynak_id, son_basvuru_tarihi: son, kaynak_url: `https://${kaynak_id}/${encodeURIComponent(baslik)}`, universite: "tumu", ...ek });
 
@@ -97,4 +97,14 @@ test("okulun kendi işlemi başka okulunkiyle birleşmez", () => {
   assert.ok(!ayniIlanMi(a("Sağlık Bilimleri Enstitüsü 2026-2027 Bahar Yarıyılı Öğrenci Alımı", "Giresun Üniversitesi"), a("Sağlık Bilimleri Enstitüsü 2026-2027 Bahar Dönemi Başvuru Duyurusu", "Acıbadem Üniversitesi")));
   assert.ok(!ayniIlanMi(a("2026-2027 Bahar Dönemi Yatay Geçiş Başvuruları!", "Esenyurt Üniversitesi"), a("7592 Sayılı Af Kanunu Kapsamında Yatay Geçiş Başvuruları", "Uludağ Üniversitesi")));
   assert.ok(ayniIlanMi(a("2026 Yılı 1416 Yurt Dışı Lisansüstü Eğitim Bursu Başvuruları", "A Üniversitesi"), a("1416 Bursları Başvuruları Başladı", "B Üniversitesi")));
+});
+
+test("aynı sayfa www ile ve www'siz gelince tek ilan sayılır, veritabanındaki adres korunur", () => {
+  const a = { baslik: "Kış Okulu", kaynak_id: "gsu", kaynak_url: "https://www.gsu.edu.tr/duyuru/1", universite: "tumu" };
+  const b = { ...a, kaynak_url: "https://gsu.edu.tr/duyuru/1" };
+  const baska = { ...a, baslik: "Yaz Okulu", kaynak_url: "https://gsu.edu.tr/duyuru/2" };
+  const esli = adresleriEsle([b, baska], [a]);
+  assert.deepEqual(esli.map((x) => x.kaynak_url), [a.kaynak_url, baska.kaynak_url]);
+  assert.equal(tekrarlariAyikla(esli, [a]).tut.length, 2);
+  assert.equal(tekrarlariAyikla([a, b]).tut.length, 1);
 });

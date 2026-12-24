@@ -9,7 +9,7 @@ import { appendFileSync, writeFileSync } from "node:fs";
 import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
 import { DOGRULAMA, detayAyristir, listeAyristir, sayfaGetir, tarayiciylaGetir } from "./banu.mjs";
 import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
-import { tekrarlariAyikla } from "./tekrar.mjs";
+import { adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
 import { OTO_ALAKASIZ, OTO_FIRSAT, baglantiOrnekleri, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
 import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, turkiyeMi } from "./kural.mjs";
@@ -229,7 +229,7 @@ async function main() {
           satir.son_basvuru_tarihi = ek.son_basvuru_tarihi;
           satir.basvuru_baslangic_tarihi = ek.basvuru_baslangic_tarihi ?? satir.basvuru_baslangic_tarihi;
           if (satir.basvuru_baslangic_tarihi > satir.son_basvuru_tarihi) satir.basvuru_baslangic_tarihi = null;
-          if (AYRINTI) yaz(`  · tarih ekten okundu (${ek.son_basvuru_tarihi}): ${ek.kaynak}`);
+          if (AYRINTI) yaz(`  · tarih ekten okundu (${ek.son_basvuru_tarihi}): ${ek.kaynak} · "${ek.cumle}"`);
         }
       }
       // Sitenin kendi kategori etiketi (kartta "Meet-up", "Yetenek Programı"…) metindeki kelimelerden daha güvenilirdir
@@ -269,7 +269,7 @@ async function main() {
   if (sb) {
     try { mevcut = await aktifIlanlar(sb, bugun); } catch (e) { console.log(`! Mevcut ilanlar okunamadı, yalnızca bu turdaki tekrarlar ayıklanıyor: ${e.message}`); }
   }
-  const { tut, ele: tekrarlar } = tekrarlariAyikla(satirlar, mevcut);
+  const { tut, ele: tekrarlar } = tekrarlariAyikla(adresleriEsle(satirlar, mevcut), mevcut);
   if (tekrarlar.length) {
     console.log(`Tekrar ayıklama: ${tekrarlar.length} ilan aynı fırsatın kopyası olduğu için yazılmadı`);
     for (const t of tekrarlar) console.log(`  = ${t.satir.baslik} (${t.satir.kurum}) → ${t.yerine}`);
