@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Bul, doğrula, kayda yaz
         run: |
-          for s in www.afsu.edu.tr www.selcuk.edu.tr www.ostimteknik.edu.tr www.ua.gov.tr; do
+          for s in www.afsu.edu.tr www.selcuk.edu.tr www.ua.gov.tr; do
             echo "== $s"
             timeout 20 openssl s_client -connect "$s:443" -servername "$s" </dev/null 2>/dev/null | openssl x509 -out yaprak.pem || { echo "sertifika alınamadı"; continue; }
             u=$(openssl x509 -in yaprak.pem -noout -text | sed -n 's/.*CA Issuers - URI:\(.*\)/\1/p' | head -1)
@@ -29,13 +29,13 @@ jobs:
             # Ara sertifikanın üstü de eksik olabilir: köke ulaşana kadar en çok iki basamak daha çıkılır
             : > ust.pem; cp ara.pem son.pem
             for n in 1 2; do
-              openssl verify -untrusted ust.pem ara.pem >/dev/null 2>&1 && break
+              openssl verify $([ -s ust.pem ] && echo "-untrusted ust.pem") ara.pem >/dev/null 2>&1 && break
               v=$(openssl x509 -in son.pem -noout -text | sed -n 's/.*CA Issuers - URI:\(.*\)/\1/p' | head -1); [ -n "$v" ] || break
               echo "bir üst: $v"; curl -sfL --max-time 20 "$v" -o ust.der || break
               openssl x509 -inform DER -in ust.der -out son.pem 2>/dev/null || openssl pkcs7 -inform DER -in ust.der -print_certs 2>/dev/null | openssl x509 -out son.pem || break
               cat son.pem >> ust.pem
             done
-            openssl verify -purpose any -untrusted ust.pem ara.pem || { echo "sistemin güvendiği köke bağlanmıyor, atlandı"; continue; }
+            openssl verify -purpose any $([ -s ust.pem ] && echo "-untrusted ust.pem") ara.pem || { echo "sistemin güvendiği köke bağlanmıyor, atlandı"; continue; }
             cat ust.pem >> ara.pem
             openssl verify -untrusted ara.pem -verify_hostname "$s" yaprak.pem || { echo "site sertifikası doğrulanmadı, atlandı"; continue; }
             openssl x509 -in ara.pem -noout -subject -enddate -fingerprint -sha256
