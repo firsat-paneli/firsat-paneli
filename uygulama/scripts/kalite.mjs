@@ -16,8 +16,8 @@ const GIZLE = [
   soz("ikamet izni.*", "pre-college.*", "lise (?:öğrencileri|kış okulu|yaz okulu).*"),
   soz("(?:kamu |sıra tahsisli )konut.*", "azami (?:öğrenim )?süre.*", "azami öğrenim.*", "dönem sonu proje sergisi", "öğrenciler(?:in)?den .* girişimi"),
   // Akademisyen ve şirketlere yönelik araştırma çağrıları
-  soz("era4health.*", "ira-sme.*", "ikili [iİi]̇?ş ?birliği.*", "adep", "uluslararası ortak çağrı.*", "ortak uluslararası çağrı.*", "22(?:32|47)(?:-[abd])?(?: ve 2232-b)? program.*", "uluslararası araştırmacı.*"),
-  soz("üniversitemiz$", "bir ilk", "için uluslararası proje$", "banka hesap.*"),
+  soz("era4health.*", "[iı]ra-sme.*", "ikili [iİi]̇?ş ?birliği.*", "adep", "uluslararası ortak çağrı.*", "ortak uluslararası çağrı.*", "22(?:32|47)(?:-[abd])?(?: ve 2232-b)? program.*", "uluslararası araştırmacı.*"),
+  soz("üniversitemiz$", "bir ilk", "için uluslararası proje$", "öğrencilerimiz (?:\\p{L}+[’'](?:de|da|te|ta) )?düzenlenen.*", "banka hesap.*"),
   soz("tübitak (?:1001|1002|3005|3501|4004|4005|4007|4008).*"),
 ];
 
@@ -50,6 +50,7 @@ const EN_UZUN = 110;
 /** Listeden bulaşan tarih, site adı ve özet parçalarını başlıktan ayıklar. */
 export function baslikDuzelt(baslik, aciklama) {
   let b = baslik.replace(/[\u200b-\u200d\ufeff]/g, "").replace(/\s+/g, " ").trim();
+  b = b.replace(/^-(20\d{2})(?=\s)/, (_, y) => `${y - 1}-${y}`); // "2026-2027"nin başı kopmuş
   b = b.replace(/\s+\d+\s+(?:dakika|saat|gün|hafta|ay)\s+önce(?:\s+\d+)?$/i, "");
   b = b.replace(/\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}(?:\s+\d{1,2}[:.]\d{2})?(?:\s+\S+\.(?:edu|gov|org|com)(?:\.tr)?)?$/i, "");
   b = b.replace(/^(?:genel|duyuru)?\s*\d{1,2}[./]\d{1,2}[./]\d{4}\s+(?=\p{L})(?!tarih)/iu, "");
@@ -101,11 +102,20 @@ export function aciklamaDuzelt(aciklama, ...basliklar) {
   return a;
 }
 
+/** Başlıkta günü yazan ve son 60 gün içinde geçmiş etkinlik mi? ("DevFest, 19 Aralık'ta Merinos'ta") */
+function gunuGecti(baslik, bugun) {
+  const m = baslik.match(new RegExp(`(?<!\\d)(\\d{1,2}) (${AYLAR})[’']?(?:de|da|te|ta)(?!\\p{L})`, "u"));
+  if (!m) return false;
+  const fark = (Date.parse(bugun) - Date.UTC(+bugun.slice(0, 4), AYLAR.split("|").indexOf(m[2]), +m[1])) / 86_400_000;
+  return fark > 0 && fark <= 60;
+}
+
 /** Tek ilanı düzeltir. Öğrenciye açık bir fırsat değilse null döner. */
 export function kaliteDuzelt(s, bugun) {
   if (s.otomatik !== true) return s;
   const b = kucuk(s.baslik);
   if (GIZLE.some((d) => d.test(b))) return null;
+  if (!s.son_basvuru_tarihi && !(s.etkinlik_tarihi >= bugun) && gunuGecti(s.baslik, bugun)) return null;
   const baslik = baslikDuzelt(s.baslik, s.aciklama);
   const y = { ...s, baslik, aciklama: aciklamaDuzelt(s.aciklama, s.baslik, baslik) };
   if (!s.yz_islendi && !/tubitak/.test(s.kaynak_id ?? "")) { // yapay zekânın verdiği tür başlık kuralından iyidir

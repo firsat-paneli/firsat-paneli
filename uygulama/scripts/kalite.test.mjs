@@ -48,3 +48,10 @@ test("açıklamadaki tarih, menü ve yinelenen başlık atılır", () => {
   assert.equal(aciklamaDuzelt("Bahar dönemi başvuruları 21 Aralık 2026 tarihinde başlayacaktır.", "x"), "Bahar dönemi başvuruları 21 Aralık 2026 tarihinde başlayacaktır.");
   assert.equal(aciklamaDuzelt("2026-2027 yılı başvuruları 8 Ocak tarihinde sona erecektir.", "x"), "2026-2027 yılı başvuruları 8 Ocak tarihinde sona erecektir.");
 });
+test("günü geçmiş etkinlik ve araştırmacı çağrısı gizlenir", () => {
+  const i = (baslik, ek = {}) => kaliteDuzelt({ id: "a", otomatik: true, tur: "duyuru", baslik, detay_linki: "https://a.edu.tr/1", ...ek }, "2026-12-25");
+  assert.equal(i("DevFest'26 Bursa, 19 Aralık'ta Merinos'ta"), null);
+  assert.ok(i("DevFest'26 Bursa, 29 Aralık'ta Merinos'ta"));
+  assert.equal(i("IRA-SME 39. Çağrısı Başvuruya Açıldı"), null);
+  assert.equal(i("-2027 Akademik Yılı Bahar Yarıyılı Lisansüstü Öğrenci Kabul İlanı").baslik, "2026-2027 Akademik Yılı Bahar Yarıyılı Lisansüstü Öğrenci Kabul İlanı");
+});
