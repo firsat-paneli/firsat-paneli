@@ -1,0 +1,13 @@
+name: Geçici sayfa örnekleri
+on: { push: { branches: [gecici-sayfalar] } }
+permissions: { contents: read }
+jobs:
+  al:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd scripts/topla && npm ci --no-audit --no-fund
+      - run: NODE_EXTRA_CA_CERTS=$PWD/scripts/topla/ara-sertifikalar.crt node scripts/gecici/al.mjs
+      - run: which pdftotext tesseract libreoffice || true
+      - run: xz -9e -c /tmp/s.json | base64 -w 20000 | sed 's/^/SAYFA /'
