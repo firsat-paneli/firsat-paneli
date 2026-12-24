@@ -1,0 +1,6 @@
+{
+  // Yalnızca sabit dosya: Worker kodu yok, bu yüzden istek ücreti de yok.
+  "name": "firsat-radari",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./out", "not_found_handling": "404-page" }
+}

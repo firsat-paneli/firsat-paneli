@@ -1,0 +1,53 @@
+name: Siteyi yayınla
+
+# İlanları veritabanından bir kez okur, siteyi derler ve Cloudflare'e yükler.
+# Çalışması için gerekenler (Settings > Secrets and variables > Actions):
+#   Variables: SITE_ADRESI (ör. https://ornek.com.tr) — boşken bu iş hiç çalışmaz
+#              SUPABASE_ACIK_ANAHTAR (Supabase'in herkese açık "publishable" anahtarı, yalnızca okuma)
+#              OZEL_STAJ_GIZLE=1 (isteğe bağlı: şirket stajlarını yayına almaz)
+#   Secrets:   SUPABASE_URL, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+on:
+  schedule:
+    - cron: "10 1,7,13,19 * * *" # UTC; toplayıcıdan (00:17, 06:17...) yaklaşık 50 dk sonra
+  workflow_dispatch:
+
+concurrency:
+  group: yayinla
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  yayinla:
+    if: vars.SITE_ADRESI != '' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: uygulama
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: uygulama/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - name: İlan dosyasını üret
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANAHTAR: ${{ vars.SUPABASE_ACIK_ANAHTAR }}
+          OZEL_STAJ_GIZLE: ${{ vars.OZEL_STAJ_GIZLE }}
+          EN_AZ_ILAN: "20" # yarım okunan liste canlı siteyi boşaltmasın
+        run: npm run veri
+      - name: Derle
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_ADRESI }}
+        run: npm run build
+      - name: Cloudflare'e yükle
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy

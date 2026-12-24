@@ -1,0 +1,35 @@
+"use client";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
+import { depo, useDepo } from "@/lib/depo";
+import { izinIste } from "@/lib/hatirlatma";
+import { uygulamaMi } from "@/lib/site";
+
+export function HatirlatmaAyari() {
+  const { hatirlatma } = useDepo();
+  const [bekliyor, setBekliyor] = useState(false);
+
+  async function degistir(acik: boolean) {
+    if (acik) {
+      setBekliyor(true);
+      const izin = await izinIste().catch(() => false);
+      setBekliyor(false);
+      if (!izin) { toast.error(uygulamaMi() ? "Telefon ayarlarından bildirim iznini aç" : "Tarayıcı bildirime izin vermedi"); return; }
+    }
+    depo.guncelle((d) => ({ ...d, hatirlatma: acik }));
+  }
+
+  return (
+    <div>
+      <label className="flex items-center justify-between gap-4">
+        <span>
+          <span className="block text-[15px] font-semibold">Son tarih hatırlatmaları</span>
+          <span className="block text-[13px] text-[var(--ikincil)]">Kaydettiğin ilanların son tarihinden 7 gün ve 1 gün önce.</span>
+        </span>
+        <Switch checked={hatirlatma} disabled={bekliyor} onCheckedChange={degistir} aria-label="Son tarih hatırlatmaları" />
+      </label>
+      {!uygulamaMi() && <p className="mt-3 text-[13px] text-[var(--ikincil)]">Tarayıcıda hatırlatma yalnızca site açıkken görünür. Her zaman bildirim almak için kaydettiklerini takvimine aktar.</p>}
+    </div>
+  );
+}
