@@ -23,6 +23,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr" className={`${geistSans.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        {/* İlan listesi kodla aynı anda inmeye başlasın; yoksa kod çalışana kadar bekler */}
+        <link rel="preload" href="/veri/ilanlar.json" as="fetch" type="application/json" crossOrigin="anonymous" />
+      </head>
       <body className="min-h-full">
         <TemaSaglayici>
           <Baslatici />

@@ -12,7 +12,7 @@ export const ALANLAR = ["id", "baslik", "tur", "kurum", "aciklama", "detay_linki
   "basvuru_baslangic_tarihi", "etkinlik_tarihi", "yer", "sehir", "online", "universite", "uygun_bolumler", "uygun_siniflar",
   "dil_sarti_dil", "dil_sarti_seviye", "kaynak_id", "son_kontrol_tarihi", "seviyeler", "kurum_tipi", "sinav_sarti", "min_gano",
   "eklenme_tarihi", "yz_ozet", "yz_guven", "yz_islendi"];
-const GIZLI = ["yz_ilgili", "otomatik", "kaynak_url"]; // karar için okunur, yayınlanmaz
+const GIZLI = ["yz_ilgili", "otomatik", "kaynak_url"]; // karar için okunur; yalnızca otomatik işareti yayına geçer
 const TARIH = ["son_basvuru_tarihi", "basvuru_baslangic_tarihi", "etkinlik_tarihi", "son_kontrol_tarihi"];
 
 const gunOnce = (bugun, n) => new Date(Date.parse(bugun) - n * 86_400_000).toISOString().slice(0, 10);
@@ -58,6 +58,7 @@ function sadelestir(s) {
     if (a === "basvuru_linki" && !guvenliAdres(v)) continue;
     c[a] = v;
   }
+  if (s.otomatik === true) c.otomatik = true; // uygulama "şart yok" yerine "ilanda görünmüyor" der
   return c;
 }
 

@@ -18,12 +18,13 @@ export interface Firsat {
   min_gano?: number | null; eklenme_tarihi?: string | null;
   // supabase/06-yapay-zeka.sql ile gelir (scripts/topla/yz-doldur.mjs doldurur)
   yz_ozet?: string | null; yz_guven?: "yuksek" | "orta" | "dusuk" | null; yz_islendi?: string | null;
+  otomatik?: boolean | null; // true: sayfadan otomatik okundu; bulunamayan şart "yok" sayılmaz
   yz_ilgili?: boolean | null; // false: model bunu öğrenciye yönelik bir fırsat saymadı
 }
 
 export interface Profil {
   id: string; ad: string | null; universite: string | null; bolum: string | null;
-  sinif: number | null; sehir: string | null; ilgi_alanlari: FirsatTuru[];
+  sinif: number | null; /* 0: hazırlık, null: seçilmedi */ sehir: string | null; ilgi_alanlari: FirsatTuru[];
   dil: string | null; dil_seviyesi: CefrSeviye | null;
   hatirlatma_tercihi: "eposta" | "tarayici" | "kapali";
   ogrenim_durumu?: OgrenimDurumu | null;

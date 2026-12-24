@@ -32,7 +32,7 @@ export function Bolum({ baslik, sag, children, className }: { baslik?: ReactNode
 export function BosDurum({ baslik, aciklama, children }: { baslik: string; aciklama?: string; children?: ReactNode }) {
   return (
     <div className="cam rounded-[20px] px-6 py-10 text-center">
-      <h3 className="text-base font-semibold">{baslik}</h3>
+      <h2 className="text-base font-semibold">{baslik}</h2>
       {aciklama && <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--ikincil)]">{aciklama}</p>}
       {children && <div className="mt-4 flex justify-center gap-2">{children}</div>}
     </div>

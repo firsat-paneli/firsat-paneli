@@ -27,8 +27,9 @@ function Bilgi({ ad, deger }: { ad: string; deger: string | null }) {
 export function FirsatDetayi({ firsat: f }: { firsat: Firsat }) {
   const hazir = useHazir(); // kalan gün ve uygunluk bugüne ve kişiye bağlı: hazır HTML'de yer almaz
   const { profil } = useDepo();
-  const siniflar = f.uygun_siniflar.length ? f.uygun_siniflar.map((n) => `${n}.`).join(", ").replace(/, ([^,]*)$/, " ve $1") + " sınıf" : "Herkes";
-  const dil = !f.dil_sarti_dil ? "Yok" : `${f.dil_sarti_dil} (seviye: ${f.dil_sarti_seviye ?? "Belirsiz"})`;
+  const herkes = f.otomatik ? null : "Herkes"; // otomatik okunan ilanda bulunamayan şart satırı gösterilmez
+  const siniflar = f.uygun_siniflar.length ? f.uygun_siniflar.map((n) => `${n}.`).join(", ").replace(/, ([^,]*)$/, " ve $1") + " sınıf" : herkes;
+  const dil = !f.dil_sarti_dil ? herkes && "Yok" : `${f.dil_sarti_dil} (seviye: ${f.dil_sarti_seviye ?? "Belirsiz"})`;
   const konum = konumYazisi(f);
   const hataAdresi = hataBildirAdresi(f);
   return (
@@ -59,9 +60,9 @@ export function FirsatDetayi({ firsat: f }: { firsat: Firsat }) {
           {!!f.seviyeler?.length && <Bilgi ad="Öğrenim seviyesi" deger={f.seviyeler.map((s) => SEVIYE_ETIKET[s]).join(", ")} />}
           <Bilgi ad="Sınav şartı" deger={f.sinav_sarti ?? null} />
           {f.kurum_tipi && <Bilgi ad="Kurum tipi" deger={KURUM_TIPI_ETIKET[f.kurum_tipi]} />}
-          <Bilgi ad="Uygun bölümler" deger={f.uygun_bolumler.length ? f.uygun_bolumler.join(", ") : "Herkes"} />
+          <Bilgi ad="Uygun bölümler" deger={f.uygun_bolumler.length ? f.uygun_bolumler.join(", ") : herkes} />
           <Bilgi ad="Uygun sınıflar" deger={siniflar} />
-          <Bilgi ad="Okul" deger={f.universite === "tumu" ? "Tüm üniversiteler" : f.universite} />
+          <Bilgi ad="Okul" deger={f.universite === "tumu" ? herkes && "Tüm üniversiteler" : f.universite} />
           <Bilgi ad="Dil şartı" deger={dil} />
         </ul>
       </section>
@@ -73,11 +74,11 @@ export function FirsatDetayi({ firsat: f }: { firsat: Firsat }) {
       </p>
       <div className="cam-bar fixed inset-x-0 bottom-0 z-30 border-t border-white/70 px-4 pt-3 pb-[calc(12px+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] md:static md:mt-8 md:rounded-[20px] md:border md:p-3 md:shadow-[0_10px_30px_-14px_rgba(15,23,42,0.3)]">
         <div className="mx-auto flex max-w-[760px] gap-3">
-          <a href={f.detay_linki} target="_blank" rel="noopener noreferrer" className="cam flex h-12 flex-1 items-center justify-center rounded-[14px] font-semibold transition-transform active:scale-[0.98]">Detaylar</a>
-          {f.basvuru_linki ? (
+          {f.basvuru_linki ? (<>
+            <a href={f.detay_linki} target="_blank" rel="noopener noreferrer" className="cam flex h-12 flex-1 items-center justify-center rounded-[14px] font-semibold transition-transform active:scale-[0.98]">Detaylar</a>
             <a href={f.basvuru_linki} target="_blank" rel="noopener noreferrer" className="btn-vurgu flex h-12 flex-[1.6] items-center justify-center gap-1.5 rounded-[14px] font-semibold">Başvuruya git<ArrowUpRight className="size-4" aria-hidden /></a>
-          ) : (
-            <span className="belirsiz flex h-12 flex-[1.6] items-center justify-center rounded-[14px] border border-dashed border-slate-300 text-sm">Başvuru adresi: Belirsiz</span>
+          </>) : (
+            <a href={f.detay_linki} target="_blank" rel="noopener noreferrer" className="btn-vurgu flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[14px] font-semibold">İlan sayfasına git<ArrowUpRight className="size-4" aria-hidden /></a>
           )}
         </div>
       </div>

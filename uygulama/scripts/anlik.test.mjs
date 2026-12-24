@@ -7,7 +7,7 @@ const hazirla = (l, o) => yayinaHazirla(l, { bugun, ...o });
 
 test("iç alanlar ve boş alanlar yayınlanmaz", () => {
   const [s] = hazirla([ilan({ yz_ham: { gizli: 1 }, otomatik: true, kurum: null })]);
-  assert.deepEqual(Object.keys(s).sort(), ["baslik", "detay_linki", "id", "tur", "universite"]);
+  assert.deepEqual(Object.keys(s).sort(), ["baslik", "detay_linki", "id", "otomatik", "tur", "universite"]);
 });
 test("öğrenciye yönelik olmayan, çok eski ve bozuk adresli ilanlar elenir", () => {
   assert.equal(hazirla([ilan({ yz_ilgili: false }), ilan({ son_basvuru_tarihi: "2026-11-01" }), ilan({ detay_linki: "javascript:alert(1)" })]).length, 0);

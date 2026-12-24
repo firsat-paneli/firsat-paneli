@@ -76,7 +76,7 @@ function NotAlani({ kayit }: { kayit: KayitliFirsat }) {
 
   if (!acik) {
     return (
-      <button type="button" onClick={() => setAcik(true)} className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-[var(--vurgu)]">
+      <button type="button" onClick={() => setAcik(true)} className="mt-1.5 flex min-h-6 items-center gap-1 text-[13px] font-medium text-[var(--vurgu)]">
         <NotebookPen className="size-3.5" aria-hidden />Not ekle
       </button>
     );

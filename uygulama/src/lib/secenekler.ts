@@ -24,9 +24,15 @@ export function universiteninMi(f: { universite: string; kurum: string | null },
   return !!f.kurum && (f.kurum.startsWith(deger) || f.kurum.startsWith(etiket));
 }
 
+/** En az bir ilanı olan okullar. Her kurum adına bir kez bakar: binlerce ilanda da hızlıdır. */
+export function ilaniOlanUniversiteler(ilanlar: { universite: string; kurum: string | null }[]) {
+  const farkli = [...new Map(ilanlar.map((f) => [`${f.universite}|${f.kurum}`, f])).values()];
+  return UNIVERSITELER.filter((u) => u.deger !== "Diğer" && farkli.some((f) => universiteninMi(f, u.deger)));
+}
+
 export const ALANLAR = ["Mühendislik", "Bilişim", "Teknoloji", "Fen Bilimleri", "Matematik", "Tıp", "Sağlık Bilimleri", "Hukuk", "Ekonomi", "İşletme", "Sosyal Bilimler", "İletişim", "Eğitim", "Denizcilik", "Güzel Sanatlar", "Diğer"];
-export const SINIFLAR: { deger: number | null; etiket: string }[] = [
-  { deger: null, etiket: "Hazırlık" },
+export const SINIFLAR: { deger: number; etiket: string }[] = [
+  { deger: 0, etiket: "Hazırlık" },
   ...[1, 2, 3, 4].map((n) => ({ deger: n, etiket: `${n}. sınıf` })),
 ];
 export const SEHIRLER = [

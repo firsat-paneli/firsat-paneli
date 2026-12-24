@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { baslikDuzelt, kaliteDuzelt } from "./kalite.mjs";
+import { aciklamaDuzelt, baslikDuzelt, kaliteDuzelt } from "./kalite.mjs";
 const bugun = "2026-12-24";
 const ilan = (x) => ({ otomatik: true, tur: "duyuru", universite: "tumu", kurum: "Gazi Üniversitesi", ...x });
 const dene = (x) => kaliteDuzelt(ilan(x), bugun);
@@ -34,4 +34,17 @@ test("bir yıldan uzak son tarih silinir, okulun kendi işlemi okula özel olur"
   assert.equal(dene({ baslik: "Yemek Bursu Başvuruları" }).universite, "Gazi Üniversitesi");
   assert.equal(dene({ baslik: "Bahar Yarıyılı Yatay Geçiş Başvuruları" }).universite, "tumu");
   assert.equal(dene({ baslik: "Erasmus+ KA152 Gençlik Değişimi Katılımcı Çağrısı" }).universite, "tumu");
+});
+test("yarım kalan son sözcük atılır, tam başlığa dokunulmaz", () => {
+  assert.equal(baslikDuzelt("2026-2027 Eğitim Öğretim Yılı Bahar Dönemi Lisansüstü P", "2026-2027 Eğitim Öğretim Yılı Bahar Dönemi Lisansüstü P..."), "2026-2027 Eğitim Öğretim Yılı Bahar Dönemi Lisansüstü…");
+  const tam = "Odun Dışı Orman Ürünleri Ulusal Kısa Film Yarışması";
+  assert.equal(baslikDuzelt(tam, `${tam} için başvurular açıldı`), tam);
+  assert.equal(baslikDuzelt(tam, null), tam);
+});
+test("açıklamadaki tarih, menü ve yinelenen başlık atılır", () => {
+  const b = "TEKNOFEST Mavi Vatan 2027 Başvuruları Başladı!";
+  assert.equal(aciklamaDuzelt(`22 ARA 2026 ${b} 14:14\n22 Aralık 2026\n14:14\nTakım başvuruları 10 Ocak 2027 tarihine kadar açık.`, b), "Takım başvuruları 10 Ocak 2027 tarihine kadar açık.");
+  assert.equal(aciklamaDuzelt("21 Aralık 2026 Yüksek Lisans Başvurusu Detaylar", "Yüksek Lisans Başvurusu"), null);
+  assert.equal(aciklamaDuzelt("Bahar dönemi başvuruları 21 Aralık 2026 tarihinde başlayacaktır.", "x"), "Bahar dönemi başvuruları 21 Aralık 2026 tarihinde başlayacaktır.");
+  assert.equal(aciklamaDuzelt("2026-2027 yılı başvuruları 8 Ocak tarihinde sona erecektir.", "x"), "2026-2027 yılı başvuruları 8 Ocak tarihinde sona erecektir.");
 });

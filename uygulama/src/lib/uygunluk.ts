@@ -7,7 +7,8 @@ import { bugunMetni } from "./yardimcilar";
  *
  * - Profil doldurulmadıysa (yalnızca ilan kaydederken oluşan boş satır) hiçbir ilan "uygun" sayılmaz.
  * - Bir şart bilinmiyorsa ilan "uygun" değil, "kontrol" olarak işaretlenir.
- * - Hazırlık öğrencisinin sınıfı veritabanında boş (null) tutulur; profil doluysa bu "hazırlık" demektir.
+ * - Hazırlık sınıfı 0 tutulur; boş (null) sınıf "seçilmedi" demektir ve uygunsuz sayılmaz, sorulur.
+ * - Otomatik okunan ilanda bulunamayan şart için "yok" denmez, "ilanda görünmüyor" denir.
  * - İlanda öğrenim seviyesi şartı yazmasa da türü ya da adı bir diploma gerektiriyorsa
  *   (yüksek lisans programı, akademik kadro, KPSS Lisans) bu şart örtük olarak uygulanır.
  */
@@ -30,11 +31,8 @@ function suresiGecti(f: Firsat) {
   return f.son_basvuru_tarihi < bugunMetni();
 }
 
-/** Profilin sınıfı: hazırlık 0, mezun ve üstü için null (sınıf kavramı yok). */
-function sinifNo(p: Profil): number | null {
-  if (p.ogrenim_durumu && LISANSUSTU.includes(p.ogrenim_durumu)) return null;
-  return p.sinif ?? 0;
-}
+/** Mezun ve üstünde sınıf kavramı yoktur. */
+const sinifiVar = (p: Profil) => !(p.ogrenim_durumu && LISANSUSTU.includes(p.ogrenim_durumu));
 
 function sinifAdi(n: number) {
   return n === 0 ? "hazırlık" : `${n}. sınıf`;
@@ -64,6 +62,7 @@ function seviyeSatiri(f: Firsat, p: Profil): UygunlukSatiri | null {
   const metinBas = k.ortuk ? "Gereken: " : "Seviye şartı: ";
   if (!p.ogrenim_durumu) return { anahtar: "seviye", durum: "bilinmiyor", metin: `${metinBas}${istenen}; profilinde öğrenim durumu yok` };
   let uygun = k.seviyeler.includes(p.ogrenim_durumu);
+  if (uygun && k.sonSinifLisans && p.ogrenim_durumu === "lisans" && p.sinif == null) return { anahtar: "seviye", durum: "bilinmiyor", metin: `${metinBas}${istenen}; profilinde sınıf yok` };
   if (uygun && k.sonSinifLisans && p.ogrenim_durumu === "lisans") uygun = (p.sinif ?? 0) >= 4;
   return uygun
     ? { anahtar: "seviye", durum: "uygun", metin: `Öğrenim durumun uygun (${SEVIYE_ETIKET[p.ogrenim_durumu]})` }
@@ -74,23 +73,25 @@ function seviyeSatiri(f: Firsat, p: Profil): UygunlukSatiri | null {
 export function uygunlukSatirlari(f: Firsat, p: Profil | null): UygunlukSatiri[] {
   if (!profilDoluMu(p)) return [];
   const satirlar: UygunlukSatiri[] = [];
+  const sartYok = (ad: string) => (f.otomatik ? `İlanda ${ad} şartı görünmüyor` : `${ad[0].toLocaleUpperCase("tr")}${ad.slice(1)} şartı yok`);
 
-  if (f.universite === "tumu") satirlar.push({ anahtar: "okul", durum: "sart_yok", metin: "Okul şartı yok" });
+  if (f.universite === "tumu") satirlar.push({ anahtar: "okul", durum: "sart_yok", metin: sartYok("okul") });
   else if (p.universite === f.universite) satirlar.push({ anahtar: "okul", durum: "uygun", metin: "Okulun uygun" });
   else satirlar.push({ anahtar: "okul", durum: "uygun_degil", metin: `Sadece ${f.universite} öğrencileri` });
 
   const sv = seviyeSatiri(f, p);
   if (sv) satirlar.push(sv);
 
-  if (!f.uygun_bolumler.length) satirlar.push({ anahtar: "bolum", durum: "sart_yok", metin: "Bölüm şartı yok" });
+  if (!f.uygun_bolumler.length) satirlar.push({ anahtar: "bolum", durum: "sart_yok", metin: sartYok("bölüm") });
   else if (!p.bolum) satirlar.push({ anahtar: "bolum", durum: "bilinmiyor", metin: `Bölüm şartı (${f.uygun_bolumler.join(", ")}); profilinde bölüm yok` });
   else if (f.uygun_bolumler.includes(p.bolum)) satirlar.push({ anahtar: "bolum", durum: "uygun", metin: "Bölümün uygun" });
   else satirlar.push({ anahtar: "bolum", durum: "uygun_degil", metin: `Bölümün uygun değil (${f.uygun_bolumler.join(", ")})` });
 
-  if (!f.uygun_siniflar.length) satirlar.push({ anahtar: "sinif", durum: "sart_yok", metin: "Sınıf şartı yok" });
+  if (!f.uygun_siniflar.length) satirlar.push({ anahtar: "sinif", durum: "sart_yok", metin: sartYok("sınıf") });
   else {
-    const n = sinifNo(p);
-    if (n === null) satirlar.push({ anahtar: "sinif", durum: "uygun_degil", metin: `Yalnızca ${siniflarYazisi(f.uygun_siniflar)} (öğrenciler için)` });
+    const n = p.sinif;
+    if (!sinifiVar(p)) satirlar.push({ anahtar: "sinif", durum: "uygun_degil", metin: `Yalnızca ${siniflarYazisi(f.uygun_siniflar)} (öğrenciler için)` });
+    else if (n == null) satirlar.push({ anahtar: "sinif", durum: "bilinmiyor", metin: `Yalnızca ${siniflarYazisi(f.uygun_siniflar)}; profilinde sınıf yok` });
     else if (f.uygun_siniflar.includes(n)) satirlar.push({ anahtar: "sinif", durum: "uygun", metin: "Sınıfın uygun" });
     else satirlar.push({ anahtar: "sinif", durum: "uygun_degil", metin: `Sınıfın uygun değil (${siniflarYazisi(f.uygun_siniflar)}; sen: ${sinifAdi(n)})` });
   }
@@ -102,7 +103,7 @@ export function uygunlukSatirlari(f: Firsat, p: Profil | null): UygunlukSatiri[]
     else satirlar.push({ anahtar: "gano", durum: "uygun_degil", metin: `En az ${ort(f.min_gano)} not ortalaması isteniyor (sen: ${ort(p.gano)})` });
   }
 
-  if (!f.dil_sarti_dil) satirlar.push({ anahtar: "dil", durum: "sart_yok", metin: "Dil şartı yok" });
+  if (!f.dil_sarti_dil) satirlar.push({ anahtar: "dil", durum: "sart_yok", metin: sartYok("dil") });
   else {
     const sart = f.dil_sarti_seviye ? `${f.dil_sarti_seviye} ${f.dil_sarti_dil}` : `${f.dil_sarti_dil}, seviye belirsiz`;
     if (!p.dil || (f.dil_sarti_seviye && !p.dil_seviyesi)) satirlar.push({ anahtar: "dil", durum: "bilinmiyor", metin: `Dil şartı ${sart}; profilinde dil bilgisi yok` });

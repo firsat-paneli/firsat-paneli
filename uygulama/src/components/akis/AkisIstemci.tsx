@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-rea
 import { FirsatKarti } from "./FirsatKarti";
 import { BOS_FILTRE, FiltrePaneli, panelFiltreSayisi, type FiltreDurumu } from "./Filtreler";
 import { BosDurum } from "@/components/tasarim/Sayfa";
-import { TURLER, UNIVERSITELER, universiteninMi } from "@/lib/secenekler";
+import { TURLER, ilaniOlanUniversiteler, universiteninMi } from "@/lib/secenekler";
 import { kalanGun, sonGuncellemeYazisi, suresiGectiMi } from "@/lib/yardimcilar";
 import { SEVIYE_SIRASI } from "@/lib/seviye";
 import { ilgiAlaninaUyarMi, profilDoluMu, seviyeKurali, sanaUygunMu, uygunlukOzeti, type Ozet } from "@/lib/uygunluk";
@@ -104,7 +104,7 @@ export function AkisIstemci({ firsatlar, profil, ilkSiralama, ilkTur }: { firsat
   );
   const sehirler = useMemo(() => [...new Set(firsatlar.map((f) => f.sehir).filter((s): s is string => !!s))].sort((a, b) => a.localeCompare(b, "tr")), [firsatlar]);
   // Yalnızca en az bir ilanı olan üniversiteler listelenir (boş sonuç veren seçenek olmasın)
-  const universiteler = useMemo(() => UNIVERSITELER.filter((u) => u.deger !== "Diğer" && firsatlar.some((f) => universiteninMi(f, u.deger))), [firsatlar]);
+  const universiteler = useMemo(() => ilaniOlanUniversiteler(firsatlar), [firsatlar]);
   // Şartsız ilanlar her seviyeye açık olduğundan tüm seviyeler her zaman seçilebilir
   const seviyeler = SEVIYE_SIRASI;
   const kurumlar = useMemo(() => [...new Set(firsatlar.map((f) => f.kurum_tipi).filter((k): k is KurumTipi => !!k))], [firsatlar]);
@@ -195,6 +195,7 @@ export function AkisIstemci({ firsatlar, profil, ilkSiralama, ilkTur }: { firsat
 
   return (
     <div>
+      <h2 className="sr-only">İlan listesi</h2>
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
         <label className="cam flex h-12 shrink-0 items-center gap-2.5 rounded-[14px] border-[var(--cizgi)] md:flex-1 px-4 transition-shadow focus-within:border-[var(--vurgu)] focus-within:shadow-[0_0_0_4px_rgba(47,91,234,0.12)]">
           <Search className="size-[18px] text-[var(--soluk)]" aria-hidden />

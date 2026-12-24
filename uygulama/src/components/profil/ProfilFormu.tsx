@@ -22,7 +22,7 @@ export function ProfilFormu({ baslangic, mod, sonra }: { baslangic: Profil | nul
   const [universite, setUniversite] = useState(baslangic?.universite ?? "");
   const [bolum, setBolum] = useState(baslangic?.bolum ?? "");
   const [ogrenim, setOgrenim] = useState<string>(baslangic?.ogrenim_durumu ?? "lisans");
-  const [sinif, setSinif] = useState(baslangic?.sinif == null ? "hazirlik" : String(baslangic.sinif));
+  const [sinif, setSinif] = useState(baslangic?.sinif == null ? "" : String(baslangic.sinif));
   const [sehir, setSehir] = useState(baslangic?.sehir ?? "");
   const [ilgi, setIlgi] = useState<FirsatTuru[]>(baslangic?.ilgi_alanlari ?? []);
   const [dil, setDil] = useState(baslangic?.dil ?? YOK);
@@ -50,7 +50,7 @@ export function ProfilFormu({ baslangic, mod, sonra }: { baslangic: Profil | nul
       bolum: bolum || null,
       bolum_adi: bolumAdi.trim() || null,
       ogrenim_durumu: ogrenim as OgrenimDurumu,
-      sinif: !ogrenciMi || sinif === "hazirlik" ? null : Number(sinif),
+      sinif: !ogrenciMi || !sinif ? null : Number(sinif),
       sehir: sehir || null,
       ilgi_alanlari: ilgi,
       dil: dil === YOK ? null : dil,
@@ -85,7 +85,7 @@ export function ProfilFormu({ baslangic, mod, sonra }: { baslangic: Profil | nul
       <Secim etiket="Bölümünün alanı" deger={bolum} degistir={setBolum} secenekler={ALANLAR.map((a) => ({ deger: a, etiket: a }))} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-      {ogrenciMi && <Secim etiket="Sınıf" deger={sinif} degistir={setSinif} secenekler={SINIFLAR.map((s) => ({ deger: s.deger == null ? "hazirlik" : String(s.deger), etiket: s.etiket }))} />}
+      {ogrenciMi && <Secim etiket="Sınıf" deger={sinif} degistir={setSinif} secenekler={SINIFLAR.map((s) => ({ deger: String(s.deger), etiket: s.etiket }))} />}
       <Secim etiket="Şehir" deger={sehir} degistir={setSehir} secenekler={SEHIRLER.map((s) => ({ deger: s, etiket: s }))} />
       <div className="space-y-1">
         <Label htmlFor="gano">Not ortalaması (4&apos;lük, isteğe bağlı)</Label>
@@ -128,7 +128,7 @@ function Secim({ etiket, deger, degistir, secenekler }: {
     <div className="space-y-1">
       <Label>{etiket}</Label>
       <Select value={deger || undefined} onValueChange={degistir}>
-        <SelectTrigger className="h-11 w-full rounded-[12px] border-[var(--cizgi)] bg-white/70"><SelectValue placeholder="Seç" /></SelectTrigger>
+        <SelectTrigger aria-label={etiket} className="h-11 w-full rounded-[12px] border-[var(--cizgi)] bg-white/70"><SelectValue placeholder="Seç" /></SelectTrigger>
         <SelectContent>
           {secenekler.map((s) => <SelectItem key={s.deger} value={s.deger}>{s.etiket}</SelectItem>)}
         </SelectContent>

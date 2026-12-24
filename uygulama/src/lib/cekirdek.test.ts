@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { coz, type YerelKayit } from "./depo";
 import { firsatTamamla } from "./firsat";
 import { hatirlatmaPlani, numara } from "./hatirlatmaPlani";
-import { uygunlukOzeti } from "./uygunluk";
+import { uygunlukOzeti, uygunlukSatirlari } from "./uygunluk";
 import type { Profil } from "./tipler";
 
 const f = (x = {}) => firsatTamamla({ id: "a", baslik: "Burs", tur: "burs", detay_linki: "https://a.org", son_basvuru_tarihi: "2027-01-10", ...x });
@@ -37,4 +37,16 @@ test("okula özel ilan başka okula uygun değil", () => {
   const p = { universite: "Ege Üniversitesi", ilgi_alanlari: [] } as unknown as Profil;
   assert.equal(uygunlukOzeti(f({ universite: "BANÜ", son_basvuru_tarihi: null }), p), "uygun_degil");
   assert.equal(uygunlukOzeti(f({ son_basvuru_tarihi: null }), p), "uygun");
+});
+test("sınıfını seçmeyen öğrenci hazırlık sayılmaz", () => {
+  const p = (sinif: number | null) => ({ universite: "Ege Üniversitesi", ogrenim_durumu: "lisans", ilgi_alanlari: [], sinif }) as unknown as Profil;
+  const ilan = f({ son_basvuru_tarihi: null, uygun_siniflar: [3, 4] });
+  assert.deepEqual([null, 0, 3].map((n) => uygunlukOzeti(ilan, p(n))), ["kontrol", "uygun_degil", "uygun"]);
+  const yl = f({ son_basvuru_tarihi: null, tur: "yukseklisans" });
+  assert.deepEqual([null, 2, 4].map((n) => uygunlukOzeti(yl, p(n))), ["kontrol", "uygun_degil", "uygun"]);
+});
+test("otomatik okunan ilanda bulunamayan şart için yok denmez", () => {
+  const p = { universite: "Ege Üniversitesi", ilgi_alanlari: [] } as unknown as Profil;
+  assert.match(uygunlukSatirlari(f(), p)[0].metin, /^Okul şartı yok$/);
+  assert.ok(uygunlukSatirlari(f({ otomatik: true }), p).every((s) => /görünmüyor$/.test(s.metin)));
 });

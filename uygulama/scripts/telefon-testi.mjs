@@ -96,7 +96,7 @@ try {
   kabuk("date -u 010312002027.00"); // 3 Ocak 2027 15.00 İstanbul: son tarihe 7 gün kala, 10.00 geçti
   await olana("bildirim gelmesi", () => kabuk("dumpsys notification --noredact").includes("Son 7 gün: TEKNOFEST"), 90_000);
   oldu("uygulama kapalıyken hatırlatma bildirimi geldi");
-  kabuk("cmd statusbar expand-notifications");
+  kabuk("cmd statusbar expand-notifications"); await bekle(5000); // sanal telefon paneli geç çiziyor
   await cek("5-bildirim");
 } catch (e) {
   await cek("hata").catch(() => {});

@@ -48,10 +48,14 @@ export function baslikDuzelt(baslik, aciklama) {
   let b = baslik.replace(/[\u200b-\u200d\ufeff]/g, "").replace(/\s+/g, " ").trim();
   b = b.replace(/\s+\d+\s+(?:dakika|saat|gün|hafta|ay)\s+önce(?:\s+\d+)?$/i, "");
   b = b.replace(/\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}(?:\s+\d{1,2}[:.]\d{2})?(?:\s+\S+\.(?:edu|gov|org|com)(?:\.tr)?)?$/i, "");
+  b = b.replace(/^(?:genel|duyuru)?\s*\d{1,2}[./]\d{1,2}[./]\d{4}\s+(?=\p{L})(?!tarih)/iu, "");
   b = b.replace(new RegExp(`^(?:${AYLAR})\\s+\\d{1,2}\\s+(?=\\S)`), "");
   // Liste kartında harf ortasında kesilmiş başlık, açıklama aynı cümleyle başlıyorsa tamamlanır
   const a = (aciklama ?? "").replace(/\s+/g, " ");
   if (b.length > 40 && a.startsWith(b) && /^\p{L}/u.test(a.slice(b.length))) b += a.slice(b.length).match(/^[^.!?¶]{0,60}(?=[\s.!?¶]|$)/u)?.[0] ?? "";
+  // Tamamlanamıyorsa (bazı siteler tam 80 harfte keser) yarım kalan son sözcük atılır ("... Lisansüstü Programlara Öğrenc")
+  const son = b.match(/^(.{40,})\s(\p{L}+)$/su);
+  if (son && a.includes(son[1]) && (a.includes(`${b}...`) || (b.length === 80 && !kucuk(a).split(/[^\p{L}\d]+/u).includes(kucuk(son[2]))))) b = `${son[1]}…`;
   if (b.length > EN_UZUN) {
     // Özet genellikle cümle sonundan ya da üniversite adından sonra başlar
     const yerler = [...[...b.matchAll(/[.!?](?=["”’]?\s)/g)].map((m) => m.index + 1), ...["Üniversitemiz", ...okullar].map((o) => b.indexOf(` ${o}`))];
@@ -64,12 +68,42 @@ export function baslikDuzelt(baslik, aciklama) {
   return b.replace(/[\s,;:–-]+$/, "") || baslik;
 }
 
+const AY = "(?:oca|şub|mar|nis|may|haz|tem|ağu|eyl|eki|kas|ara)\\p{L}*\\.?";
+const YIL = "(?:\\s+\\d{4}(?!\\s*-\\s*\\d))?"; // "2026-2027" öğretim yılına dokunmaz
+const GUN = "(?:(?:pzt|pts|sal|çar|per|cum|cmt|paz)\\p{L}*\\s+)?";
+// Sayfanın üst kısmından açıklamaya karışan parçalar: tarih, saat, menü sözcükleri
+const BAS_GURULTU = new RegExp(`^(?:${GUN}\\d{1,2}\\s+${AY},?${YIL}|${GUN}${AY}\\s+\\d{1,2}(?!\\d)${YIL}|\\(?\\d{1,2}[./]\\d{1,2}[./]\\d{4}\\)?|\\d{1,2}:\\d{2}(?::\\d{2})?|20\\d{2}(?!\\s*-|\\p{L})(?=\\s+\\d)|\\d{1,4}(?=\\s*$)`
+  + "|(?:duyuru(?:lar)?|genel duyurular|öğrenci duyuruları|ana ?sayfa|kurum dışı|güncel|genel|detaylar|devamını oku|geriye dön|görüntüle|yazdır|\\+ -|\\d+ görüntülenme|paylaş|a\\+|a-|yayın tarihi|son duyurular|basın ve halkla [iİ]lişkiler koordinatörlüğü|(?:duyuru )?[iİ]çin tıklayınız)(?![\\p{L}])|[\\s:;,.…>/|·–—-]+)", "iu");
+
+/** Açıklamanın başındaki tarih, menü ve yinelenen başlığı atar. Geriye anlamlı metin kalmazsa null. */
+export function aciklamaDuzelt(aciklama, ...basliklar) {
+  let a = (aciklama ?? "").replace(/[\u200b-\u200d\ufeff]/g, "").replace(/\s+/g, " ").trim();
+  const adlar = basliklar.map((b) => b.replace(/…$/, "").replace(/\s+/g, " ").trim()).filter((b) => b.length > 5);
+  for (let once = null; once !== a;) {
+    once = a;
+    a = a.replace(BAS_GURULTU, "");
+    for (const b of adlar) {
+      const m = a.match(/^(?:\d{1,5}\s+)?/)[0].length; // başlıktan önceki görüntülenme sayısı
+      const kalan = [m, 0].map((i) => (a.slice(i, i + b.length).toLocaleLowerCase("tr") === b.toLocaleLowerCase("tr") ? a.slice(i + b.length).trim() : null)).find((x) => x !== null);
+      // Cümle başlıkla başlayıp sürüyorsa ("... başvuruları başlamıştır") bölünmez
+      if (kalan !== undefined && (!/^\p{Ll}/u.test(kalan) || /^(?:için tıkla|devamını oku)/i.test(kalan))) a = kalan;
+    }
+  }
+  a = a.split(/\s(?:Son Duyurular|Diğer Duyurular|Benzer Duyurular)(?!\p{L})/u)[0];
+  a = a.replace(/\s+(?:paylaş|detaylar|devamını oku|için tıklayınız\.*)\s*:?\s*$/i, "").trim();
+  // Başlığın kesilmiş hâlinden ibaretse bilgi taşımaz
+  const oz = (x) => x.toLocaleLowerCase("tr").replace(/[^\p{L}\d]+/gu, "");
+  if (a.length < 40 || adlar.some((b) => oz(b).startsWith(oz(a)))) return null;
+  return a;
+}
+
 /** Tek ilanı düzeltir. Öğrenciye açık bir fırsat değilse null döner. */
 export function kaliteDuzelt(s, bugun) {
   if (s.otomatik !== true) return s;
   const b = kucuk(s.baslik);
   if (GIZLE.some((d) => d.test(b))) return null;
-  const y = { ...s, baslik: baslikDuzelt(s.baslik, s.aciklama) };
+  const baslik = baslikDuzelt(s.baslik, s.aciklama);
+  const y = { ...s, baslik, aciklama: aciklamaDuzelt(s.aciklama, s.baslik, baslik) };
   if (!s.yz_islendi && !/tubitak/.test(s.kaynak_id ?? "")) { // yapay zekânın verdiği tür başlık kuralından iyidir
     const bulunan = TURLER.find(([, d]) => d.test(b))?.[0];
     if (bulunan) y.tur = bulunan;
@@ -77,6 +111,7 @@ export function kaliteDuzelt(s, bugun) {
   }
   // Bir yıldan uzak "son başvuru" neredeyse her zaman projenin bitiş tarihidir
   if (s.son_basvuru_tarihi && Date.parse(s.son_basvuru_tarihi) - Date.parse(bugun) > 400 * 86_400_000) y.son_basvuru_tarihi = null;
+  if (HERKESE_ACIK_ERASMUS.test(b)) y.universite = "tumu";
   if (y.universite === "tumu" || !y.universite) {
     const okul = okulu(s);
     if (okul && (OKULA_OZEL.test(b) || (/erasmus/.test(b) && !HERKESE_ACIK_ERASMUS.test(b)))) y.universite = okul;
