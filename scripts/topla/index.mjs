@@ -8,7 +8,7 @@
 import { appendFileSync, writeFileSync } from "node:fs";
 import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
 import { DOGRULAMA, detayAyristir, listeAyristir, sayfaGetir, tarayiciylaGetir } from "./banu.mjs";
-import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
+import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, birimAdiMi, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
 import { OTO_ALAKASIZ, OTO_FIRSAT, baglantiOrnekleri, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
@@ -209,6 +209,7 @@ async function main() {
       sayfaHatasi = 0;
       await bekle(400);
       if (d.yayin && gunFarki(bugun, d.yayin) > EN_ESKI_GUN) { ele("eski (detay)", d.baslik); continue; }
+      if (birimAdiMi(d.baslik)) { ele("ilan değil (birim sayfası)", d.baslik); continue; }
       if (!kaynak.hepsiIlgili && !ilgiliMi(d.baslik, d.metin)) { ele("ilgisiz (detay)", d.baslik); continue; }
       if (kaynak.yalnizTurkiye && !turkiyeMi(d.baslik, d.metin)) { ele("yurt dışı", d.baslik); continue; }
       // Yılı yazılmamış tarihler ("4 Ocak") yayın tarihine, o da yoksa bugüne göre tamamlanır

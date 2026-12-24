@@ -213,12 +213,14 @@ const katla = (s) => (s ?? "").toLocaleLowerCase("tr").replace(/ç/g, "c").repla
 /** Tek başına birim adı ("Lisansüstü Eğitim Enstitüsü"): ilan başlığı değildir. */
 const BIRIM_ADI = /^[\p{L}\s.&-]{3,70}(enstitüsü|fakültesi|yüksekokulu|merkezi|müdürlüğü|başkanlığı|koordinatörlüğü|bölümü|üniversitesi|ofisi)$/u;
 
+export const birimAdiMi = (baslik) => BIRIM_ADI.test(temiz(baslik).toLocaleLowerCase("tr"));
+
 /** İki başlık aynı ilanı mı anlatıyor? (Türkçe harfler katlanarak; biri ötekini içeriyorsa da olur.) */
 function benzerMi(a, b) {
   const x = katla(a), y = katla(b);
   if (x.length < 6 || y.length < 6) return false;
   if (x === y) return true;
-  if ([a, b].some((s) => BIRIM_ADI.test(temiz(s).toLocaleLowerCase("tr")))) return false;
+  if ([a, b].some(birimAdiMi)) return false;
   return x.includes(y) || y.includes(x);
 }
 
