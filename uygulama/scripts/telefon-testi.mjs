@@ -33,6 +33,9 @@ const cek = async (ad) => { await bekle(1200); writeFileSync(`telefon-testi/${ad
 const sayfaAl = async () => (await cihaz.webView({ pkg: PAKET })).page();
 
 try {
+  // Yavaş emülatörde sistemin kendi "yanıt vermiyor" pencereleri testin önünü kapatmasın
+  kabuk("settings put global hide_error_dialogs 1");
+  kabuk("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS");
   adb("install", "-r", process.argv[2]);
   const ac = () => kabuk(`am start -W -n ${PAKET}/.MainActivity`);
   ac();
