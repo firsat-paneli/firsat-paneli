@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { detayAyristir, listeAyristir, noktaliTarih } from "./banu.mjs";
+import { detayAyristir, listeAyristir, metneCevir, noktaliTarih } from "./banu.mjs";
 import { kaydet } from "./kaydet.mjs";
 
 const LISTE = `<html><body><div class="liste">
@@ -74,4 +74,12 @@ test("detay: menüdeki h3 yerine duyuru başlığı seçilir", () => {
   const d = detayAyristir(html, "https://www.bandirma.edu.tr/tr/www/d/x-1", "ÜNİDES 8. Dönem Başvuruları Başladı");
   assert.equal(d.baslik, "ÜNİDES 8. Dönem Başvuruları Başladı");
   assert.match(d.metin, /11 Şubat 2027/);
+});
+
+test("eski Türkçe kodlamalı sayfa doğru okunur", () => {
+  const govde = (meta) => new Uint8Array([...Buffer.from(meta, "latin1"), 0xd0, 0xfe, 0xfd]); // Ğşı
+  assert.ok(metneCevir(govde("<p>"), "text/html; charset=windows-1254").endsWith("Ğşı"));
+  assert.ok(metneCevir(govde('<meta charset="iso-8859-9">'), "text/html").endsWith("Ğşı"));
+  assert.equal(metneCevir(new Uint8Array(Buffer.from("Ğşı")), null), "Ğşı");
+  assert.equal(metneCevir(new Uint8Array(Buffer.from("Ğşı")), "text/html; charset=yok"), "Ğşı");
 });

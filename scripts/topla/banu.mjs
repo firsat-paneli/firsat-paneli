@@ -4,13 +4,20 @@ import * as cheerio from "cheerio";
 // Bazı üniversite siteleri tarayıcı olmayan istemcileri reddediyor (HTTP 403); kimliğimizi saklamadan tarayıcı uyumlu bir ad kullanılır.
 const TARAYICI = "Mozilla/5.0 (compatible; FirsatRadari-Toplayici/1.0; +https://github.com/firsat-paneli/firsat-paneli)";
 
+/** Eski siteler windows-1254 / iso-8859-9 kullanıyor; UTF-8 sayılırsa Türkçe harfler bozulur. */
+export function metneCevir(baytlar, icerikTuru) {
+  const kume = /charset=["']?([\w-]+)/i;
+  const ad = kume.exec(icerikTuru ?? "")?.[1] ?? kume.exec(new TextDecoder("latin1").decode(baytlar.slice(0, 2048)))?.[1] ?? "utf-8";
+  try { return new TextDecoder(ad).decode(baytlar); } catch { return new TextDecoder().decode(baytlar); }
+}
+
 export async function sayfaGetir(url, { deneme = 2, sure = 20_000 } = {}) {
   let son;
   for (let i = 0; i <= deneme; i++) {
     try {
       const yanit = await fetch(url, { headers: { "user-agent": TARAYICI, "accept-language": "tr,en;q=0.8", accept: "text/html,application/xhtml+xml,*/*;q=0.8" }, signal: AbortSignal.timeout(sure) });
       if (!yanit.ok) throw new Error(`HTTP ${yanit.status}`);
-      return await yanit.text();
+      return metneCevir(new Uint8Array(await yanit.arrayBuffer()), yanit.headers.get("content-type"));
     } catch (e) {
       son = e;
       if (i < deneme) await new Promise((r) => setTimeout(r, 1500 * (i + 1)));

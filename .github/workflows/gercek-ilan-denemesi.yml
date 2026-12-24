@@ -1,12 +1,12 @@
 name: Gerçek ilanlarla deneme
 
 # Toplayıcıyı veritabanına yazmadan çalıştırır ve yeni siteyi çıkan ilanlarla derler.
-# Gizli anahtar kullanmaz. Yalnızca elle ya da bu dosya değişince çalışır.
+# Gizli anahtar kullanmaz. Yalnızca elle ya da toplayıcı değişince çalışır.
 on:
   workflow_dispatch:
   push:
     branches: [gercek-urun]
-    paths: [".github/workflows/gercek-ilan-denemesi.yml"]
+    paths: [".github/workflows/gercek-ilan-denemesi.yml", "scripts/topla/**"]
 
 permissions:
   contents: read

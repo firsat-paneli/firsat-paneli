@@ -41,6 +41,19 @@ export function genisDesen(alan) {
   );
 }
 
+/** Serbest desen: üniversitenin alanındaki her içerik sayfası. Yalnızca öteki desenler boş kalınca, uzun başlıklarla kullanılır. */
+export function serbestDesen(alan) {
+  return new RegExp(`^https?:\\/\\/([a-z0-9-]+\\.)*${kacis(alan)}\\/(?=[^#]*[a-z0-9çğıöşü%]{3,})(?![^#]*\\.(pdf|docx?|xlsx?|jpe?g|png|zip)([?#]|$))[^#]+$`, "i");
+}
+
+/** Teşhis için: bağlantısı bulunamayan sayfadaki uzun başlıklı bağlantılardan örnekler. */
+export function baglantiOrnekleri(html, tabanUrl, adet = 12) {
+  const $ = cheerio.load(html);
+  return $("a[href]").toArray().map((a) => ({ metin: temiz($(a).text() || $(a).attr("title")), href: $(a).attr("href") }))
+    .filter((x) => x.metin.length >= 20).slice(0, adet)
+    .map((x) => { try { return `${x.metin.slice(0, 50)} → ${new URL(x.href, tabanUrl)}`; } catch { return x.metin.slice(0, 50); } });
+}
+
 /** Otomatik kaynaklarda (kimsenin elle ayarlamadığı) yalnızca başlığında açık bir fırsat işareti olan duyurular alınır. */
 export const OTO_FIRSAT = /başvuru|burs|staj|erasmus|mevlana|farabi|hackathon|hackaton|ideathon|datathon|yarışma|kariyer|fuar|kurs|bootcamp|sertifika|tübitak|teknofest|ünides|iş ilanı|uzmanlık programı|zirve|konferans|kongre|seminer|söyleşi|panel|atölye|çağrı|lisansüstü|yüksek lisans|doktora|araştırma görevlisi|öğrenci alım|değişim program|gençlik program|teknoloji|girişim/i;
 export const OTO_ALAKASIZ = /sınav (programı|takvimi|salon|yerleri|tarihleri)|final|bütünleme|ara sınav|vize|mazeret|ders (programı|kayıt)|kayıt yenileme|lojman|parola|şifre|çalışma saatleri|müsabaka|maç|anket|af kanunu|tez (teslim|savunma)|yatay geçiş sonuç|kesin kayıt|kayıt hakkı kazanan|danışman|yemekhane|menü|ulaşım|servis|kapanış|tatil|bakım|kesinti|seçim|başarıyla tamamlandı|ziyaret|tebrik/i;
@@ -85,6 +98,7 @@ export function otomatikKaynak(u) {
     erasmusOkulaOzel: true,
     desen: ilanDeseni(u.alan),
     genisDesen: genisDesen(u.alan),
-    sinir: 6,
+    serbestDesen: serbestDesen(u.alan),
+    sinir: 10,
   };
 }

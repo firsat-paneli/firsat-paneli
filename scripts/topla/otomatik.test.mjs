@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ilanDeseni, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
+import { baglantiOrnekleri, ilanDeseni, listeSayfasiBul, otomatikKaynak, serbestDesen, universiteListesi } from "./otomatik.mjs";
 import { genelListe } from "./genel.mjs";
 
 test("üniversite listesi: tekrar yok, alanlar geçerli", () => {
@@ -67,4 +67,14 @@ test("geniş desen ve otomatik başlık süzgeci", async () => {
   assert.ok(!fir("2026-2027 Güz Dönemi Final Sınav Programları"));
   assert.ok(!fir("Kütüphane Güncel Çalışma Saatleri"));
   assert.ok(!fir("Lojman Başvuruları"));
+});
+
+test("serbest desen: aynı alandaki içerik sayfası uyar; dosya, ana sayfa ve başka site uymaz", () => {
+  const d = serbestDesen("ornek.edu.tr");
+  assert.ok(d.test("https://www.ornek.edu.tr/tr/bahar-donemi-basvurulari"));
+  assert.ok(d.test("https://oidb.ornek.edu.tr/Sayfa.aspx?id=1234"));
+  for (const u of ["https://www.ornek.edu.tr/", "https://www.ornek.edu.tr/tr/", "https://www.ornek.edu.tr/a/ilan.pdf", "https://baska.edu.tr/tr/basvuru"]) assert.ok(!d.test(u), u);
+});
+test("bağlantı örnekleri kısa menü adlarını atlar", () => {
+  assert.deepEqual(baglantiOrnekleri('<a href="/a">Menü</a><a href="/b">Burs başvuruları başladı 2027</a>', "https://x.edu.tr/"), ["Burs başvuruları başladı 2027 → https://x.edu.tr/b"]);
 });

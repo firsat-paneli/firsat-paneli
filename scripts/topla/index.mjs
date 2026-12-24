@@ -11,7 +11,7 @@ import { detayAyristir, listeAyristir, sayfaGetir } from "./banu.mjs";
 import { GENEL_BASLIK, baslikTemizle, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
-import { OTO_ALAKASIZ, OTO_FIRSAT, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
+import { OTO_ALAKASIZ, OTO_FIRSAT, baglantiOrnekleri, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
 import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, turkiyeMi } from "./kural.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
 import { istemci, kaydet } from "./kaydet.mjs";
@@ -141,6 +141,9 @@ async function main() {
         };
         liste = topla(kaynak.desen);
         if (liste.length < 2) liste = topla(kaynak.genisDesen);
+        // Adresinden anlaşılmıyorsa: duyuru sayfasındaki uzun başlıklı bağlantılar (menü bağlantıları kısadır)
+        if (liste.length < 2) liste = topla(kaynak.serbestDesen).filter((o) => o.baslik.length >= 25);
+        if (AYRINTI && liste.length < 2) yaz(`  · bağlantı örnekleri: ${baglantiOrnekleri(listeHtml ?? html, listeUrl ?? url).join(" ¦ ") || "yok (sayfa tarayıcıda çiziliyor olabilir)"}`);
         if (AYRINTI) yaz(`  · liste: ${listeUrl ?? "(bulunamadı, ana sayfa)"} · ${liste.length} ilan bağlantısı`);
       } else {
         liste = kaynak.tip === "genel"
@@ -155,7 +158,10 @@ async function main() {
     let alinan = 0;
     // Numaralı adreslerde (…-101448) büyük numara daha yeni ilandır: önce onlara bakılır
     if (kaynak.siralama === "numara") liste.sort((x, y) => Number(/-(\d+)\/?$/.exec(y.url)?.[1] ?? 0) - Number(/-(\d+)\/?$/.exec(x.url)?.[1] ?? 0));
-    for (const oge of liste.slice(0, kaynak.sinir ?? SINIR)) {
+    // Sınır yalnızca açılan ilan sayfalarını sayar: menü bağlantıları ve ilgisiz başlıklar yer kaplamaz
+    let incelenen = 0, sayfaHatasi = 0;
+    for (const oge of liste) {
+      if (incelenen >= (kaynak.sinir ?? SINIR)) break;
       if (adresler.has(oge.url)) { ele("tekrar (adres)", oge.baslik); continue; }
       if (oge.kapandi) { ele("başvurular kapandı", oge.baslik); continue; }
       if (oge.yayin && gunFarki(bugun, oge.yayin) > EN_ESKI_GUN) { ele("eski", oge.baslik); continue; }
@@ -163,6 +169,7 @@ async function main() {
       if (GENEL_BASLIK.test(oge.baslik.trim())) { ele("liste sayfası başlığı", oge.baslik); continue; }
       if (ALAKASIZ_BASLIK.test(oge.baslik.toLocaleLowerCase("tr"))) { ele("ilgisiz (başlık)", oge.baslik); continue; }
       if (kaynak.otomatik && (oge.baslik.length < 12 || OTO_ALAKASIZ.test(oge.baslik) || !OTO_FIRSAT.test(oge.baslik))) { ele("fırsat değil (başlık)", oge.baslik); continue; }
+      incelenen++;
       let d;
       try {
         if (kaynak.tip === "genel") {
@@ -185,8 +192,10 @@ async function main() {
         }
       } catch (e) {
         yaz(`  ! ${oge.baslik}: ${e.message}`);
+        if (++sayfaHatasi >= 4) { yaz("  ! art arda hata, kaynak bırakıldı"); break; }
         continue;
       }
+      sayfaHatasi = 0;
       await bekle(400);
       if (d.yayin && gunFarki(bugun, d.yayin) > EN_ESKI_GUN) { ele("eski (detay)", d.baslik); continue; }
       if (!kaynak.hepsiIlgili && !ilgiliMi(d.baslik, d.metin)) { ele("ilgisiz (detay)", d.baslik); continue; }
@@ -210,6 +219,7 @@ async function main() {
       adresler.add(oge.url);
       satirlar.push(satir);
       alinan++;
+      if (AYRINTI && !satir.son_basvuru_tarihi) for (const m of d.metin.matchAll(/[^\n]{0,90}\d{1,2}\s*(?:[./-]\s*\d{1,2}\s*[./-]\s*\d{4}|(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık))[^\n]{0,60}/gi)) yaz(`    ? ${m[0].trim()}`);
       yaz(`  + [${satir.tur}] ${satir.baslik} · son: ${satir.son_basvuru_tarihi ?? "Belirsiz"} · gün: ${satir.etkinlik_tarihi ?? "-"}${AYRINTI ? ` · ${d.url}` : ""}`);
     }
     yaz(`✓ ${kaynak.ad}: ${liste.length} duyuru, ${alinan} fırsat`);
