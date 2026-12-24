@@ -78,9 +78,10 @@ export async function devamdanTarih({ baslik, metin, baglantilar, url, yayin }, 
       const icerik = aday.tur === "sayfa" ? await sayfaMetni(aday.url, baslik) : await belgeGetir(aday);
       const tarih = icerik && belgedenTarih(icerik, yayin);
       if (tarih) {
-        // Tarihin geçtiği yer denetim için günlüğe yazılır
-        const yer = tarihleriBul(icerik, yayin).find((t) => t.iso === tarih.son_basvuru_tarihi)?.konum ?? 0;
-        return { ...tarih, kaynak: aday.url, cumle: icerik.slice(Math.max(0, yer - 160), yer + 60).replace(/\s+/g, " ").trim() };
+        // Tarihin geçtiği yerler denetim için günlüğe yazılır
+        const cumle = tarihleriBul(icerik, yayin).filter((t) => t.iso === tarih.son_basvuru_tarihi).slice(0, 4)
+          .map((t) => icerik.slice(Math.max(0, t.konum - 130), t.konum + 90).replace(/\s+/g, " ").trim()).join(" // ");
+        return { ...tarih, kaynak: aday.url, cumle };
       }
     } catch { /* okunamayan ek: ilan tarihsiz kalır */ }
   }
