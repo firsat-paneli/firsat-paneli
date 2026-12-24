@@ -84,6 +84,7 @@ function satirYap(kaynak, d, k, yz) {
 function guncelMi(s, yayin, kaynak) {
   if (s.son_basvuru_tarihi) return s.son_basvuru_tarihi >= bugun;
   if (s.etkinlik_tarihi) return s.etkinlik_tarihi >= bugun;
+  if (kaynak.kartSart) return true; // kartta "başvuruya açık" yazıyor
   if (s.tur === "etkinlik") return false; // günü bilinmeyen etkinlik geçmiş olabilir: gösterme
   if (kaynak.tarihZorunlu) return false; // haber ağırlıklı kaynak: tarihi olmayan duyuru fırsat sayılmaz
   if (!yayin) return kaynak.tip !== "genel"; // genel sitelerde yayın tarihi de yoksa güncelliği bilinemez: gösterme
