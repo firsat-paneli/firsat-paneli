@@ -145,3 +145,13 @@ test("etkinlik günü, kurs bitişi ve sayfa tarihi son başvuru sayılmaz", () 
   assert.equal(r("Ön kayıt duyurusu\nSon Güncelleme : 23.12.2026 09:51:35").son_basvuru_tarihi, null);
   assert.equal(r("Başvuru Başlangıç Tarihi: 21 Aralık 2026\nBaşvuru Bitiş Tarihi: 29 Ocak 2027").son_basvuru_tarihi, "2027-01-29");
 });
+
+test("şart cümlesindeki ve kesin kayıt satırındaki tarih son başvuru sayılmaz, tablodaki aralık okunur", () => {
+  const t = (m) => tarihleriSinifla(m, "2026-12-20");
+  assert.equal(t("Her ne sebeple olursa olsun 09.12.2026 tarihinden önce ilişiği kesilenlerin son gün işlemleri").son_basvuru_tarihi, null);
+  assert.equal(t("Yedek Kontenjan Kesin Kayıt Tarihi 28.01.2027 01.02.2027 mesai bitimine kadar.").son_basvuru_tarihi, null);
+  const tablo = t("ÖN KAYIT (BAŞVURU) 28.12.2026 08.01.2027 mesai bitimine kadar. KESİN KAYIT 20.01.2027 26.01.2027");
+  assert.equal(tablo.basvuru_baslangic_tarihi, "2026-12-28");
+  assert.equal(tablo.son_basvuru_tarihi, "2027-01-08");
+  assert.equal(t("Başvurular 15.01.2027 tarihinden önce başvuru sistemine yüklenmelidir, son gün 14.01.2027").son_basvuru_tarihi !== null, true);
+});

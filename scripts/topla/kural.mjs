@@ -93,6 +93,17 @@ export function tarihleriSinifla(metin, yayin) {
     // Proje bitişi gibi uzak tarihler ve metinde anılan eski kanun/karar tarihleri başvuru takvimi değildir
     const gunFarki = yayin ? (Date.parse(d.iso) - Date.parse(yayin)) / 86_400_000 : 0;
     if (gunFarki > 300 || gunFarki < -120) continue;
+    const once = t.slice(Math.max(0, d.konum - 60), d.konum);
+    // "09.12.2026 tarihinden önce ilişiği kesilenler": başvuru takvimi değil, şarttır
+    if (/^\S+(\s+\S+\s+\d{4})?\s+tarihinden\s+(önce|sonra)/.test(sonra) && !/başvur|kayıt/.test(sonra)) continue;
+    // Takvim tablosundaki kesin kayıt satırı (yan yana iki tarih olabilir) son başvuru değildir
+    if (/(?<!başvuru ve )kesin kayıt(lar)?( tarih\S*)?\s*:?\s*(\d{1,2}[./]\d{1,2}[./]\d{4}\s+)?$/.test(once)) continue;
+    // Tabloda çizgisiz aralık: "Başvuru  28.12.2026  08.01.2027"
+    const cift = t.slice(d.konum).match(/^\d{1,2}[./]\d{1,2}[./]\d{4}\s+(\d{1,2})[./](\d{1,2})[./](\d{4})/);
+    if (cift && /(başvuru|ön kayıt)[^\n.\d]{0,25}\s*$/.test(once)) {
+      const bitisi = `${cift[3]}-${cift[2].padStart(2, "0")}-${cift[1].padStart(2, "0")}`;
+      if (bitisi > d.iso) { bas ??= d.iso; son ??= bitisi; continue; }
+    }
     // "Etkinlik tarihi 19–20 Aralık", "3-4 Mart tarihlerinde düzenlenecek konferans": etkinliğin günüdür
     const basi = d.konum - (d.aralikSonu ? 1 : 0); // aralığın ikinci günü de aralığın başındaki etikete bakar
     const etkinlikGunu = /(?<!başvuru ve )(etkinlik|yarışma|sınav|eğitim|kurs|konferans|kongre|final)\S*\s+(tarih|gün)\S*\s*:?\s*$/.test(t.slice(Math.max(0, basi - 30), basi))
