@@ -89,10 +89,11 @@ export function tarihleriSinifla(metin, yayin) {
     const c = baglam(t, d.konum);
     const sonra = devami(t, d.konum, 75);
     if (d.iso === son || d.iso === bas) continue;
+    if (/(yayın\S*|eklenme|güncelle\S*|oluşturulma) tarihi?\s*:?\s*$/.test(t.slice(Math.max(0, d.konum - 30), d.konum))) continue; // sayfanın kendi tarihi
     // Proje bitişi gibi uzak tarihler ve metinde anılan eski kanun/karar tarihleri başvuru takvimi değildir
     const gunFarki = yayin ? (Date.parse(d.iso) - Date.parse(yayin)) / 86_400_000 : 0;
     if (gunFarki > 300 || gunFarki < -120) continue;
-    if (/bitiş|son tarih|son (katılım|teslim|kayıt)( tarihi| günü)?\s*:?\s*$|başlay(acak( olup| ve)?|ıp),?\s*$/.test(t.slice(Math.max(0, d.konum - 25), d.konum))) { son ??= d.iso; continue; }
+    if (/(?<!proje\S* )bitiş|son tarih|son (katılım|teslim|kayıt)( tarihi| günü)?\s*:?\s*$|başlay(acak( olup| ve)?|ıp),?\s*$/.test(t.slice(Math.max(0, d.konum - 25), d.konum))) { son ??= d.iso; continue; }
     // "… tarihleri arasında" ile verilen aralığın neyin aralığı olduğu cümlenin daha uzak yerinde yazabilir
     const acikAralik = d.bitis && /tarihler\S*\s+aras/.test(t.slice(d.konum, d.bitis + 25));
     const yakinOnce = t.slice(Math.max(0, d.konum - (acikAralik ? 130 : 45)), d.konum).replace(acikAralik ? /^.*([.!?]\s|\n)/s : /^$/, "");
@@ -102,6 +103,7 @@ export function tarihleriSinifla(metin, yayin) {
     if (d.aralikSonu) continue; // aralığın ikinci günü: ilk günü sınav/etkinlik olarak değerlendirilir
     if (/^\S+\s+\S+(\s+\d{4})?\s*(tarihi(nde)?)?\s*(saat)?\s*(\d{1,2}[:.]\d{2})?\s*['’]?\s*([dt][ea])?\s*(itibar\S+)?\s*(sona er|bitecek|biter|son bulacak)/.test(sonra)) { son ??= d.iso; continue; }
     if (/^\S+\s+\S+(\s+\d{4})?\s*(tarihi(nde)?)?\s*(saat)?\s*(\d{1,2}[:.]\d{2})?\s*['’]?\s*([dt][ea])?\s*(itibar\S+)?\s*(başlayacak|başlar|başlamıştır|başladı|açılacak|açıldı)/.test(sonra)) { bas ??= d.iso; continue; }
+    if (/kadar\s+(devam|sür)/.test(sonra) && !/başvur|kayıt/.test(c)) continue; // "25 Aralık'a kadar devam edecek kamp"
     if (/(tarihine|saatine|gününe)? ?kadar|uzatıl/.test(sonra) || /son başvuru|son gün/.test(sonra.split("\n")[0]) || /son başvuru|son gün/.test(t.slice(Math.max(0, d.konum - 90), d.konum))) {
       // "14 Aralık olan son başvuru tarihi 29 Aralık'a uzatıldı": uzatma cümlesinde yeni (sonraki) tarih geçerli
       if (/uzatıl/.test(t) && !/uzatıl/.test(sonra.slice(0, 45))) { const yeni = tarihler.find((x) => x.konum > d.konum && /uzatıl/.test(t.slice(x.konum, x.konum + 45))); if (yeni) { son = yeni.iso; continue; } }
@@ -158,7 +160,7 @@ export function yerBul(metin) {
   return m ? m[1].trim() : null;
 }
 
-const BASVURU_SITESI = /forms\.gle|docs\.google\.com\/forms|forms\.(office|cloud\.microsoft)|turnaportal|t3kys\.com|kariyerkapisi|(\/\/|\.)basvuru\.|basvuru\.[a-z-]+\.edu\.tr|(\/\/|\.)(ubys|obs|ebs)\.|\/oibs\/|\/apply\b|(\/\/|\.)apply\.|apply\.|turkiye\.gov\.tr|uidb-pbs/i;
+const BASVURU_SITESI = /forms\.gle|docs\.google\.com\/forms|forms\.(office|cloud\.microsoft)|turnaportal|t3kys\.com|kariyerkapisi|\/\/[a-z-]*(basvuru|bursu?)[a-z-]*\.|(\/\/|\.)(ubys|obs|ebs)\.|\/oibs\/|\/apply\b|(\/\/|\.)apply\.|apply\.|turkiye\.gov\.tr|uidb-pbs/i;
 const BASVURU_DEGIL = /\.(pdf|docx?|xlsx?|jpe?g|png|zip|rar)(\?|$)|kılavuz|kilavuz|yönerge|yonerge|ücret|ucret|dilekçe|dilekce|formlar|mailto:|facebook\.com|twitter\.com|\/\/x\.com|linkedin\.com|whatsapp|t\.me\//i;
 
 /**
@@ -193,7 +195,7 @@ export function kuralIleAyristir({ baslik, metin, yayin, baglantilar = [], kayna
 }
 
 const IL = ["adana", "adıyaman", "afyon", "ağrı", "aksaray", "amasya", "ankara", "antalya", "ardahan", "artvin", "aydın", "balıkesir", "bandırma", "bartın", "batman", "bayburt", "bilecik", "bingöl", "bitlis", "bolu", "burdur", "bursa", "çanakkale", "çankırı", "çorum", "denizli", "diyarbakır", "düzce", "edirne", "elazığ", "erzincan", "erzurum", "eskişehir", "gaziantep", "giresun", "gümüşhane", "hakkari", "hatay", "ığdır", "isparta", "istanbul", "izmir", "kahramanmaraş", "karabük", "karaman", "kars", "kastamonu", "kayseri", "kilis", "kırıkkale", "kırklareli", "kırşehir", "kocaeli", "konya", "kütahya", "malatya", "manisa", "mardin", "mersin", "muğla", "muş", "nevşehir", "niğde", "ordu", "osmaniye", "rize", "sakarya", "samsun", "siirt", "sinop", "sivas", "şanlıurfa", "şırnak", "tekirdağ", "tokat", "trabzon", "tunceli", "uşak", "van", "yalova", "yozgat", "zonguldak"];
-const TURKIYE = new RegExp(`türkiye|turkey|türk|t\\.c\\.|üniversitesi|tübitak|teknofest|gençlik ve spor|bakanlığı|belediye|(?<![a-zçğıöşü])(${IL.join("|")})`); // il adı kelime başında olmalı ("prize" ≠ Rize)
+const TURKIYE = new RegExp(`türkiye|turkey|türk(?!çe)|t\\.c\\.|üniversitesi|tübitak|teknofest|gençlik ve spor|bakanlığı|belediye|(?<![a-zçğıöşü])(${IL.join("|")})`); // il adı kelime başında olmalı ("prize" ≠ Rize)
 
 /** İlan Türkiye'de / Türkiye'den bir kurumca mı düzenleniyor? (Başlıkta Türkçe harf, metinde Türkiye, il ya da kurum adı.) */
 export function turkiyeMi(baslik, metin) {

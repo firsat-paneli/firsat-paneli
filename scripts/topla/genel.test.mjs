@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adrestenTarih, genelDetay, genelListe, ingilizceyiCevir, yayinTarihi, baslikSec, baslikTemizle } from "./genel.mjs";
+import { aciklamaMetni, adrestenTarih, genelDetay, genelListe, ingilizceyiCevir, yayinTarihi, baslikSec, baslikTemizle } from "./genel.mjs";
 import { kuralIleAyristir } from "./kural.mjs";
 
 test("yayın tarihi biçimleri", () => {
@@ -214,4 +214,10 @@ test("kartta etiket ya da kopuk yıl olan başlık sayfadakiyle düzeltilir", ()
   assert.equal(baslikSec("Yeni Şubat 2027 Dönemi Türkçe Kursu", "Şubat 2027 Dönemi Türkçe Kursu"), "Şubat 2027 Dönemi Türkçe Kursu");
   assert.equal(baslikSec("-2027 Akademik Yılı Lisansüstü İlanı", "2026-2027 Akademik Yılı Lisansüstü İlanı"), "2026-2027 Akademik Yılı Lisansüstü İlanı");
   assert.equal(baslikTemizle("Yemek Bursu Duyurusu 3 Gün Önce 5"), "Yemek Bursu Duyurusu");
+});
+
+test("birim adı ilan başlığı sayılmaz, açıklamadan düğme satırları atılır", () => {
+  const html = `<body><h2>LİSANSÜSTÜ EĞİTİM ENSTİTÜSÜ</h2><h1>Lisansüstü Eğitim Enstitüsü 2026-2027 Bahar Yarıyılı Öğrenci Alım İlanı</h1><p>Başvurular 31 Aralık 2026 tarihine kadar enstitünün çevrim içi sisteminden yapılır.</p></body>`;
+  assert.match(genelDetay(html, "https://a.edu.tr/d/1", "Lisansüstü Eğitim Enstitüsü 2026-2027 Bahar Yarıyılı Öğrenci Alım İlanı").baslik, /Öğrenci Alım İlanı/);
+  assert.equal(aciklamaMetni("Kış Okulu\n24 Aralık 2026\n+\n-\nYazdır\n547 görüntülenme\nProgram ücretsizdir.", "Kış Okulu"), "Program ücretsizdir.");
 });

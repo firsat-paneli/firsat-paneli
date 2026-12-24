@@ -8,7 +8,7 @@
 import { appendFileSync, writeFileSync } from "node:fs";
 import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
 import { DOGRULAMA, detayAyristir, listeAyristir, sayfaGetir, tarayiciylaGetir } from "./banu.mjs";
-import { GENEL_BASLIK, baslikSec, baslikTemizle, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
+import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
 import { OTO_ALAKASIZ, OTO_FIRSAT, baglantiOrnekleri, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
@@ -49,7 +49,8 @@ function turSec(kaynak, tur) {
 
 function satirYap(kaynak, d, k, yz) {
   const sec = (alan) => (yz && yz[alan] != null ? yz[alan] : k[alan] ?? null);
-  const aciklama = yz?.aciklama || (d.metin ? d.metin.slice(0, 320).replace(/\s+\S*$/, "") + (d.metin.length > 320 ? "…" : "") : null);
+  const metin = d.aciklama || d.metin;
+  const aciklama = yz?.aciklama || (metin ? (metin.length > 320 ? `${metin.slice(0, 320).replace(/\s+\S*$/, "")}…` : metin) : null);
   const satir = {
     baslik: d.baslik,
     tur: turSec(kaynak, yz?.tur ?? k.tur),
@@ -194,7 +195,8 @@ async function main() {
           const kart = oge.ozet && oge.ozet !== oge.baslik ? oge.ozet : "";
           const metin = [kart, detay.baslikBulundu ? detay.metin : ""].filter(Boolean).join("\n");
           if (!detay.baslikBulundu) ele("ilan başlığı sayfada yok, yalnızca kart metni kullanılıyor", oge.baslik);
-          d = { ...oge, baslik, metin: ingilizceyiCevir(metin), baglantilar: detay.baslikBulundu ? detay.baglantilar : [], yayin: oge.yayin ?? detay.yayin };
+          const sayfaMetni = detay.baslikBulundu ? aciklamaMetni(detay.metin, baslik) : "";
+          d = { ...oge, baslik, metin: ingilizceyiCevir(metin), aciklama: sayfaMetni.length >= 60 ? sayfaMetni : aciklamaMetni(metin, baslik), baglantilar: detay.baslikBulundu ? detay.baglantilar : [], yayin: oge.yayin ?? detay.yayin };
         } else {
           const detay = detayAyristir(await getir(oge.url), oge.url, oge.baslik);
           d = { ...oge, baslik: baslikTemizle(detay.baslik || oge.baslik), metin: detay.metin || oge.ozet, baglantilar: detay.baglantilar };
@@ -210,7 +212,7 @@ async function main() {
       if (!kaynak.hepsiIlgili && !ilgiliMi(d.baslik, d.metin)) { ele("ilgisiz (detay)", d.baslik); continue; }
       if (kaynak.yalnizTurkiye && !turkiyeMi(d.baslik, d.metin)) { ele("yurt dışı", d.baslik); continue; }
       // Yılı yazılmamış tarihler ("4 Ocak") yayın tarihine, o da yoksa bugüne göre tamamlanır
-      const girdi = { baslik: d.baslik, metin: d.metin, yayin: d.yayin ?? bugun, baglantilar: d.baglantilar, kaynakId: kaynak.id, kaynakAd: kaynak.ad, sehir: kaynak.sehir, universite: kaynak.universite };
+      const girdi = { baslik: d.baslik, metin: d.metin, yayin: d.yayin && d.yayin <= bugun ? d.yayin : bugun, baglantilar: d.baglantilar, kaynakId: kaynak.id, kaynakAd: kaynak.ad, sehir: kaynak.sehir, universite: kaynak.universite };
       const k = kuralIleAyristir(girdi);
       let yz = null;
       if (yzAcik()) {

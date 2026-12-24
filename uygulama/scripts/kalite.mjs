@@ -14,7 +14,7 @@ const GIZLE = [
   soz("gerçekleştirildi", "düzenlendi", "tamamlandı", "sona erdi", "imzalandı", "sunuldu", "yetişiyor", "ödül aldı", "ödül kazandı", "buluşturdu", "tamamladı", "paylaşıldı", "başarısı", "konuk editör.*", "iş birliği adımları", "program daha eklendi", "madalya", "ödülle döndü", "ödül$", "ödül töreni.*", "ele alındı", "(?:bir|iki|üç|dört|beş) ödül", "önemli artış.*"),
   soz("(?:personel|eğitim alma|ders verme) hareketlili.*"),
   soz("ikamet izni.*", "pre-college.*", "lise (?:öğrencileri|kış okulu|yaz okulu).*"),
-  soz("(?:kamu |sıra tahsisli )konut.*", "azami (?:öğrenim )?süre.*", "azami öğrenim.*", "dönem sonu proje sergisi", "öğrenciler(?:in)?den .* girişimi"),
+  soz("(?:kamu |sıra tahsisli )konut.*", "konut başvuru.*", "yönetmeliğ.*", "patent başvurularında.*", "dikkat çeken yükseliş", "azami (?:öğrenim )?süre.*", "azami öğrenim.*", "dönem sonu proje sergisi", "öğrenciler(?:in)?den .* girişimi"),
   // Akademisyen ve şirketlere yönelik araştırma çağrıları
   soz("era4health.*", "[iı]ra-sme.*", "ikili [iİi]̇?ş ?birliği.*", "adep", "uluslararası ortak çağrı.*", "ortak uluslararası çağrı.*", "22(?:32|47)(?:-[abd])?(?: ve 2232-b)? program.*", "uluslararası araştırmacı.*"),
   soz("üniversitemiz$", "bir ilk", "için uluslararası proje$", "öğrencilerimiz (?:\\p{L}+[’'](?:de|da|te|ta) )?düzenlenen.*", "banka hesap.*"),

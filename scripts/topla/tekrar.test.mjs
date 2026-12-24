@@ -91,3 +91,10 @@ test("başlıktaki gün konu sayılmaz", () => {
   assert.ok(ayniIlanMi(s("2027 Yılı Ulusal Staj Programı Başvuruları Uzatıldı", "adu", "2027-01-11"), s("Ulusal Staj Programı Başvuru Süresi 11 Ocak 2027’de Sona Eriyor", "afsu", "2027-01-11")));
   assert.ok(ayniIlanMi(s("30 Yıllık İz” Ulusal Kısa Film Yarışması", "erbakan", "2027-02-10"), s("\"Kayıt: 28 Şubat - 30 Yıllık İz\" Ulusal Kısa Film Yarışması Duyurusu", "kku", null)));
 });
+
+test("okulun kendi işlemi başka okulunkiyle birleşmez", () => {
+  const a = (baslik, kurum) => s(baslik, kurum, null, { tur: "duyuru", kurum });
+  assert.ok(!ayniIlanMi(a("Sağlık Bilimleri Enstitüsü 2026-2027 Bahar Yarıyılı Öğrenci Alımı", "Giresun Üniversitesi"), a("Sağlık Bilimleri Enstitüsü 2026-2027 Bahar Dönemi Başvuru Duyurusu", "Acıbadem Üniversitesi")));
+  assert.ok(!ayniIlanMi(a("2026-2027 Bahar Dönemi Yatay Geçiş Başvuruları!", "Esenyurt Üniversitesi"), a("7592 Sayılı Af Kanunu Kapsamında Yatay Geçiş Başvuruları", "Uludağ Üniversitesi")));
+  assert.ok(ayniIlanMi(a("2026 Yılı 1416 Yurt Dışı Lisansüstü Eğitim Bursu Başvuruları", "A Üniversitesi"), a("1416 Bursları Başvuruları Başladı", "B Üniversitesi")));
+});

@@ -60,6 +60,17 @@ export function baslikTemizle(b) {
   return buyukHarfDuzelt(t);
 }
 
+/** Metindeki düğme ve sayaç satırları: "Yazdır", "A A", "547 görüntülenme", "Yayınlanma Tarihi: …". */
+const GURULTU = /^([+\-–|•\s]*|a|a a|a[+-]|geri( dön)?|görüntüle|yazdır|paylaş|ekler|duyuru|haber|etkinlik|menüyü kapat|\d+|(\d+\s*)?(görüntülen|okun|gösterim)\S*( sayısı)?\s*:?\s*\d*|((ilk )?yayın\S*|eklenme|güncelle(n)?me|oluşturulma) tarihi?\s*:?.{0,40}|(son )?güncelleme\s*:.{0,40})$/i;
+
+/** Kullanıcıya gösterilecek açıklama metni: gürültü satırları ve baştaki başlık tekrarı atılır. */
+export function aciklamaMetni(metin, baslik) {
+  const b = katla(baslik);
+  const satirlar = metin.split("\n").filter((s) => !GURULTU.test(s.trim()));
+  while (satirlar.length && (katla(satirlar[0]) === b || yayinTarihi(satirlar[0]) && satirlar[0].length < 35)) satirlar.shift();
+  return satirlar.join("\n");
+}
+
 /** Kart başlığı ile sayfadaki başlıktan doğrusunu seçer: kartta özet karışmış ya da sözcük ortasında kesilmiş olabilir. */
 export function baslikSec(kart, sayfa) {
   const k = kart.toLocaleLowerCase("tr"), s = sayfa.toLocaleLowerCase("tr");
@@ -199,11 +210,16 @@ const YUMUSAK_KENAR = /^(paylaş ?:?|duyurular|haberler|etkinlikler|ilanlar)$/i;
 
 const katla = (s) => (s ?? "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/[^a-z0-9]/g, "");
 
+/** Tek başına birim adı ("Lisansüstü Eğitim Enstitüsü"): ilan başlığı değildir. */
+const BIRIM_ADI = /^[\p{L}\s.&-]{3,70}(enstitüsü|fakültesi|yüksekokulu|merkezi|müdürlüğü|başkanlığı|koordinatörlüğü|bölümü|üniversitesi|ofisi)$/iu;
+
 /** İki başlık aynı ilanı mı anlatıyor? (Türkçe harfler katlanarak; biri ötekini içeriyorsa da olur.) */
 function benzerMi(a, b) {
   const x = katla(a), y = katla(b);
   if (x.length < 6 || y.length < 6) return false;
-  return x === y || x.includes(y) || y.includes(x);
+  if (x === y) return true;
+  if (BIRIM_ADI.test(temiz(a)) || BIRIM_ADI.test(temiz(b))) return false;
+  return x.includes(y) || y.includes(x);
 }
 
 export const BELGE = /\.(pdf|docx?|xlsx?|pptx?|zip|rar)(\?|$)/i;

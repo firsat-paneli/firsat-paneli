@@ -74,6 +74,10 @@ function tarihUyumlu(a, b) {
   return Math.abs(Date.parse(a) - Date.parse(b)) <= 3 * 86_400_000;
 }
 
+/** Okulun kendi işlemi olan konular: başka kurumun aynı başlıklı ilanı ayrı ilandır (ulusal burslar hariç). */
+const OKULUN_ISLEMI = /lisansüstü|yüksek lisans|doktora|enstitüsü|yatay geçiş|dikey geçiş|çift ?ana ?dal|yan ?dal|yemek bursu|kısmi zamanlı|özel öğrenci|erasmus|tömer|iş ?kur/i;
+const ULUSAL = /1416|ylsy|tübitak|yök |teknofest|mundus/i;
+
 /** İki ilan aynı fırsatı mı anlatıyor? */
 export function ayniIlanMi(x, y) {
   if (x.kaynak_url && x.kaynak_url === y.kaynak_url) return true;
@@ -83,7 +87,11 @@ export function ayniIlanMi(x, y) {
   const anilan = anilanUniversite(x.baslik);
   const ayniUniversite = !!anilan && anilan === anilanUniversite(y.baslik);
   // Üniversiteye özgü ilan türleri: farklı kurumun ilanı farklı fırsattır
-  if (!ayniUniversite && ["erasmus", "yukseklisans", "kadro"].includes(x.tur ?? y.tur) && x.kurum && y.kurum && x.kurum !== y.kurum) return false;
+  if (!ayniUniversite && x.kurum && y.kurum && x.kurum !== y.kurum) {
+    const turler = ["erasmus", "yukseklisans", "kadro"];
+    if (turler.includes(x.tur) && turler.includes(y.tur) || turler.includes(x.tur ?? y.tur)) return false;
+    if ([x, y].some((s) => OKULUN_ISLEMI.test(s.baslik)) && ![x, y].some((s) => ULUSAL.test(s.baslik))) return false;
+  }
   const a = x._anahtar ?? konuAnahtari(x.baslik), b = y._anahtar ?? konuAnahtari(y.baslik);
   if (a.size < 2 || b.size < 2) return false;
   // Sayılar (1416, 2205, sınav sıra no) iki tarafta da varsa aynı olmalı
