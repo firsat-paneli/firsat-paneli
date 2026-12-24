@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adrestenTarih, genelDetay, genelListe, ingilizceyiCevir, yayinTarihi } from "./genel.mjs";
+import { adrestenTarih, genelDetay, genelListe, ingilizceyiCevir, yayinTarihi, baslikSec, baslikTemizle } from "./genel.mjs";
 import { kuralIleAyristir } from "./kural.mjs";
 
 test("yayın tarihi biçimleri", () => {
@@ -178,4 +178,14 @@ test("baslikTemizle: başlığa karışan özet, tarih, sayaç ve BÜYÜK harf",
   assert.ok(GENEL_BASLIK.test("Burs Duyuruları"));
   assert.ok(GENEL_BASLIK.test("Tüm Haberler"));
   assert.ok(!GENEL_BASLIK.test("1416 Bursları 2026 Başvuruları Hakkında"));
+});
+
+test("kart başlığı ile sayfa başlığından doğrusu seçilir", () => {
+  assert.equal(baslikSec("Kariyer Paneli Üniversitemiz topluluğu tarafından 25 Aralık günü düzenlenecek", "Kariyer Paneli"), "Kariyer Paneli");
+  assert.equal(baslikSec("Fen Bilimleri Enstitüsü 2026-2027 Lisansüstü Öğrenci Alım İlan", "Fen Bilimleri Enstitüsü 2026-2027 Lisansüstü Öğrenci Alım İlanları"), "Fen Bilimleri Enstitüsü 2026-2027 Lisansüstü Öğrenci Alım İlanları");
+  assert.equal(baslikSec("Burs başvuruları başladı", "Ornek Üniversitesi"), "Burs başvuruları başladı");
+});
+test("başlığın başındaki birim adı ve tarih atılır", () => {
+  assert.equal(baslikTemizle("ÖĞRENCİ 17.12.2026 DevFest Bursa, 19 Aralık'ta"), "DevFest Bursa, 19 Aralık'ta");
+  assert.equal(baslikTemizle("Çift Anadal Başvuruları 22-12-2026"), "Çift Anadal Başvuruları");
 });

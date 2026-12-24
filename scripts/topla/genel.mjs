@@ -16,7 +16,7 @@ function aralikliMetin($, e) {
 
 const BAS_TARIH = /^(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?\s+\d{4}|[A-Za-zÇĞİÖŞÜçğıöşü]{3}\.?\s*\d{1,2}\s*\d{4})\s*/;
 // Sondaki tarih; ardından görüntülenme/yorum sayısı gelebilir: "… 01 Aralık 2026 239", "… 11 Aralık, 2026"
-const SON_TARIH = /\s*[-–|·,]?\s*(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?,?\s+\d{4})(\s+\d{1,2}:\d{2})?(\s+\d{1,6})?$/;
+const SON_TARIH = /\s*[-–|·,]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?,?\s+\d{4})(\s+\d{1,2}:\d{2})?(\s+\d{1,6})?$/;
 // Liste kartında başlığın arkasına özet eklenmişse, başlığın bittiği yerdeki tipik son sözcükler
 const BASLIK_SONU = /^(.{15,140}(?<=\s)(başladı|başlıyor|başlamıştır|başlamaktadır|açıldı|açılmıştır|uzatıldı|devam ediyor|duyurusu|duyuru|hakkında|ilanı|ilanları|programı|programları|başvuruları|bursu|bursları|yarışması|çağrısı|yapılacak|düzenleniyor|düzenlenecek)[!.]?)\s+(?=[A-ZÇĞİÖŞÜ0-9])/i;
 const OZEL_AD = new Map(["ingilizce", "almanca", "fransızca", "türkçe", "arapça", "rusça", "erasmus", "türkiye", "avrupa", "farabi", "mevlana"].map((k) => [k, k.charAt(0).toLocaleUpperCase("tr") + k.slice(1)]));
@@ -40,8 +40,8 @@ export function buyukHarfDuzelt(t) {
 
 /** Kart başlığından tarih, sayaç, özet ve "devamı" gibi ekleri ayıklar. */
 export function baslikTemizle(b) {
-  let t = temiz(b);
-  t = t.replace(BAS_TARIH, "");
+  let t = temiz(b.replace(/[\u200b-\u200d\ufeff]/g, ""));
+  t = t.replace(/^(öğrenc[iİ]|genel|akadem[iİ]k|[iİ]dar[iİ]|duyuru)\s+(?=\d{1,2}[./]\d{1,2}[./]\d{4}\s)/i, "").replace(BAS_TARIH, "");
   t = t.replace(/^\d{1,2}\s+(oca|şub|mar|nis|may|haz|tem|ağu|eyl|eki|kas|ara)[a-zçğıöşü]*\.?\s+(?=[A-ZÇĞİÖŞÜ0-9])/i, ""); // "14 Ara. Umre…"
   t = t.replace(/\s*(detaylı bilgi için tıklayınız|devamını oku|devamı|incele|görüntüle)\.?$/i, "");
   t = t.replace(SON_TARIH, "");
@@ -58,6 +58,17 @@ export function baslikTemizle(b) {
   }
   t = t.replace(/\s*(\.\.\.|…)$/, "").replace(/\s+[!]$/, "!").trim();
   return buyukHarfDuzelt(t);
+}
+
+/** Kart başlığı ile sayfadaki başlıktan doğrusunu seçer: kartta özet karışmış ya da sözcük ortasında kesilmiş olabilir. */
+export function baslikSec(kart, sayfa) {
+  const k = kart.toLocaleLowerCase("tr"), s = sayfa.toLocaleLowerCase("tr");
+  if (sayfa.length >= 12 && sayfa.length <= 160 && k !== s) {
+    if (k.startsWith(s)) return sayfa; // kart = başlık + özet
+    if (kart.length >= 30 && s.startsWith(k) && /^\p{L}/u.test(sayfa.slice(kart.length))) return sayfa; // kart kesik
+  }
+  if (kart.length >= 10 && !/(\.\.\.|…)$/.test(kart)) return kart;
+  return sayfa || kart;
 }
 
 /** Bir ilan değil, sitenin kategori/liste sayfası başlığı mı? ("Burs Duyuruları", "Tüm Haberler") */

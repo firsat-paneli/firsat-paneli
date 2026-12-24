@@ -10,10 +10,11 @@ const soz = (...desenler) => new RegExp(`(?<![\\p{L}\\d])(?:${desenler.join("|")
 // Öğrenciye açık bir fırsat olmayan duyurular: personel işleri, sonuçlar, haberler, idari işlemler
 const GIZLE = [
   soz("akademik teşvik.*", "yayın teşvik.*", "öğretim üyesi.*", "kurum içi öğretim.*", "sözleşmeli.*", "personel alım.*"),
-  soz("sonu[cç](?:u|ları|lar)(?:-?\\d{4})?", "katılımcı listeler?i", "asil ve yedek.*"),
-  soz("gerçekleştirildi", "düzenlendi", "tamamlandı", "sona erdi", "imzalandı", "sunuldu", "yetişiyor", "ödül aldı", "ödül kazandı", "(?:bir|iki|üç|dört|beş) ödül", "önemli artış.*"),
+  soz("sonu[cç](?:u|ları|lar)(?:-?\\d{4})?", "katılımcı listeler?i", "asil ve yedek.*", "değerlendirme tablosu.*", "ön değerlendirme.*"),
+  soz("gerçekleştirildi", "düzenlendi", "tamamlandı", "sona erdi", "imzalandı", "sunuldu", "yetişiyor", "ödül aldı", "ödül kazandı", "buluşturdu", "tamamladı", "paylaşıldı", "başarısı", "konuk editör.*", "iş birliği adımları", "program daha eklendi", "altın.*madalya", "madalya", "ödülle döndü", "ödül", "ödül töreni.*", "(?:bir|iki|üç|dört|beş) ödül", "önemli artış.*"),
   soz("(?:personel|eğitim alma|ders verme) hareketlili.*"),
   soz("ikamet izni.*", "pre-college.*", "lise (?:öğrencileri|kış okulu|yaz okulu).*"),
+  soz("(?:kamu |sıra tahsisli )konut.*", "azami (?:öğrenim )?süre.*", "azami öğrenim.*", "dönem sonu proje sergisi", "öğrenciler(?:in)?den .* girişimi"),
   soz("tübitak (?:1001|1002|3005|3501|4004|4005|4007|4008).*"),
 ];
 
@@ -33,7 +34,7 @@ const TURLER = [
 const DELIL_ISTER = new Set(["kadro", "yukseklisans", "burs"]);
 
 // Üniversitenin yalnızca kendi öğrencisine açık işlemleri
-const OKULA_OZEL = soz("kurum ?içi yatay geçiş.*", "yemek bursu.*", "kısmi zamanlı.*", "çift ?anadal.*", "yandal.*", "sosyal transkript.*", ".*yüksekokulumuz.*", ".*fakültemiz.*", ".*öğrencilerimiz.*");
+const OKULA_OZEL = soz("kurum ?içi yatay geçiş.*", "yemek bursu.*", "kısmi zamanlı.*", "tez döneminde.*", "çift ?anadal.*", "yandal.*", "sosyal transkript.*", ".*yüksekokulumuz.*", ".*fakültemiz.*", ".*öğrencilerimiz.*");
 const HERKESE_ACIK_ERASMUS = soz("ka152", "gençlik değişimi", "mundus", "ka154");
 
 const okullar = JSON.parse(readFileSync(new URL("../src/lib/universiteler.json", import.meta.url), "utf8")).map((u) => u.ad);
@@ -109,8 +110,10 @@ export function kaliteDuzelt(s, bugun) {
     if (bulunan) y.tur = bulunan;
     else if (DELIL_ISTER.has(s.tur) && !(s.tur === "kadro" && /araştırma görevlisi|öğretim (?:elemanı|görevlisi)/.test(b))) y.tur = "duyuru";
   }
-  // Bir yıldan uzak "son başvuru" neredeyse her zaman projenin bitiş tarihidir
-  if (s.son_basvuru_tarihi && Date.parse(s.son_basvuru_tarihi) - Date.parse(bugun) > 400 * 86_400_000) y.son_basvuru_tarihi = null;
+  // On aydan uzak "son başvuru" neredeyse her zaman projenin bitiş tarihidir
+  if (s.son_basvuru_tarihi && Date.parse(s.son_basvuru_tarihi) - Date.parse(bugun) > 300 * 86_400_000) y.son_basvuru_tarihi = null;
+  // Başvurusu süren ilanda geçmiş "etkinlik günü" sayfanın yayın ya da menü tarihidir
+  if (y.son_basvuru_tarihi >= bugun && s.etkinlik_tarihi < bugun) y.etkinlik_tarihi = null;
   if (HERKESE_ACIK_ERASMUS.test(b)) y.universite = "tumu";
   if (y.universite === "tumu" || !y.universite) {
     const okul = okulu(s);

@@ -24,7 +24,22 @@ export function tarihleriBul(metin, yayin) {
   const bulunan = [];
   const yayinYili = yayin ? Number(yayin.slice(0, 4)) : null;
   const yayinAy = yayin ? Number(yayin.slice(5, 7)) : null;
-  const yilTamamla = (ay) => (yayinYili ? (yayinAy && ay < yayinAy - 2 ? yayinYili + 1 : yayinYili) : null);
+  // Yılsız tarih en çok 5 ay ileriye tamamlanır: aralıkta yazılmış "8 Haziran" gelecek yaz değil, geçmiş yazdır
+  const yilTamamla = (ay) => {
+    if (!yayinYili) return null;
+    if (!yayinAy || ay >= yayinAy - 2) return yayinYili;
+    return ay + 12 - yayinAy <= 5 ? yayinYili + 1 : null;
+  };
+
+  // 28 Aralık 2026 - 8 Ocak 2027 / 04.01.2027 - 22.01.2027 / "04.01.2027 ve 22.01.2027 tarihleri arasında"
+  const sozlu = new RegExp(`(\\d{1,2})\\s+(${AY_DESEN})\\s+(\\d{4})[^\\n\\d]{0,15}?(?:[-–—]|ile|ve)[^\\n\\d]{0,15}?(\\d{1,2})\\s+(${AY_DESEN})\\s+(\\d{4})(\\s+tarih\\S*\\s+aras)?`, "g");
+  const sayili = /(\d{1,2})[./](\d{1,2})[./](\d{4})[^\n\d]{0,15}?(?:[-–—]|ile|ve)[^\n\d]{0,15}?(\d{1,2})[./](\d{1,2})[./](\d{4})(\s+tarih\S*\s+aras)?/g;
+  for (const [desen, ayNo] of [[sozlu, (a) => AYLAR.indexOf(a) + 1], [sayili, Number]]) for (const m of t.matchAll(desen)) {
+    const bas = isoYap(m[1], ayNo(m[2]), m[3]), son = isoYap(m[4], ayNo(m[5]), m[6]);
+    if (!bas || !son || bas >= son || (/\d\s*\D*\sve\s/.test(m[0]) && !m[7])) continue; // "ve" yalnızca "… tarihleri arasında" ile aralıktır
+    bulunan.push({ iso: bas, konum: m.index, bitis: m.index + m[0].length, aralikBasi: true }, { iso: son, konum: m.index + 1, bitis: m.index + m[0].length, aralikSonu: true });
+  }
+  const araliktaMi = (i) => bulunan.some((b) => b.bitis && i >= b.konum - 1 && i < b.bitis);
 
   // 28 Ekim - 1 Kasım 2026
   for (const m of t.matchAll(new RegExp(`(\\d{1,2})\\s+(${AY_DESEN})\\s*[-–]\\s*(\\d{1,2})\\s+(${AY_DESEN})\\s+(\\d{4})`, "g"))) {
@@ -41,12 +56,13 @@ export function tarihleriBul(metin, yayin) {
   // 11 Şubat 2027 / 18 Aralık
   for (const m of t.matchAll(new RegExp(`(?<![\\d-–])(\\d{1,2})\\s+(${AY_DESEN})(?:\\s+(\\d{4}))?`, "g"))) {
     const ay = AYLAR.indexOf(m[2]) + 1, yil = m[3] ? Number(m[3]) : yilTamamla(ay);
-    if (!yil) continue;
+    if (!yil || araliktaMi(m.index)) continue;
     if (bulunan.some((b) => Math.abs(b.konum - m.index) < 12 && (b.aralikBasi || b.aralikSonu))) continue;
     bulunan.push({ iso: isoYap(m[1], ay, yil), konum: m.index });
   }
   // 11.02.2027
   for (const m of t.matchAll(/(\d{1,2})[./](\d{1,2})[./](\d{4})/g)) {
+    if (araliktaMi(m.index)) continue;
     bulunan.push({ iso: isoYap(m[1], m[2], m[3]), konum: m.index });
   }
   return bulunan.filter((b) => b.iso).sort((a, b) => a.konum - b.konum);

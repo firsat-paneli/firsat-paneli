@@ -8,7 +8,7 @@
 import { appendFileSync, writeFileSync } from "node:fs";
 import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
 import { detayAyristir, listeAyristir, sayfaGetir } from "./banu.mjs";
-import { GENEL_BASLIK, baslikTemizle, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
+import { GENEL_BASLIK, baslikSec, baslikTemizle, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
 import { OTO_ALAKASIZ, OTO_FIRSAT, baglantiOrnekleri, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
@@ -143,7 +143,7 @@ async function main() {
         if (liste.length < 2) liste = topla(kaynak.genisDesen);
         // Adresinden anlaşılmıyorsa: duyuru sayfasındaki uzun başlıklı bağlantılar (menü bağlantıları kısadır)
         if (liste.length < 2) liste = topla(kaynak.serbestDesen).filter((o) => o.baslik.length >= 25);
-        if (AYRINTI && liste.length < 2) yaz(`  · bağlantı örnekleri: ${baglantiOrnekleri(listeHtml ?? html, listeUrl ?? url).join(" ¦ ") || "yok (sayfa tarayıcıda çiziliyor olabilir)"}`);
+        if (AYRINTI && liste.length < 2) yaz(`  · bağlantı örnekleri: ${baglantiOrnekleri(listeHtml ?? html, listeUrl ?? url).join(" ¦ ") || `yok (${html.length} harf: ${html.replace(/\s+/g, " ").slice(0, 500)})`}`);
         if (AYRINTI) yaz(`  · liste: ${listeUrl ?? "(bulunamadı, ana sayfa)"} · ${liste.length} ilan bağlantısı`);
       } else {
         liste = kaynak.tip === "genel"
@@ -179,7 +179,7 @@ async function main() {
           // Listedeki başlık genellikle daha düzgündür; kısaltılmışsa sayfadakini kullan
           // Listede özet karışmış başlık temizlenince kısa kalmışsa ve sayfadaki başlık onunla başlıyorsa sayfadakini kullan
           const sayfadaki = detay.baslikBulundu ? baslikTemizle(detay.baslik) : "";
-          const baslik = oge.baslik.length >= 10 && !/(\.\.\.|…)$/.test(oge.baslik) ? oge.baslik : sayfadaki || baslikTemizle(detay.baslik) || oge.baslik;
+          const baslik = baslikSec(oge.baslik, sayfadaki || (oge.baslik.length < 10 ? baslikTemizle(detay.baslik) : ""));
           // Liste kartındaki metin (ör. "Son başvuru 20 Aralık") ilanın kendisine aittir, önce o okunur.
           // İlan başlığı sayfada bulunamadıysa sayfa metnine güvenilmez: kenar çubuğundaki başka ilanların tarihleri olabilir.
           const kart = oge.ozet && oge.ozet !== oge.baslik ? oge.ozet : "";

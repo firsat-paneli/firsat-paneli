@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ilgiliMi, kuralIleAyristir, tarihleriBul, turBul } from "./kural.mjs";
+import { ilgiliMi, kuralIleAyristir, tarihleriBul, tarihleriSinifla, turBul } from "./kural.mjs";
 
 test("son başvuru: 'tarihine kadar'", () => {
   const r = kuralIleAyristir({ baslik: "ÜNİDES 8. Dönem Başvuruları Başladı", yayin: "2026-12-18",
@@ -102,4 +102,15 @@ test("yalnızca Türkiye: yurt dışı hackathonlar elenir", async () => {
   assert.equal(turkiyeMi("TechEx Global London Hackathon 2027", "Hybrid event in London"), false);
   assert.equal(turkiyeMi("Arbiter Hacks V1", "Online, open worldwide. Prize pool 7,800 USD."), false);
   assert.equal(turkiyeMi("Cosmo Hacks 2026", "Online olarak düzenlenen uluslararası öğrenci hackathonu"), false);
+});
+
+test("yazıyla ve rakamla tarih aralığı: ilk gün başlangıç, son gün son başvuru", () => {
+  const b = (m) => { const r = tarihleriSinifla(m, "2026-12-17"); return [r.basvuru_baslangic_tarihi, r.son_basvuru_tarihi]; };
+  assert.deepEqual(b("Adayların 28 Aralık 2026-08 Ocak 2027 tarihleri arasında başvuru yapması gerekir."), ["2026-12-28", "2027-01-08"]);
+  assert.deepEqual(b("Başvuru tarihleri: 15.12.2026 – 22.02.2027, saat 17.30"), ["2026-12-15", "2027-02-22"]);
+  assert.deepEqual(b("Talep başvuruları 04.01.2027 ve 22.01.2027 tarihleri arasında yapılacaktır."), ["2027-01-04", "2027-01-22"]);
+});
+test("yılı yazılmamış uzak tarih gelecek yıla atılmaz", () => {
+  assert.deepEqual(tarihleriBul("Başvurular 8 Haziran'da başlıyor", "2026-12-24"), []);
+  assert.equal(tarihleriBul("Son başvuru 4 Ocak", "2026-12-24")[0].iso, "2027-01-04");
 });
