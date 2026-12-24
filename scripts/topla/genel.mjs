@@ -56,7 +56,7 @@ export function baslikTemizle(b) {
     const bas = BASLIK_SONU.exec(t);
     if (bas && bas[1].length >= 25) t = bas[1];
   }
-  t = t.replace(/\s*(\.\.\.|…)$/, "").replace(/\s+[!]$/, "!").trim();
+  t = t.replace(/\s*(\.\.\.|…)$/, "").replace(/(?<=yarışması)\s+başvuru aşaması$/i, "").replace(/\s+[!]$/, "!").trim();
   return buyukHarfDuzelt(t);
 }
 
@@ -64,7 +64,7 @@ export function baslikTemizle(b) {
 export function baslikSec(kart, sayfa) {
   const k = kart.toLocaleLowerCase("tr"), s = sayfa.toLocaleLowerCase("tr");
   if (sayfa.length >= 12 && sayfa.length <= 160 && k !== s) {
-    if (k.startsWith(s)) return sayfa; // kart = başlık + özet
+    if (k.startsWith(s) && sayfa.length >= 20) return sayfa; // kart = başlık + özet
     if (kart.length >= 30 && s.startsWith(k) && /^\p{L}/u.test(sayfa.slice(kart.length))) return sayfa; // kart kesik
   }
   if (kart.length >= 10 && !/(\.\.\.|…)$/.test(kart)) return kart;

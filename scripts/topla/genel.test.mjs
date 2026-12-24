@@ -181,7 +181,7 @@ test("baslikTemizle: başlığa karışan özet, tarih, sayaç ve BÜYÜK harf",
 });
 
 test("kart başlığı ile sayfa başlığından doğrusu seçilir", () => {
-  assert.equal(baslikSec("Kariyer Paneli Üniversitemiz topluluğu tarafından 25 Aralık günü düzenlenecek", "Kariyer Paneli"), "Kariyer Paneli");
+  assert.equal(baslikSec("Kariyer ve İletişim Paneli Üniversitemiz topluluğu tarafından 25 Aralık günü düzenlenecek", "Kariyer ve İletişim Paneli"), "Kariyer ve İletişim Paneli");
   assert.equal(baslikSec("Fen Bilimleri Enstitüsü 2026-2027 Lisansüstü Öğrenci Alım İlan", "Fen Bilimleri Enstitüsü 2026-2027 Lisansüstü Öğrenci Alım İlanları"), "Fen Bilimleri Enstitüsü 2026-2027 Lisansüstü Öğrenci Alım İlanları");
   assert.equal(baslikSec("Burs başvuruları başladı", "Ornek Üniversitesi"), "Burs başvuruları başladı");
 });

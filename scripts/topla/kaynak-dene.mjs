@@ -32,7 +32,7 @@ async function main() {
       const robots = await sayfaGetir(`${u.origin}/robots.txt`, { deneme: 0, sure: 10_000 }).catch(() => "");
       if (robotsKapaliMi(robots, u.pathname)) { console.log("robots.txt bu sayfayı kapatıyor"); continue; }
       const html = await sayfaGetir(url, { deneme: 0, sure: 15_000 });
-      const ornekler = baglantiOrnekleri(html, url, 40);
+      const ornekler = baglantiOrnekleri(html, url, 400).filter((o) => /duyuru|haber|burs|başvuru|çağrı/i.test(o)).slice(0, 25);
       console.log(`${html.length} harf, ${ornekler.length} uzun bağlantı`);
       for (const o of ornekler) console.log(`  ${o}`);
     } catch (e) { console.log(`✗ ${e.message}`); }

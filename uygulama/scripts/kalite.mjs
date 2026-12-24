@@ -15,6 +15,9 @@ const GIZLE = [
   soz("(?:personel|eğitim alma|ders verme) hareketlili.*"),
   soz("ikamet izni.*", "pre-college.*", "lise (?:öğrencileri|kış okulu|yaz okulu).*"),
   soz("(?:kamu |sıra tahsisli )konut.*", "azami (?:öğrenim )?süre.*", "azami öğrenim.*", "dönem sonu proje sergisi", "öğrenciler(?:in)?den .* girişimi"),
+  // Akademisyen ve şirketlere yönelik araştırma çağrıları
+  soz("era4health.*", "ira-sme.*", "ikili [iİi]̇?ş ?birliği.*", "adep", "uluslararası ortak çağrı.*", "ortak uluslararası çağrı.*", "22(?:32|47)(?:-[abd])?(?: ve 2232-b)? program.*", "uluslararası araştırmacı.*"),
+  soz("üniversitemiz$", "bir ilk", "için uluslararası proje$", "banka hesap.*"),
   soz("tübitak (?:1001|1002|3005|3501|4004|4005|4007|4008).*"),
 ];
 
