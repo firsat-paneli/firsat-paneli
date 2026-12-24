@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: "Fırsat Radarı",
   webDir: "out",
   backgroundColor: "#F5F7FB",
-  plugins: { LocalNotifications: { iconColor: "#2F5BEA" } },
+  plugins: { LocalNotifications: { smallIcon: "ic_stat_radar", iconColor: "#2F5BEA" } },
 };
 
 export default config;

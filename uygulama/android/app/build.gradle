@@ -14,8 +14,9 @@ android {
         applicationId "com.firsatradari.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // Play her yüklemede daha büyük bir sürüm kodu ister; yayın akışı bunu otomatik verir
+        versionCode((System.getenv("SURUM_KODU") ?: "1") as Integer)
+        versionName(System.getenv("SURUM_ADI") ?: "1.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -23,8 +24,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        yayin {
+            if (System.getenv("IMZA_YOLU")) {
+                storeFile file(System.getenv("IMZA_YOLU"))
+                storePassword System.getenv("IMZA_SIFRESI")
+                keyAlias "firsatradari"
+                keyPassword System.getenv("IMZA_SIFRESI")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv("IMZA_YOLU")) signingConfig signingConfigs.yayin
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

@@ -7,6 +7,7 @@ import { SonTarihKutusu } from "@/components/detay/SonTarihKutusu";
 import { UygunlukKutusu } from "@/components/detay/UygunlukKutusu";
 import { DetayEylemleri } from "@/components/detay/DetayEylemleri";
 import { TurEtiketi } from "@/components/tasarim/tur";
+import { hataBildirAdresi } from "@/lib/bildirim";
 import { useDepo, useHazir } from "@/lib/depo";
 import { konumYazisi, tarihYaz } from "@/lib/yardimcilar";
 import { KURUM_TIPI_ETIKET, SEVIYE_ETIKET } from "@/lib/seviye";
@@ -29,6 +30,7 @@ export function FirsatDetayi({ firsat: f }: { firsat: Firsat }) {
   const siniflar = f.uygun_siniflar.length ? f.uygun_siniflar.map((n) => `${n}.`).join(", ").replace(/, ([^,]*)$/, " ve $1") + " sınıf" : "Herkes";
   const dil = !f.dil_sarti_dil ? "Yok" : `${f.dil_sarti_dil} (seviye: ${f.dil_sarti_seviye ?? "Belirsiz"})`;
   const konum = konumYazisi(f);
+  const hataAdresi = hataBildirAdresi(f);
   return (
     <>
       <div className="flex items-center justify-between">
@@ -65,6 +67,9 @@ export function FirsatDetayi({ firsat: f }: { firsat: Firsat }) {
       </section>
       <p className="mt-5 text-xs text-[var(--soluk)]">
         {[f.kaynak_id && `Kaynak: ${f.kaynak_id}`, f.son_kontrol_tarihi && `Son kontrol: ${tarihYaz(f.son_kontrol_tarihi)}`].filter(Boolean).join(" · ")}
+        <span className="mt-1 block">Bilgiler kaynaktan otomatik alınır. Başvurmadan önce resmî sayfadan doğrula.
+          {hataAdresi && <> <a href={hataAdresi} target="_blank" rel="noopener noreferrer" className="font-medium text-[var(--vurgu)] underline-offset-2 hover:underline">Hata bildir</a></>}
+        </span>
       </p>
       <div className="cam-bar fixed inset-x-0 bottom-0 z-30 border-t border-white/70 px-4 pt-3 pb-[calc(12px+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] md:static md:mt-8 md:rounded-[20px] md:border md:p-3 md:shadow-[0_10px_30px_-14px_rgba(15,23,42,0.3)]">
         <div className="mx-auto flex max-w-[760px] gap-3">

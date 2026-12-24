@@ -29,7 +29,8 @@ egitim kurs kursu sertifika etkinlik etkinligi seminer konferans webinar kariyer
 ogretim uyesi elemani gorevlisi gorevli arastirma tesvik odenegi universite
 `.split(/\s+/).filter(Boolean));
 // Gövdelenmiş halleri de (ör. "uluslararasi" -> "uluslarara") karşılaştırmaya girsin
-const genelMi = (k) => GENEL_KONU.has(k) || [...GENEL_KONU].some((g) => govde(g) === k);
+const GENEL_GOVDE = new Set([...GENEL_KONU].map(govde));
+const genelMi = (k) => GENEL_KONU.has(k) || GENEL_GOVDE.has(k);
 
 /** Türkçe harfleri ve şapkalı harfleri düzleştirip sözcüklere ayırır. */
 function sozcukler(s) {

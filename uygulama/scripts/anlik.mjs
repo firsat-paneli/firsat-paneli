@@ -4,7 +4,8 @@
 //   OZEL_STAJ_GIZLE=1                         -> şirketlerin staj/iş ilanlarını yayına alma (İŞKUR izni netleşene kadar)
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { ayniIlanMi, puan } from "../../scripts/topla/tekrar.mjs";
+import { ayniIlanMi, konuAnahtari, puan } from "../../scripts/topla/tekrar.mjs";
+import { kaliteDuzelt } from "./kalite.mjs";
 
 /** Yayına çıkan alanlar. Listede olmayan hiçbir sütun (ör. yz_ham) dosyaya girmez. */
 export const ALANLAR = ["id", "baslik", "tur", "kurum", "aciklama", "detay_linki", "basvuru_linki", "son_basvuru_tarihi",
@@ -17,21 +18,26 @@ const TARIH = ["son_basvuru_tarihi", "basvuru_baslangic_tarihi", "etkinlik_tarih
 const gunOnce = (bugun, n) => new Date(Date.parse(bugun) - n * 86_400_000).toISOString().slice(0, 10);
 const guvenliAdres = (u) => typeof u === "string" && /^https?:\/\//i.test(u);
 
+/** İşvereni belli olmayan staj da şirket stajı sayılır: gizleme açıkken yalnızca kamu olduğu bilinenler kalır. */
+const kamuStajiMi = (s) => (s.kurum_tipi ? ["kamu", "devlet_universitesi"].includes(s.kurum_tipi)
+  : /ulusal staj|bakanlığı|başkanlığı|belediye|tübitak|merkez bankası|genel müdürlüğü|erasmus/.test(`${s.baslik} ${s.kurum ?? ""}`.toLocaleLowerCase("tr")));
+
 /** Saf dönüşüm: ham satırlar -> yayınlanacak ilanlar. */
 export function yayinaHazirla(satirlar, { bugun, ozelStajGizle = false }) {
   const sinir = gunOnce(bugun, 14); // süresi yeni geçenler arşiv filtresi için 14 gün kalır
-  const uygun = satirlar.filter((s) => {
-    if (!s.id || !s.baslik || !guvenliAdres(s.detay_linki)) return false;
+  const uygun = satirlar.map((s) => (s.id && s.baslik ? kaliteDuzelt(s, bugun) : null)).filter((s) => {
+    if (!s || !guvenliAdres(s.detay_linki)) return false;
     if (s.yz_ilgili === false) return false;
     if (s.son_basvuru_tarihi && s.son_basvuru_tarihi < sinir) return false;
     if (!s.son_basvuru_tarihi && s.etkinlik_tarihi && s.etkinlik_tarihi < sinir) return false;
-    if (ozelStajGizle && s.tur === "staj" && s.kurum_tipi === "ozel_sektor") return false;
+    if (ozelStajGizle && s.tur === "staj" && !kamuStajiMi(s)) return false;
     return true;
   });
   // Farklı kaynaklardan gelen aynı ilanın en bilgili olanı kalır. Süresi geçen kopya, açık ilanı elemesin.
   const bitti = (s) => !!s.son_basvuru_tarihi && s.son_basvuru_tarihi < bugun;
-  const sirali = [...uygun].sort((a, b) => Number(bitti(a)) - Number(bitti(b)) || puan(b) - puan(a) || String(a.id).localeCompare(String(b.id)));
+  const sirali = uygun.map((s) => ({ ...s })).sort((a, b) => Number(bitti(a)) - Number(bitti(b)) || puan(b) - puan(a) || String(a.id).localeCompare(String(b.id)));
   const kalan = [];
+  for (const s of sirali) s._anahtar = konuAnahtari(s.baslik); // karşılaştırmada her seferinde hesaplanmasın
   for (const s of sirali) if (!kalan.some((k) => ayniIlanMi(k, s) || ayniAdres(k, s))) kalan.push(s);
   return kalan.map(sadelestir).sort((a, b) => String(a.id).localeCompare(String(b.id)));
 }

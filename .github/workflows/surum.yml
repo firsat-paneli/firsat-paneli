@@ -1,0 +1,72 @@
+name: Google Play paketi
+
+# Google Play'e yüklenecek imzalı paketi (AAB) üretir. Yalnızca elle çalışır.
+# Gerekenler (Settings > Secrets and variables > Actions):
+#   Variables: SITE_ADRESI, SUPABASE_ACIK_ANAHTAR
+#   Secrets:   SUPABASE_URL, IMZA_DOSYASI (anahtar deposunun base64 hâli), IMZA_SIFRESI
+# İmza anahtarı bir kez şöyle üretilir ve depoya asla konmaz (takma ad: firsatradari):
+#   keytool -genkeypair -v -keystore firsat-radari.jks -alias firsatradari -keyalg RSA -keysize 4096 -validity 10000
+on:
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: "Görünen sürüm adı (ör. 1.0.0)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  paket:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: uygulama
+    steps:
+      - name: Ayarlar tamam mı?
+        working-directory: .
+        env:
+          SITE: ${{ vars.SITE_ADRESI }}
+          IMZA: ${{ secrets.IMZA_DOSYASI }}
+        run: |
+          [ -n "$SITE" ] || { echo "::error::SITE_ADRESI boş: uygulama güncel ilanları indiremez"; exit 1; }
+          [ -n "$IMZA" ] || { echo "::error::IMZA_DOSYASI boş"; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: uygulama/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - name: İlanlar ve site
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANAHTAR: ${{ vars.SUPABASE_ACIK_ANAHTAR }}
+          OZEL_STAJ_GIZLE: ${{ vars.OZEL_STAJ_GIZLE }}
+          EN_AZ_ILAN: "20"
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_ADRESI }}
+          NEXT_PUBLIC_BILDIRIM_ADRESI: ${{ vars.BILDIRIM_ADRESI }}
+        run: npm run veri && npm run build && npm run android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: İmzalı paket
+        env:
+          IMZA_DOSYASI: ${{ secrets.IMZA_DOSYASI }}
+          IMZA_SIFRESI: ${{ secrets.IMZA_SIFRESI }}
+          SURUM_KODU: ${{ github.run_number }}
+          SURUM_ADI: ${{ inputs.surum }}
+        run: |
+          echo "$IMZA_DOSYASI" | base64 -d > "$RUNNER_TEMP/imza.jks"
+          cd android
+          IMZA_YOLU="$RUNNER_TEMP/imza.jks" ./gradlew --no-daemon bundleRelease
+          rm -f "$RUNNER_TEMP/imza.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firsat-radari-play-paketi
+          path: uygulama/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14

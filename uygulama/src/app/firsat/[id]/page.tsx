@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const f = await bul(params);
   if (!f) return { title: "Fırsat bulunamadı" };
   const description = [f.kurum, f.son_basvuru_tarihi ? `Son başvuru: ${tarihYaz(f.son_basvuru_tarihi)}` : null, f.yz_ozet ?? f.aciklama].filter(Boolean).join(" · ").slice(0, 200);
-  return { title: f.baslik, description, alternates: { canonical: `/firsat/${f.id}/` }, openGraph: { title: f.baslik, description, type: "article", images: ["/icon-512.png"] } };
+  return { title: f.baslik, description, alternates: { canonical: `/firsat/${f.id}/` }, openGraph: { title: f.baslik, description, type: "article", images: [{ url: "/paylasim.png", width: 1200, height: 630, alt: "Fırsat Radarı" }] } };
 }
 
 export default async function Sayfa({ params }: Props) {

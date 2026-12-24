@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { baslikDuzelt, kaliteDuzelt } from "./kalite.mjs";
+const bugun = "2026-12-24";
+const ilan = (x) => ({ otomatik: true, tur: "duyuru", universite: "tumu", kurum: "Gazi Üniversitesi", ...x });
+const dene = (x) => kaliteDuzelt(ilan(x), bugun);
+
+test("öğrenciye açık olmayan duyurular gizlenir", () => {
+  for (const baslik of ["Akademik Teşvik Ödeneği Başvuru Takvimi", "14.12.2026 Tarihli Öğretim Üyesi İlanımız", "Erasmus+ Staj Ön Değerlendirme Sonucu-2026",
+    "Kısa Film Yarışması’ndan İki Ödül", "Girişimcilik Programı SBTÜ’de Gerçekleştirildi", "Pre-College Winter 2027 (Lise Kış Okulu) Başvuruları"]) assert.equal(dene({ baslik }), null, baslik);
+});
+test("gerçek fırsatlar gizlenmez", () => {
+  for (const baslik of ["2026 Yılı 1416 Burs Başvuruları Başlamıştır", "Ulusal Staj Programı 2027", "Araştırma Görevlisi Alım İlanı", "Bursa Gezisi", "2209-A Üniversite Öğrencileri Araştırma Projeleri"]) assert.ok(dene({ baslik }), baslik);
+});
+test("tür başlıktan düzeltilir", () => {
+  assert.equal(dene({ tur: "yukseklisans", baslik: "TEKNOFEST Mavi Vatan 2027 Başvuruları Başladı!" }).tur, "yarisma");
+  assert.equal(dene({ tur: "kadro", baslik: "Umre Ödüllü Gençlik Bilgi Yarışması" }).tur, "yarisma");
+  assert.equal(dene({ tur: "burs", baslik: "Bursa Kampüs Buluşma Günü" }).tur, "etkinlik");
+  assert.equal(dene({ tur: "kadro", baslik: "Araştırma Görevlisi Alım İlanı" }).tur, "kadro");
+});
+test("elle girilen ilana ve yapay zekânın türüne karışılmaz", () => {
+  assert.equal(dene({ otomatik: false, tur: "burs", baslik: "Akademik Teşvik" }).tur, "burs");
+  assert.equal(dene({ yz_islendi: "2026-12-20", tur: "burs", baslik: "Yarışma Destek Programı" }).tur, "burs");
+});
+test("başlık listeden bulaşan parçalardan temizlenir", () => {
+  assert.equal(baslikDuzelt("Yemek Bursu Duyurusu 3 Gün Önce 5"), "Yemek Bursu Duyurusu");
+  assert.equal(baslikDuzelt("A1 Kursu Ön Kayıt Duyurusu 18.12.2026 00:00 tomer.mu.edu.tr"), "A1 Kursu Ön Kayıt Duyurusu");
+  assert.equal(baslikDuzelt("30 Yıllık İz” Ulusal Kısa Film Yarışması"), "“30 Yıllık İz” Ulusal Kısa Film Yarışması");
+  assert.equal(baslikDuzelt("Sosyal Bilimler Enstitüsü 2026-2027 Bahar Yarıyılı Lisansüstü Programlara Öğrenc", "Sosyal Bilimler Enstitüsü 2026-2027 Bahar Yarıyılı Lisansüstü Programlara Öğrenci Alımı. Başvurular"), "Sosyal Bilimler Enstitüsü 2026-2027 Bahar Yarıyılı Lisansüstü Programlara Öğrenci Alımı");
+  assert.equal(baslikDuzelt('"Sosyal Hizmette Koruyucu ve Destekleyici Hizmet Modelleri" Paneli Iğdır Üniversitesi Sosyal Hizmet Topluluğu tarafından cuma günü düzenleniyor'), '"Sosyal Hizmette Koruyucu ve Destekleyici Hizmet Modelleri" Paneli');
+});
+test("bir yıldan uzak son tarih silinir, okulun kendi işlemi okula özel olur", () => {
+  assert.equal(dene({ baslik: "Erasmus Öğrenim Hareketliliği Başvuruları", son_basvuru_tarihi: "2028-07-31" }).son_basvuru_tarihi, null);
+  assert.equal(dene({ baslik: "Yemek Bursu Başvuruları" }).universite, "Gazi Üniversitesi");
+  assert.equal(dene({ baslik: "Bahar Yarıyılı Yatay Geçiş Başvuruları" }).universite, "tumu");
+  assert.equal(dene({ baslik: "Erasmus+ KA152 Gençlik Değişimi Katılımcı Çağrısı" }).universite, "tumu");
+});

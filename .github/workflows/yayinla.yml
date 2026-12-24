@@ -4,6 +4,7 @@ name: Siteyi yayınla
 # Çalışması için gerekenler (Settings > Secrets and variables > Actions):
 #   Variables: SITE_ADRESI (ör. https://ornek.com.tr) — boşken bu iş hiç çalışmaz
 #              SUPABASE_ACIK_ANAHTAR (Supabase'in herkese açık "publishable" anahtarı, yalnızca okuma)
+#              BILDIRIM_ADRESI (isteğe bağlı: hata ve ilan önerileri için e-posta ya da form adresi)
 #              OZEL_STAJ_GIZLE=1 (isteğe bağlı: şirket stajlarını yayına almaz)
 #   Secrets:   SUPABASE_URL, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 on:
@@ -45,6 +46,7 @@ jobs:
       - name: Derle
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_ADRESI }}
+          NEXT_PUBLIC_BILDIRIM_ADRESI: ${{ vars.BILDIRIM_ADRESI }}
         run: npm run build
       - name: Cloudflare'e yükle
         env:
