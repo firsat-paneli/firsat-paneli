@@ -211,14 +211,14 @@ const YUMUSAK_KENAR = /^(paylaş ?:?|duyurular|haberler|etkinlikler|ilanlar)$/i;
 const katla = (s) => (s ?? "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/[^a-z0-9]/g, "");
 
 /** Tek başına birim adı ("Lisansüstü Eğitim Enstitüsü"): ilan başlığı değildir. */
-const BIRIM_ADI = /^[\p{L}\s.&-]{3,70}(enstitüsü|fakültesi|yüksekokulu|merkezi|müdürlüğü|başkanlığı|koordinatörlüğü|bölümü|üniversitesi|ofisi)$/iu;
+const BIRIM_ADI = /^[\p{L}\s.&-]{3,70}(enstitüsü|fakültesi|yüksekokulu|merkezi|müdürlüğü|başkanlığı|koordinatörlüğü|bölümü|üniversitesi|ofisi)$/u;
 
 /** İki başlık aynı ilanı mı anlatıyor? (Türkçe harfler katlanarak; biri ötekini içeriyorsa da olur.) */
 function benzerMi(a, b) {
   const x = katla(a), y = katla(b);
   if (x.length < 6 || y.length < 6) return false;
   if (x === y) return true;
-  if (BIRIM_ADI.test(temiz(a)) || BIRIM_ADI.test(temiz(b))) return false;
+  if ([a, b].some((s) => BIRIM_ADI.test(temiz(s).toLocaleLowerCase("tr")))) return false;
   return x.includes(y) || y.includes(x);
 }
 

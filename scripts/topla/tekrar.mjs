@@ -46,7 +46,7 @@ function sozcukler(s) {
 /** Kaba gövdeleme: çoğul ve iyelik ekleri ("burslari" -> "burs", "programlari" -> "program"). */
 function govde(k) {
   if (/^\d+$/.test(k)) return k;
-  return k.replace(/(larinin|lerinin|lari|leri|lar|ler)$/, "").replace(/(si|su|i|u)$/, (e, _m, i, tum) => (tum.length - e.length >= 4 ? "" : e));
+  return k.replace(/(larinin|lerinin|lari|leri|lar|ler)$/, "").replace(/(si|su|i|u)$/, (e, _m, i, tum) => (tum.length - e.length >= 4 ? "" : tum.length > 4 ? e.slice(0, -1) : e)); // "bursu" -> "burs"
 }
 
 /** Başlığın konu sözcükleri (kümesi). Yıllar ve tek harfler atılır; "1416", "t3" gibi ayırt edici sayılar kalır. */
