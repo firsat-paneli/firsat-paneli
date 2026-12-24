@@ -1,0 +1,87 @@
+// Deneme APK'sını bağlı Android cihazda ya da emülatörde gerçek bir kullanıcı gibi dener.
+//   node scripts/telefon-testi.mjs app-debug.apk    (adb ve playwright-core gerekir; cihazın saatini değiştirir)
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { _android } from "playwright-core";
+
+const PAKET = "com.firsatradari.app";
+const adb = (...a) => execFileSync("adb", a, { encoding: "utf8", maxBuffer: 1 << 26 });
+const kabuk = (k) => adb("shell", k);
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+async function olana(ad, f, sure = 30_000) {
+  for (const son = Date.now() + sure; ; await bekle(1000)) {
+    const v = await Promise.resolve().then(f).catch(() => null);
+    if (v) return v;
+    if (Date.now() > son) throw new Error(`Olmadı: ${ad}`);
+  }
+}
+const onde = () => kabuk("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' || true").includes(PAKET);
+const oldu = (ad) => console.log(`OK  ${ad}`);
+
+mkdirSync("telefon-testi", { recursive: true });
+const [cihaz] = await _android.devices();
+if (!cihaz) throw new Error("Bağlı cihaz yok");
+cihaz.setDefaultTimeout(30_000);
+const cek = async (ad) => { await bekle(1200); writeFileSync(`telefon-testi/${ad}.png`, await cihaz.screenshot()); };
+const sayfaAl = async () => (await cihaz.webView({ pkg: PAKET })).page();
+
+try {
+  adb("install", "-r", process.argv[2]);
+  const ac = () => kabuk(`am start -W -n ${PAKET}/.MainActivity`);
+  ac();
+  let sayfa = await sayfaAl();
+  await sayfa.waitForSelector("text=Son tarihi yaklaşanlar");
+  oldu("uygulama açıldı");
+  await cek("1-acilis");
+
+  await sayfa.click("a[href='/firsatlar/']:visible");
+  await sayfa.waitForSelector("article");
+  const kart = sayfa.locator("article", { hasText: "TEKNOFEST Mavi Vatan" }).first();
+  await kart.getByRole("button").click();
+  await cek("2-kaydet-izin");
+  if (kabuk(`dumpsys package ${PAKET}`).includes("android.permission.POST_NOTIFICATIONS: granted=false")) {
+    await cihaz.tap({ res: "com.android.permissioncontroller:id/permission_allow_button" });
+  }
+  await olana("bildirim izni", () => kabuk(`dumpsys package ${PAKET}`).includes("android.permission.POST_NOTIFICATIONS: granted=true"));
+  oldu("bildirim izni istendi ve verildi");
+  await olana("hatırlatma kurulması", () => kabuk("dumpsys alarm").includes(`${PAKET}/com.capacitorjs.plugins.localnotifications`));
+  oldu("hatırlatma telefonun alarmına kuruldu");
+
+  await kart.locator("a").first().click();
+  await sayfa.waitForURL(/\/ilan\//);
+  await sayfa.waitForSelector("h1:has-text('TEKNOFEST')");
+  await cek("3-detay");
+  kabuk("input keyevent KEYCODE_BACK");
+  await sayfa.waitForURL(/\/firsatlar\//);
+  if (!onde()) throw new Error("Geri tuşu uygulamadan çıkardı");
+  oldu("geri tuşu listeye döndü");
+
+  kabuk(`am force-stop ${PAKET}`);
+  ac();
+  sayfa = await sayfaAl();
+  await sayfa.click("a[href='/kaydettiklerim/']:visible");
+  await sayfa.waitForSelector("text=TEKNOFEST Mavi Vatan");
+  oldu("kayıt, uygulama kapanınca kaybolmadı");
+  await cek("4-kayitlar");
+  await bekle(3000); // hatırlatmalar yeniden kurulsun
+
+  kabuk("input keyevent KEYCODE_BACK"); await bekle(1500);
+  if (onde()) { kabuk("input keyevent KEYCODE_BACK"); await bekle(1500); }
+  if (onde()) throw new Error("Geri tuşu ilk sayfada uygulamadan çıkarmadı");
+  oldu("ilk sayfada geri tuşu uygulamadan çıkardı");
+
+  adb("root"); adb("wait-for-device"); await bekle(3000);
+  kabuk("settings put global auto_time 0");
+  kabuk("date -u 010312002027.00"); // 3 Ocak 2027 15.00 İstanbul: son tarihe 7 gün kala, 10.00 geçti
+  await olana("bildirim gelmesi", () => kabuk("dumpsys notification --noredact").includes("Son 7 gün: TEKNOFEST"), 90_000);
+  oldu("uygulama kapalıyken hatırlatma bildirimi geldi");
+  kabuk("cmd statusbar expand-notifications");
+  await cek("5-bildirim");
+} catch (e) {
+  await cek("hata").catch(() => {});
+  console.log(adb("logcat", "-d", "-t", "400").split("\n").filter((s) => /Capacitor|firsatradari|AndroidRuntime/i.test(s)).slice(-60).join("\n"));
+  console.error(e);
+  process.exitCode = 1;
+} finally {
+  await cihaz.close().catch(() => {});
+}
