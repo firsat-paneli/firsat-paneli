@@ -1,5 +1,20 @@
 // BANÜ duyuru sayfalarını okur ve ayrıştırır.
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import * as cheerio from "cheerio";
+
+/** İçeriğini tarayıcıda çizen siteler için sayfayı Chrome'da açar; Chrome yoksa null. Bot denetimi olan sayfaya karışmaz. */
+export async function tarayiciylaGetir(url, { sure = 40_000 } = {}) {
+  const chrome = process.env.CHROME_YOLU ?? "google-chrome";
+  try {
+    const { stdout } = await promisify(execFile)(chrome, ["--headless=new", "--disable-gpu", "--no-sandbox", "--blink-settings=imagesEnabled=false", `--user-agent=${TARAYICI}`,
+      "--virtual-time-budget=12000", "--dump-dom", url], { timeout: sure, maxBuffer: 20_000_000 });
+    return stdout || null;
+  } catch { return null; }
+}
+
+/** Sayfa bir insan doğrulaması mı gösteriyor? Böyle siteler atlanır, denetim aşılmaya çalışılmaz. */
+export const DOGRULAMA = /<title>[^<]*(just a moment|bir dakika lütfen|attention required|güvenlik (kontrol|doğrula))/i;
 
 // Bazı üniversite siteleri tarayıcı olmayan istemcileri reddediyor (HTTP 403); kimliğimizi saklamadan tarayıcı uyumlu bir ad kullanılır.
 const TARAYICI = "Mozilla/5.0 (compatible; FirsatRadari-Toplayici/1.0; +https://github.com/firsat-paneli/firsat-paneli)";

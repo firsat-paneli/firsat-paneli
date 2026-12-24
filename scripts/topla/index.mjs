@@ -7,7 +7,7 @@
 //   --sinir 8                -> her kaynaktan en fazla kaç duyuru incelensin (varsayılan 12)
 import { appendFileSync, writeFileSync } from "node:fs";
 import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
-import { detayAyristir, listeAyristir, sayfaGetir } from "./banu.mjs";
+import { DOGRULAMA, detayAyristir, listeAyristir, sayfaGetir, tarayiciylaGetir } from "./banu.mjs";
 import { GENEL_BASLIK, baslikSec, baslikTemizle, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
@@ -104,7 +104,8 @@ async function main() {
     const cikti = [];
     const yaz = (s) => cikti.push(s);
     const ele = (neden, baslik) => { if (AYRINTI) yaz(`  - ${neden}: ${baslik}`); };
-    const getir = (url) => sayfaGetir(url, kaynak.otomatik ? { deneme: 0, sure: 12_000 } : undefined);
+    let tarayici = false; // içeriği tarayıcıda çizilen site: sayfalar Chrome ile okunur
+    const getir = async (url) => (tarayici && await tarayiciylaGetir(url)) || sayfaGetir(url, kaynak.otomatik ? { deneme: 0, sure: 12_000 } : undefined);
     if (kaynak.tip === "tubitak") {
       let ogeler;
       try { ogeler = await tubitakTopla(getir, { bugun, bekle, yaz }); } catch (e) {
@@ -127,7 +128,12 @@ async function main() {
     try {
       if (kaynak.otomatik) {
         // Ana sayfayı aç, duyuru listesini bul; bulunamazsa ana sayfadaki duyuru bağlantıları kullanılır
-        const { html, url } = await anaSayfaGetir(kaynak.ana);
+        let { html, url } = await anaSayfaGetir(kaynak.ana);
+        if (DOGRULAMA.test(html)) throw new Error("insan doğrulaması istiyor, atlandı");
+        if (!baglantiOrnekleri(html, url, 1).length) {
+          const cizilen = await tarayiciylaGetir(url);
+          if (cizilen && baglantiOrnekleri(cizilen, url, 1).length) { html = cizilen; tarayici = true; yaz("  · sayfa tarayıcıyla okundu"); }
+        }
         const listeUrl = listeSayfasiBul(html, url, kaynak.alan);
         let listeHtml = null;
         if (listeUrl) {
@@ -168,7 +174,8 @@ async function main() {
       if (basliklar.has(normal(oge.baslik))) { ele("tekrar", oge.baslik); continue; }
       if (GENEL_BASLIK.test(oge.baslik.trim())) { ele("liste sayfası başlığı", oge.baslik); continue; }
       if (ALAKASIZ_BASLIK.test(oge.baslik.toLocaleLowerCase("tr"))) { ele("ilgisiz (başlık)", oge.baslik); continue; }
-      if (kaynak.otomatik && (oge.baslik.length < 12 || OTO_ALAKASIZ.test(oge.baslik) || !OTO_FIRSAT.test(oge.baslik))) { ele("fırsat değil (başlık)", oge.baslik); continue; }
+      if (kaynak.kartSart && !kaynak.kartSart.test(`${oge.baslik} ${oge.ozet}`)) { ele("başvuruya açık değil (kart)", oge.baslik); continue; }
+      if ((kaynak.otomatik || kaynak.baslikSuz) && (oge.baslik.length < 12 || OTO_ALAKASIZ.test(oge.baslik) || !OTO_FIRSAT.test(oge.baslik))) { ele("fırsat değil (başlık)", oge.baslik); continue; }
       incelenen++;
       let d;
       try {

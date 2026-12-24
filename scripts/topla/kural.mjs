@@ -83,7 +83,7 @@ export function tarihleriSinifla(metin, yayin) {
     if (d.iso === son || d.iso === bas) continue;
     if (/bitiş|son tarih/.test(t.slice(Math.max(0, d.konum - 15), d.konum))) { son ??= d.iso; continue; }
     const yakinOnce = t.slice(Math.max(0, d.konum - 45), d.konum);
-    const basvuruAraligi = /başvuru|müracaat|ön kayıt/.test(yakinOnce + sonra.slice(0, 40)) && !/kesin kayıt|ders kayıt|kayıt yenileme/.test(yakinOnce);
+    const basvuruAraligi = /başvuru|müracaat|ön kayıt/.test(yakinOnce + (d.bitis ? t.slice(d.konum, d.bitis + 45) : sonra.slice(0, 40))) && !/kesin kayıt|ders kayıt|kayıt yenileme/.test(yakinOnce);
     if (d.aralikSonu && basvuruAraligi) { son ??= d.iso; continue; }
     if (d.aralikBasi && basvuruAraligi) { bas ??= d.iso; continue; }
     if (d.aralikSonu) continue; // aralığın ikinci günü: ilk günü sınav/etkinlik olarak değerlendirilir

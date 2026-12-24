@@ -11,6 +11,8 @@
 //   tarihZorunlu true: son başvuru ya da etkinlik tarihi olmayan duyuru alınmaz (haber ağırlıklı siteler)
 //   kartTuru     [desen, tür] çiftleri: liste kartındaki kategori etiketine göre tür
 //   yalnizTurkiye true: yurt dışında düzenlenen / yabancı kurumların ilanları alınmaz (Türkiye işareti aranır)
+//   kartSart     liste kartında bulunması gereken metin (ör. "Başvuru Aşaması")
+//   baslikSuz    true: başlığında açık bir fırsat işareti olmayan duyuru alınmaz
 //   sinir        kaynaktan en fazla kaç ilan incelensin (varsayılan --sinir, 12)
 
 const banu = (id, ad, liste, ek = {}) => ({ id, ad, liste, tip: "banu", universite: "BANÜ", sehir: "Bandırma", ...ek });
@@ -61,6 +63,14 @@ export const KAYNAKLAR = [
 
   // TÜBİTAK lisans/önlisans bursları (2205, 2209, 2248), 2247-C STAR stajı ve öğrenci duyuruları (tubitak.mjs)
   { id: "tubitak", ad: "TÜBİTAK", liste: "https://tubitak.gov.tr/tr/burslar/lisans-onlisans", tip: "tubitak" },
+
+  // TEKNOFEST: yalnızca başvurusu açık ve üniversitelilere yönelik yarışmalar ("Yıldızlar" kategorisi lise ve altı içindir)
+  { id: "teknofest", ad: "TEKNOFEST", liste: "https://www.teknofest.org/tr/yarismalar/", tip: "genel", hepsiIlgili: true, varsayilanTur: "yarisma", sinir: 40,
+    kartSart: /^(?!.*(yıldızlar|ortaokul|ilkokul|liseler arası)).*başvuru aşaması/is,
+    desen: /^https:\/\/www\.teknofest\.org\/tr\/yarismalar\/[a-z0-9-]+\/?$/i },
+  // Vakıflar Genel Müdürlüğü yükseköğrenim bursu; ihale ve kira duyuruları başlık süzgecinde elenir
+  { id: "vgm", ad: "Vakıflar Genel Müdürlüğü", liste: "https://www.vgm.gov.tr/duyurular", tip: "genel", baslikSuz: true,
+    desen: /^https:\/\/www\.vgm\.gov\.tr\/duyurular\/[a-z0-9-]+\/?$/i },
 
   // Türkiye'deki hackathon ve teknoloji etkinliği siteleri (her ilan öğrencilere yönelik; üniversite şartı yok)
   { id: "coderspace", ad: "Coderspace", liste: "https://coderspace.io/etkinlikler", tip: "genel", hepsiIlgili: true, sinir: 16,

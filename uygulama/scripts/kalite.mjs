@@ -11,7 +11,7 @@ const soz = (...desenler) => new RegExp(`(?<![\\p{L}\\d])(?:${desenler.join("|")
 const GIZLE = [
   soz("akademik teşvik.*", "yayın teşvik.*", "öğretim üyesi.*", "kurum içi öğretim.*", "sözleşmeli.*", "personel alım.*"),
   soz("sonu[cç](?:u|ları|lar)(?:-?\\d{4})?", "katılımcı listeler?i", "asil ve yedek.*", "değerlendirme tablosu.*", "ön değerlendirme.*"),
-  soz("gerçekleştirildi", "düzenlendi", "tamamlandı", "sona erdi", "imzalandı", "sunuldu", "yetişiyor", "ödül aldı", "ödül kazandı", "buluşturdu", "tamamladı", "paylaşıldı", "başarısı", "konuk editör.*", "iş birliği adımları", "program daha eklendi", "altın.*madalya", "madalya", "ödülle döndü", "ödül", "ödül töreni.*", "(?:bir|iki|üç|dört|beş) ödül", "önemli artış.*"),
+  soz("gerçekleştirildi", "düzenlendi", "tamamlandı", "sona erdi", "imzalandı", "sunuldu", "yetişiyor", "ödül aldı", "ödül kazandı", "buluşturdu", "tamamladı", "paylaşıldı", "başarısı", "konuk editör.*", "iş birliği adımları", "program daha eklendi", "madalya", "ödülle döndü", "ödül$", "ödül töreni.*", "ele alındı", "(?:bir|iki|üç|dört|beş) ödül", "önemli artış.*"),
   soz("(?:personel|eğitim alma|ders verme) hareketlili.*"),
   soz("ikamet izni.*", "pre-college.*", "lise (?:öğrencileri|kış okulu|yaz okulu).*"),
   soz("(?:kamu |sıra tahsisli )konut.*", "azami (?:öğrenim )?süre.*", "azami öğrenim.*", "dönem sonu proje sergisi", "öğrenciler(?:in)?den .* girişimi"),
