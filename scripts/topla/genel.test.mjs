@@ -189,3 +189,29 @@ test("başlığın başındaki birim adı ve tarih atılır", () => {
   assert.equal(baslikTemizle("ÖĞRENCİ 17.12.2026 DevFest Bursa, 19 Aralık'ta"), "DevFest Bursa, 19 Aralık'ta");
   assert.equal(baslikTemizle("Çift Anadal Başvuruları 22-12-2026"), "Çift Anadal Başvuruları");
 });
+
+test("ilan metni menüden ve son duyurular listesinden ayrılır", () => {
+  const menu = Array.from({ length: 8 }, (_, i) => `<li><a href="/m${i}">Menü bağlantısı ${i}</a></li>`).join("");
+  const html = `<body><header><h1>Örnek Üniversitesi</h1><ul>${menu}</ul></header>
+    <article><header><h1>Kış Okulu Başvuru Çağrısı</h1></header><div>Paylaş</div>
+    <p>Kış okulumuza bütün lisans öğrencileri katılabilir; program ücretsizdir ve yüz yüze yapılacaktır.</p>
+    <p>Başvurular 10 Ocak 2027 tarihine kadar <a href="https://forms.gle/x">form</a> ile alınır.</p></article>
+    <h3>Son Duyurular</h3><div>Başka ilan son başvuru 2 Ocak 2027 <a href="/tr/duyuru/2">Başvuru</a></div></body>`;
+  const d = genelDetay(html, "https://ornek.edu.tr/tr/duyuru/1", "Kış Okulu Başvuru Çağrısı");
+  assert.ok(d.baslikBulundu);
+  assert.match(d.metin, /10 Ocak 2027/);
+  assert.doesNotMatch(d.metin, /Menü|Başka ilan/);
+  assert.deepEqual(d.baglantilar.map((b) => b.url), ["https://forms.gle/x"]);
+});
+
+test("başlığı kutu içinde yazan ve bütün sayfası form olan site", () => {
+  const html = `<body><form><div class="t"><span>Girişimcilik Programı Başvuruları Başladı</span></div><div>Programa son başvuru 15 Ocak 2027 Cuma günüdür, herkes katılabilir.</div></form></body>`;
+  const d = genelDetay(html, "https://ornek.edu.tr/d?id=1", "Girişimcilik Programı Başvuruları Başladı");
+  assert.match(d.metin, /15 Ocak 2027/);
+});
+
+test("kartta etiket ya da kopuk yıl olan başlık sayfadakiyle düzeltilir", () => {
+  assert.equal(baslikSec("Yeni Şubat 2027 Dönemi Türkçe Kursu", "Şubat 2027 Dönemi Türkçe Kursu"), "Şubat 2027 Dönemi Türkçe Kursu");
+  assert.equal(baslikSec("-2027 Akademik Yılı Lisansüstü İlanı", "2026-2027 Akademik Yılı Lisansüstü İlanı"), "2026-2027 Akademik Yılı Lisansüstü İlanı");
+  assert.equal(baslikTemizle("Yemek Bursu Duyurusu 3 Gün Önce 5"), "Yemek Bursu Duyurusu");
+});

@@ -79,3 +79,15 @@ test("ulusal programın üniversite duyuruları birleşir", () => {
   }
   assert.ok(!ayniIlanMi(s("TEV Üniversite (Eğitim) Bursu", "bursoo"), s("TEV-Garring Vakfı Danimarka Bursu (DTU)", "tev")));
 });
+
+test("başka üniversitenin ilanını iki okul da duyurmuşsa tek kalır", () => {
+  assert.ok(ayniIlanMi(s("Selçuk Üniversitesi Rektörlüğü-Lisansüstü Öğrenci Alım İlanı", "sinop", null, { tur: "yukseklisans", kurum: "Sinop Üniversitesi" }),
+    s("Selçuk Üniversitesi Lisansüstü Öğrenci Alım İlanı", "erbakan", null, { tur: "yukseklisans", kurum: "Necmettin Erbakan Üniversitesi" })));
+  assert.ok(!ayniIlanMi(s("Selçuk Üniversitesi Lisansüstü Öğrenci Alım İlanı", "sinop", null, { tur: "yukseklisans", kurum: "Sinop Üniversitesi" }),
+    s("Hasan Kalyoncu Üniversitesi Lisansüstü Öğrenci Alım İlanı", "erbakan", null, { tur: "yukseklisans", kurum: "Necmettin Erbakan Üniversitesi" })));
+});
+
+test("başlıktaki gün konu sayılmaz", () => {
+  assert.ok(ayniIlanMi(s("2027 Yılı Ulusal Staj Programı Başvuruları Uzatıldı", "adu", "2027-01-11"), s("Ulusal Staj Programı Başvuru Süresi 11 Ocak 2027’de Sona Eriyor", "afsu", "2027-01-11")));
+  assert.ok(ayniIlanMi(s("30 Yıllık İz” Ulusal Kısa Film Yarışması", "erbakan", "2027-02-10"), s("\"Kayıt: 28 Şubat - 30 Yıllık İz\" Ulusal Kısa Film Yarışması Duyurusu", "kku", null)));
+});

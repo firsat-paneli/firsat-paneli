@@ -17,7 +17,7 @@ export async function tarayiciylaGetir(url, { sure = 40_000 } = {}) {
 export const DOGRULAMA = /<title>[^<]*(just a moment|bir dakika lütfen|attention required|güvenlik (kontrol|doğrula))/i;
 
 // Bazı üniversite siteleri tarayıcı olmayan istemcileri reddediyor (HTTP 403); kimliğimizi saklamadan tarayıcı uyumlu bir ad kullanılır.
-const TARAYICI = "Mozilla/5.0 (compatible; FirsatRadari-Toplayici/1.0; +https://github.com/firsat-paneli/firsat-paneli)";
+export const TARAYICI = "Mozilla/5.0 (compatible; FirsatRadari-Toplayici/1.0; +https://github.com/firsat-paneli/firsat-paneli)";
 
 /** Eski siteler windows-1254 / iso-8859-9 kullanıyor; UTF-8 sayılırsa Türkçe harfler bozulur. */
 export function metneCevir(baytlar, icerikTuru) {

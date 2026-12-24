@@ -3,6 +3,7 @@
 
 const AYLAR = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"];
 const AY_DESEN = AYLAR.join("|");
+const SAAT = "(?:\\s*(?:saat\\s*)?\\d{1,2}[:.]\\d{2}(?!\\d))?"; // tarihin yanındaki saat: "28 Aralık 2026 09:00"
 const kucuk = (s) => (s ?? "").toLocaleLowerCase("tr");
 const iki = (n) => String(n).padStart(2, "0");
 
@@ -32,7 +33,7 @@ export function tarihleriBul(metin, yayin) {
   };
 
   // 28 Aralık 2026 - 8 Ocak 2027 / 04.01.2027 - 22.01.2027 / "04.01.2027 ve 22.01.2027 tarihleri arasında"
-  const sozlu = new RegExp(`(\\d{1,2})\\s+(${AY_DESEN})\\s+(\\d{4})[^\\n\\d]{0,15}?(?:[-–—]|ile|ve)[^\\n\\d]{0,15}?(\\d{1,2})\\s+(${AY_DESEN})\\s+(\\d{4})(\\s+tarih\\S*\\s+aras)?`, "g");
+  const sozlu = new RegExp(`(\\d{1,2})\\s+(${AY_DESEN})\\s+(\\d{4})${SAAT}[^\\n\\d]{0,15}?(?:[-–—]|ile|ve)[^\\n\\d]{0,15}?(\\d{1,2})\\s+(${AY_DESEN})\\s+(\\d{4})(${SAAT}\\s+tarih\\S*\\s+aras)?`, "g");
   const sayili = /(\d{1,2})[./](\d{1,2})[./](\d{4})[^\n\d]{0,15}?(?:[-–—]|ile|ve)[^\n\d]{0,15}?(\d{1,2})[./](\d{1,2})[./](\d{4})(\s+tarih\S*\s+aras)?/g;
   for (const [desen, ayNo] of [[sozlu, (a) => AYLAR.indexOf(a) + 1], [sayili, Number]]) for (const m of t.matchAll(desen)) {
     const bas = isoYap(m[1], ayNo(m[2]), m[3]), son = isoYap(m[4], ayNo(m[5]), m[6]);
@@ -68,9 +69,16 @@ export function tarihleriBul(metin, yayin) {
   return bulunan.filter((b) => b.iso).sort((a, b) => a.konum - b.konum);
 }
 
+/** Tarihten sonraki metin, cümle sonuna kadar: "Başvurular 4 Ocak'ta başlıyor. Son başvuru 15 Mart." */
+function devami(t, konum, uzunluk) {
+  const sonra = t.slice(konum, konum + uzunluk);
+  const son = /[a-zçğıöşü)][.!?]\s/.exec(sonra);
+  return son ? sonra.slice(0, son.index + 1) : sonra;
+}
+
 /** Tarihin çevresindeki kelimelere bakarak ne tarihi olduğunu anlar. */
 export function baglam(t, konum) {
-  return t.slice(Math.max(0, konum - 90), konum + 70);
+  return t.slice(Math.max(0, konum - 90), konum) + devami(t, konum, 70);
 }
 
 export function tarihleriSinifla(metin, yayin) {
@@ -79,17 +87,22 @@ export function tarihleriSinifla(metin, yayin) {
   let son = null, bas = null, etk = null;
   for (const d of tarihler) {
     const c = baglam(t, d.konum);
-    const sonra = t.slice(d.konum, d.konum + 60);
+    const sonra = devami(t, d.konum, 75);
     if (d.iso === son || d.iso === bas) continue;
-    if (/bitiş|son tarih/.test(t.slice(Math.max(0, d.konum - 15), d.konum))) { son ??= d.iso; continue; }
-    const yakinOnce = t.slice(Math.max(0, d.konum - 45), d.konum);
-    const basvuruAraligi = /başvuru|müracaat|ön kayıt/.test(yakinOnce + (d.bitis ? t.slice(d.konum, d.bitis + 45) : sonra.slice(0, 40))) && !/kesin kayıt|ders kayıt|kayıt yenileme/.test(yakinOnce);
+    // Proje bitişi gibi uzak tarihler ve metinde anılan eski kanun/karar tarihleri başvuru takvimi değildir
+    const gunFarki = yayin ? (Date.parse(d.iso) - Date.parse(yayin)) / 86_400_000 : 0;
+    if (gunFarki > 300 || gunFarki < -120) continue;
+    if (/bitiş|son tarih|son (katılım|teslim|kayıt)( tarihi| günü)?\s*:?\s*$|başlay(acak( olup| ve)?|ıp),?\s*$/.test(t.slice(Math.max(0, d.konum - 25), d.konum))) { son ??= d.iso; continue; }
+    // "… tarihleri arasında" ile verilen aralığın neyin aralığı olduğu cümlenin daha uzak yerinde yazabilir
+    const acikAralik = d.bitis && /tarihler\S*\s+aras/.test(t.slice(d.konum, d.bitis + 25));
+    const yakinOnce = t.slice(Math.max(0, d.konum - (acikAralik ? 130 : 45)), d.konum).replace(acikAralik ? /^.*([.!?]\s|\n)/s : /^$/, "");
+    const basvuruAraligi = /başvur|müracaat|ön kayıt|kayıt dönemi|öğrenci alım/.test(yakinOnce + (d.bitis ? devami(t, d.konum, d.bitis - d.konum + (acikAralik ? 160 : 45)) : sonra.slice(0, 40))) && !/(?<!başvuru ve )kesin kayıt|ders kayıt|kayıt yenileme/.test(yakinOnce);
     if (d.aralikSonu && basvuruAraligi) { son ??= d.iso; continue; }
     if (d.aralikBasi && basvuruAraligi) { bas ??= d.iso; continue; }
     if (d.aralikSonu) continue; // aralığın ikinci günü: ilk günü sınav/etkinlik olarak değerlendirilir
-    if (/^\S+\s+\S+(\s+\d{4})?\s*(tarihin)?(de|da)?\s*(sona er|bitecek|biter|son bulacak)/.test(sonra)) { son ??= d.iso; continue; }
-    if (/^\S+\s+\S+(\s+\d{4})?\s*(tarihin)?(de|da)?\s*(başlayacak|başlar|başlamıştır|başladı|açılacak|açıldı)/.test(sonra)) { bas ??= d.iso; continue; }
-    if (/(tarihine|saatine|gününe)? ?kadar|son başvuru|son gün|uzatıl/.test(sonra) || /son başvuru|son gün/.test(c)) {
+    if (/^\S+\s+\S+(\s+\d{4})?\s*(tarihi(nde)?)?\s*(saat)?\s*(\d{1,2}[:.]\d{2})?\s*['’]?\s*([dt][ea])?\s*(itibar\S+)?\s*(sona er|bitecek|biter|son bulacak)/.test(sonra)) { son ??= d.iso; continue; }
+    if (/^\S+\s+\S+(\s+\d{4})?\s*(tarihi(nde)?)?\s*(saat)?\s*(\d{1,2}[:.]\d{2})?\s*['’]?\s*([dt][ea])?\s*(itibar\S+)?\s*(başlayacak|başlar|başlamıştır|başladı|açılacak|açıldı)/.test(sonra)) { bas ??= d.iso; continue; }
+    if (/(tarihine|saatine|gününe)? ?kadar|uzatıl/.test(sonra) || /son başvuru|son gün/.test(sonra.split("\n")[0]) || /son başvuru|son gün/.test(t.slice(Math.max(0, d.konum - 90), d.konum))) {
       // "14 Aralık olan son başvuru tarihi 29 Aralık'a uzatıldı": uzatma cümlesinde yeni (sonraki) tarih geçerli
       if (/uzatıl/.test(t) && !/uzatıl/.test(sonra.slice(0, 45))) { const yeni = tarihler.find((x) => x.konum > d.konum && /uzatıl/.test(t.slice(x.konum, x.konum + 45))); if (yeni) { son = yeni.iso; continue; } }
       son ??= d.iso; continue;
@@ -102,7 +115,7 @@ export function tarihleriSinifla(metin, yayin) {
   return { son_basvuru_tarihi: son, basvuru_baslangic_tarihi: bas, etkinlik_tarihi: etk };
 }
 
-export const ALAKASIZ_BASLIK = /(sonuçları(?![a-zçğıöşü])|sonuç ilanı|sonuçlar açıklandı|listesi(?![a-zçğıöşü])|ihale|satın alma|kiraya|iptal ilanı|vefat|taziye|başsağlığı|tebrik|kutlarız|anma|yemek menüsü|sözleşmeli personel|temizlik görevlisi|güvenlik görevlisi|4\/b|akademik genel kurul|senato|seçim sonuç|bayram|personel (ders verme|eğitim alma|hareketliliği)|kvkk|çerez politika|aydınlatma metni|kişisel verilerin korunması)/;
+export const ALAKASIZ_BASLIK = /(sonuçları(?![a-zçğıöşü])|sonuç ilanı|sonuçlar açıklandı|listesi(?![a-zçğıöşü])|ihale|satın alma|kiraya|iptal ilanı|vefat|taziye|başsağlığı|tebrik|kutlarız|anma|yemek menüsü|sözleşmeli personel|temizlik görevlisi|güvenlik görevlisi|4\/b|akademik genel kurul|akademik teşvik|senato|seçim sonuç|bayram|personel (ders verme|eğitim alma|hareketliliği)|kvkk|çerez politika|aydınlatma metni|kişisel verilerin korunması)/;
 
 /** Duyuru öğrenciler için bir fırsat mı? Kural: alakasız anahtar kelime yoksa ve fırsat sinyali varsa. */
 export function ilgiliMi(baslik, metin) {
@@ -145,10 +158,26 @@ export function yerBul(metin) {
   return m ? m[1].trim() : null;
 }
 
-/** Başvuru bağlantısı: metindeki bağlantılardan başvuru/form/kayıt gibi olanı. */
+const BASVURU_SITESI = /forms\.gle|docs\.google\.com\/forms|forms\.(office|cloud\.microsoft)|turnaportal|t3kys\.com|kariyerkapisi|(\/\/|\.)basvuru\.|basvuru\.[a-z-]+\.edu\.tr|(\/\/|\.)(ubys|obs|ebs)\.|\/oibs\/|\/apply\b|(\/\/|\.)apply\.|apply\.|turkiye\.gov\.tr|uidb-pbs/i;
+const BASVURU_DEGIL = /\.(pdf|docx?|xlsx?|jpe?g|png|zip|rar)(\?|$)|kılavuz|kilavuz|yönerge|yonerge|ücret|ucret|dilekçe|dilekce|formlar|mailto:|facebook\.com|twitter\.com|\/\/x\.com|linkedin\.com|whatsapp|t\.me\//i;
+
+/**
+ * Başvuru bağlantısı: başvurunun gerçekten yapıldığı sayfa. Belgeler, kılavuzlar ve başka duyurular başvuru
+ * bağlantısı sayılmaz; emin olunamazsa null (uygulama o zaman ilanın kendi sayfasını açar).
+ */
 export function basvuruLinkiBul(baglantilar) {
-  const aday = baglantilar.find((b) => /başvur|form|kayıt|apply|forms\.gle|docs\.google\.com\/forms|turnaportal|e-devlet|edevlet|ubys/i.test(`${b.metin} ${b.url}`));
-  return aday?.url ?? null;
+  let enIyi = null, enIyiPuan = 0;
+  for (const b of baglantilar) {
+    const metin = kucuk(b.metin);
+    let adres = b.url;
+    try { adres = decodeURIComponent(b.url); } catch { /* bozuk kodlama */ }
+    if (BASVURU_DEGIL.test(adres) || BASVURU_DEGIL.test(metin)) continue;
+    const site = BASVURU_SITESI.test(adres);
+    const duyuru = /\/(tr\/)?(duyuru|haber|news|announcement|icerik|content|etkinlik)/i.test(adres);
+    const puan = (site ? 3 : 0) + (/başvur|kayıt ol|kayıt form|online kayıt|apply/.test(metin) && !duyuru ? 2 : 0) + (/basvur|apply|kayit/i.test(adres) && !duyuru ? 1 : 0);
+    if (puan > enIyiPuan) { enIyi = b.url; enIyiPuan = puan; }
+  }
+  return enIyi;
 }
 
 export function kuralIleAyristir({ baslik, metin, yayin, baglantilar = [], kaynakId, sehir }) {

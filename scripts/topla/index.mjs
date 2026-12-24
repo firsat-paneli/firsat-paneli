@@ -13,6 +13,7 @@ import { tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
 import { OTO_ALAKASIZ, OTO_FIRSAT, baglantiOrnekleri, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
 import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, turkiyeMi } from "./kural.mjs";
+import { devamdanTarih } from "./belge.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
 import { istemci, kaydet } from "./kaydet.mjs";
 import { satira as tubitakSatiri, tubitakTopla } from "./tubitak.mjs";
@@ -217,6 +218,18 @@ async function main() {
         if (yz && !yz.ilgili) { ele("YZ: ilgisiz", d.baslik); continue; }
       }
       const satir = satirYap(kaynak, d, k, yz);
+      if (!satir.son_basvuru_tarihi && kaynak.tip === "genel") {
+        const ek = await devamdanTarih({ ...d, yayin: girdi.yayin }, async (adres, baslik) => {
+          const s = genelDetay(await getir(adres), adres, baslik);
+          return s.metin;
+        });
+        if (ek) {
+          satir.son_basvuru_tarihi = ek.son_basvuru_tarihi;
+          satir.basvuru_baslangic_tarihi = ek.basvuru_baslangic_tarihi ?? satir.basvuru_baslangic_tarihi;
+          if (satir.basvuru_baslangic_tarihi > satir.son_basvuru_tarihi) satir.basvuru_baslangic_tarihi = null;
+          if (AYRINTI) yaz(`  · tarih ekten okundu (${ek.son_basvuru_tarihi}): ${ek.kaynak}`);
+        }
+      }
       // Sitenin kendi kategori etiketi (kartta "Meet-up", "Yetenek Programı"…) metindeki kelimelerden daha güvenilirdir
       const kartTuru = kaynak.kartTuru?.find(([desen]) => desen.test(oge.ozet ?? ""));
       if (kartTuru) satir.tur = kartTuru[1];

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ilgiliMi, kuralIleAyristir, tarihleriBul, tarihleriSinifla, turBul } from "./kural.mjs";
+import { basvuruLinkiBul, ilgiliMi, kuralIleAyristir, tarihleriBul, tarihleriSinifla, turBul } from "./kural.mjs";
 
 test("son başvuru: 'tarihine kadar'", () => {
   const r = kuralIleAyristir({ baslik: "ÜNİDES 8. Dönem Başvuruları Başladı", yayin: "2026-12-18",
@@ -113,4 +113,25 @@ test("yazıyla ve rakamla tarih aralığı: ilk gün başlangıç, son gün son 
 test("yılı yazılmamış uzak tarih gelecek yıla atılmaz", () => {
   assert.deepEqual(tarihleriBul("Başvurular 8 Haziran'da başlıyor", "2026-12-24"), []);
   assert.equal(tarihleriBul("Son başvuru 4 Ocak", "2026-12-24")[0].iso, "2027-01-04");
+});
+
+test("başvuru takviminin değişik yazılışları", () => {
+  const son = (metin, yayin = "2026-12-20") => tarihleriSinifla(metin, yayin).son_basvuru_tarihi;
+  assert.equal(son("Öğrenci alım başvuruları 28 Aralık 2026 09:00 ile 4 Ocak 2027 17:30 tarihleri arasında yapılacaktır."), "2027-01-04");
+  assert.equal(son("Adayların 28 Aralık 2026-08 Ocak 2027 tarihlerin arasında https://ubys.ornek.edu.tr adresindeki başvuru formunu doldurmaları gerekir."), "2027-01-08");
+  assert.equal(son("Başvurular 29 Aralık 2026 tarihi saat 10:00 itibariyle başlayacak olup 13 Ocak 2027 tarihi saat 16:30 'da sona erecektir."), "2027-01-13");
+  assert.equal(son("Başvuruları 4 Ocak’ta ücretsiz başlıyor. Son başvuru 15 Mart 2027."), "2027-03-15");
+  assert.equal(son("Yarışma tarihleri: 14–26 Aralık 2026\nSon katılım tarihi: 26 Aralık 2026"), "2026-12-26");
+  assert.equal(son("Tezli yüksek lisans programlarına 30/12/2026 - 05/01/2027 tarihleri arasında öğrenci alımı yapılacaktır."), "2027-01-05");
+  // sınav günü, hemen altındaki satır son başvuruyu anlatsa da son başvuru sayılmaz
+  assert.equal(son("Sınav giriş tarih ve saati 07 Ocak 2027 Saat: 10.00\nSon başvuru tarihi ve saati 22 Aralık 2026 23:59", "2026-12-08"), "2026-12-22");
+  // proje bitişi son başvuru değildir
+  assert.equal(son("1 Haziran 2025 – 31 Temmuz 2028 tarihleri arasında yürütülecek proje kapsamında çıkılan ilana başvuru yapanlar", "2026-11-09"), null);
+});
+
+test("başvuru bağlantısı yalnızca başvurunun yapıldığı sayfadır", () => {
+  const b = (metin, url) => ({ metin, url });
+  assert.equal(basvuruLinkiBul([b("Başvuru Formu", "https://a.edu.tr/dosya/basvuru-formu.pdf"), b("Tıklayınız", "https://obs.a.edu.tr/oibs/ina_app/")]), "https://obs.a.edu.tr/oibs/ina_app/");
+  assert.equal(basvuruLinkiBul([b("Mavi Vatan Başvuruları Başladı", "https://a.edu.tr/tr/duyuru/29278/mavi-vatan-basvurulari"), b("Formlar", "https://a.edu.tr/formlar")]), null);
+  assert.equal(basvuruLinkiBul([b("başvurmak için", "https://forms.gle/abc")]), "https://forms.gle/abc");
 });

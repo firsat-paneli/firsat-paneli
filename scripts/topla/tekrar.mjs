@@ -16,7 +16,7 @@ kapsaminda kapsamindaki universitemize universitemiz universitemizde universitem
 tahsis edilen kontenjan kontenjanlari kontenjanlar kilavuzu kilavuz tercih tercihleri sureci surec
 ve ile icin olan olarak bir bu da de ya veya mi
 son gun tarih tarihi tarihli tarihleri suresi sure uzatimi uzatma yeni guncel onemli dikkatine ogrenci ogrencileri ogrencilerimiz ogrencilerimizin
-program programi programlari egitimi
+program programi programlari egitimi rektorlugu sona eriyor erdi eriyor eren
 `.split(/\s+/).filter(Boolean));
 
 // Birçok farklı ilanda geçen genel konu sözcükleri. İki ilanın aynı sayılması için bunların dışında da
@@ -52,13 +52,21 @@ function govde(k) {
 /** Başlığın konu sözcükleri (kümesi). Yıllar ve tek harfler atılır; "1416", "t3" gibi ayırt edici sayılar kalır. */
 export function konuAnahtari(baslik) {
   const set = new Set();
-  for (const k of sozcukler(baslik)) {
+  // Başlıktaki takvim günü ("11 Ocak 2027'de Sona Eriyor", "28 Şubat") konu değildir
+  const gunsuz = (baslik ?? "").replace(/(?<!\d)\d{1,2}\s+(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)(\s+20\d\d)?(['’](de|da|te|ta|e|a|ye|ya))?(?![a-zçğıöşü])/giu, " ");
+  for (const k of sozcukler(gunsuz)) {
     if (KALIP.has(k) || (k.length < 2 && !/^\d$/.test(k))) continue; // tek harf atılır, tek rakam (sınav sıra no) kalır
     if (/^20\d\d$/.test(k)) continue; // yıl (sıra numaraları kalır: "e-YDS 2027/6" ile "2027/2" ayrı sınavdır)
     const g = govde(k);
     if (!KALIP.has(g) && (g.length >= 2 || /^\d$/.test(g))) set.add(g);
   }
   return set;
+}
+
+/** Başlıkta adı geçen üniversite ("Selçuk Üniversitesi Rektörlüğü-Lisansüstü…" -> "selcuk"); yoksa null. */
+function anilanUniversite(baslik) {
+  const m = /^\s*((?:\p{L}+\s+){1,4})üniversitesi/iu.exec(baslik ?? "");
+  return m ? sozcukler(m[1]).join(" ") : null;
 }
 
 function tarihUyumlu(a, b) {
@@ -71,8 +79,11 @@ export function ayniIlanMi(x, y) {
   if (x.kaynak_url && x.kaynak_url === y.kaynak_url) return true;
   if (x.kaynak_id && x.kaynak_id === y.kaynak_id) return false; // aynı kaynağın iki ayrı ilanı
   if (!tarihUyumlu(x.son_basvuru_tarihi, y.son_basvuru_tarihi)) return false;
+  // Başka bir üniversitenin ilanını iki okul da duyurmuşsa duyuran kurumun farklı olması önemsizdir
+  const anilan = anilanUniversite(x.baslik);
+  const ayniUniversite = !!anilan && anilan === anilanUniversite(y.baslik);
   // Üniversiteye özgü ilan türleri: farklı kurumun ilanı farklı fırsattır
-  if (["erasmus", "yukseklisans", "kadro"].includes(x.tur ?? y.tur) && x.kurum && y.kurum && x.kurum !== y.kurum) return false;
+  if (!ayniUniversite && ["erasmus", "yukseklisans", "kadro"].includes(x.tur ?? y.tur) && x.kurum && y.kurum && x.kurum !== y.kurum) return false;
   const a = x._anahtar ?? konuAnahtari(x.baslik), b = y._anahtar ?? konuAnahtari(y.baslik);
   if (a.size < 2 || b.size < 2) return false;
   // Sayılar (1416, 2205, sınav sıra no) iki tarafta da varsa aynı olmalı
@@ -85,6 +96,7 @@ export function ayniIlanMi(x, y) {
   if (!(ortak === kucuk || (ortak >= 3 && ortak / kucuk >= 0.7))) return false;
   // Ayırt edici ortak sözcük şartı: en az 2 tane ya da 3+ haneli bir program numarası (1416, 2205)
   const ayirici = [...a].filter((k) => b.has(k) && !genelMi(k));
+  if (ayniUniversite && ortak >= 2 && ortak === kucuk) return true;
   if (ayirici.length >= 2 || ayirici.some((k) => /^\d{3,}$/.test(k))) return true;
   // Tek ayırt edici sözcük ("Ulusal Staj Programı") yalnızca kısa başlık uzun olanın içinde kalıyorsa ve
   // uzun başlıkta en fazla bir ayırt edici sözcük fazlaysa yeter ("TEV Bursu" ile "TEV-Garring Danimarka Bursu" ayrıdır)

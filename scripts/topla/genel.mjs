@@ -44,7 +44,7 @@ export function baslikTemizle(b) {
   t = t.replace(/^(öğrenc[iİ]|genel|akadem[iİ]k|[iİ]dar[iİ]|duyuru)\s+(?=\d{1,2}[./]\d{1,2}[./]\d{4}\s)/i, "").replace(BAS_TARIH, "");
   t = t.replace(/^\d{1,2}\s+(oca|şub|mar|nis|may|haz|tem|ağu|eyl|eki|kas|ara)[a-zçğıöşü]*\.?\s+(?=[A-ZÇĞİÖŞÜ0-9])/i, ""); // "14 Ara. Umre…"
   t = t.replace(/\s*(detaylı bilgi için tıklayınız|devamını oku|devamı|incele|görüntüle)\.?$/i, "");
-  t = t.replace(SON_TARIH, "");
+  t = t.replace(/\s+\d{1,3}\s+(dakika|saat|gün|hafta|ay) önce(\s+\d+)?$/i, "").replace(SON_TARIH, "");
   // Ortada "…" varsa arkasındaki her şey (kısaltılmış özet, tarih, sayaç) başlığa ait değildir
   // (Sondaki "…" de kısaltılmış özet işaretidir: başlıklar genellikle kısaltılmaz, özetler kısaltılır.)
   const kesik = /\s*(\.\.\.|…)/.exec(t);
@@ -64,7 +64,8 @@ export function baslikTemizle(b) {
 export function baslikSec(kart, sayfa) {
   const k = kart.toLocaleLowerCase("tr"), s = sayfa.toLocaleLowerCase("tr");
   if (sayfa.length >= 12 && sayfa.length <= 160 && k !== s) {
-    if (k.startsWith(s) && sayfa.length >= 20) return sayfa; // kart = başlık + özet
+    if ((k.startsWith(s) || k.endsWith(s)) && sayfa.length >= 20) return sayfa; // kart = başlık + özet ya da "Yeni" gibi etiket + başlık
+    if (kart.length >= 20 && s.endsWith(k) && s.length - k.length <= 6) return sayfa; // kartta baştaki yıl kopmuş: "-2027 Akademik Yılı…"
     if (kart.length >= 30 && s.startsWith(k) && /^\p{L}/u.test(sayfa.slice(kart.length))) return sayfa; // kart kesik
   }
   if (kart.length >= 10 && !/(\.\.\.|…)$/.test(kart)) return kart;
@@ -162,28 +163,39 @@ export function genelListe(html, tabanUrl, desen) {
 /** Detay sayfası: başlık, ana metin, bağlantılar, yayın tarihi. */
 const BLOK = new Set(["address", "article", "aside", "blockquote", "br", "dd", "div", "dl", "dt", "figcaption", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "li", "main", "ol", "p", "pre", "section", "table", "td", "th", "tr", "ul"]);
 
-/** Sayfanın düz metni, blok öğeler ayrı satırda (div/span içindeki bilgi alanları da dahil). */
+/** Sayfanın düz metni, blok öğeler ayrı satırda (div/span içindeki bilgi alanları da dahil): { t, bag, dugumler }. */
 function duzSatirlar($, kok) {
-  const parcalar = [];
-  const gez = (n) => {
-    if (n.type === "text") { parcalar.push(n.data); return; }
-    if (n.type !== "tag") return;
-    const blok = BLOK.has(n.name);
-    if (blok) parcalar.push("\n");
-    for (const c of n.children ?? []) gez(c);
-    if (blok) parcalar.push("\n");
-  };
-  kok.toArray().forEach(gez);
   const satirlar = [];
-  for (const s of parcalar.join("").split("\n")) {
-    const t = temiz(s);
-    if (t && t !== satirlar[satirlar.length - 1]) satirlar.push(t);
-  }
+  let parca = [], bag = [], dugumler = [], linkUz = 0;
+  const kapat = () => {
+    const t = temiz(parca.join(""));
+    const son = satirlar[satirlar.length - 1];
+    if (t && son?.t === t) { son.bag.push(...bag); son.dugumler.push(...dugumler); }
+    else if (t || bag.length) satirlar.push({ t, bag, dugumler, linkte: linkUz > t.length / 2 });
+    parca = []; bag = []; dugumler = []; linkUz = 0;
+  };
+  // linkte: satırın çoğu bağlantı metni (bağlantı, kart gibi birkaç satırı da sarabilir)
+  const gez = (n, a = false) => {
+    if (n.type === "text") { parca.push(n.data); if (a) linkUz += temiz(n.data).length; return; }
+    if (n.type !== "tag") return;
+    a ||= n.name === "a" && !!n.attribs.href;
+    const blok = BLOK.has(n.name);
+    if (blok) kapat();
+    dugumler.push(n);
+    if (n.name === "a" && n.attribs.href) bag.push(n);
+    for (const c of n.children ?? []) gez(c, a);
+    if (blok) kapat();
+  };
+  kok.toArray().forEach((n) => gez(n));
+  kapat();
   return satirlar;
 }
 
 /** Ana içeriğin bittiğini gösteren kenar bloğu başlıkları. */
-const KENAR = /^(başvurusu açık )?(benzer|diğer|ilgili|son eklenen|popüler|öne çıkan) (yarışmalar|etkinlikler|haberler|duyurular|ilanlar|içerikler)|^(diğer haberler|tüm duyurular|paylaş|you may also like|related)$/i;
+const KENAR = /çerez(ler|leri| politika| ayar| tercih| kullan)|^(başvurusu açık )?(benzer|diğer|ilgili|son eklenen|popüler|öne çıkan) (yarışmalar|etkinlikler|haberler|duyurular|ilanlar|içerikler)|^(» )?((son|güncel|tüm|diğer|öne çıkan) )?(duyurular|haberler|etkinlikler|ilanlar)$|^(paylaş ?:?|you may also like|related|bizi takip edin|hızlı (menü|erişim|bağlantılar))$|^©/i;
+
+/** Metinden önce de gelebilen işaretler: gezinme yolundaki "Duyurular", "Paylaş" düğmesi. */
+const YUMUSAK_KENAR = /^(paylaş ?:?|duyurular|haberler|etkinlikler|ilanlar)$/i;
 
 const katla = (s) => (s ?? "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/[^a-z0-9]/g, "");
 
@@ -194,13 +206,48 @@ function benzerMi(a, b) {
   return x === y || x.includes(y) || y.includes(x);
 }
 
+export const BELGE = /\.(pdf|docx?|xlsx?|pptx?|zip|rar)(\?|$)/i;
+
+/** Menüler ve "son duyurular" listeleri: metninin neredeyse tamamı bağlantı olan, belge içermeyen kutular. */
+function menuleriAt($, baslikVar) {
+  $("ul, ol, div, section, table").each((_, e) => {
+    const bag = $(e).find("a[href]").toArray();
+    if (bag.length < 6) return;
+    const uz = temiz($(e).text()).length;
+    const baglantili = bag.reduce((n, a) => n + temiz($(a).text()).length, 0);
+    if (baglantili < uz * 0.8 || bag.some((a) => BELGE.test($(a).attr("href"))) || baslikVar(e)) return;
+    $(e).remove();
+  });
+}
+
+/** Başlık öğesi kullanmayan siteler: ilan başlığını tek başına yazan, bağlantı olmayan en içteki kutu. */
+function duzBaslik($, beklenen) {
+  const aranan = katla(beklenen);
+  if (aranan.length < 15) return null;
+  return $("body").find("p, div, span, strong, b, td, li").toArray().find((e) => {
+    if ($(e).closest("a").length || $(e).find("a, div, p").length) return false;
+    const m = katla($(e).text());
+    return m === aranan || (m.startsWith(aranan) && m.length < aranan.length * 1.6) || (m.length > 25 && aranan.startsWith(m));
+  }) ?? null;
+}
+
 export function genelDetay(html, url, beklenenBaslik = "") {
   const $ = cheerio.load(html);
-  $("script, style, noscript, nav, header, footer, aside, form, iframe, svg").remove();
+  $("script, style, noscript, nav, iframe, svg").remove();
+  // Kimi sitede ilan başlığı <header>, <aside> içindedir; ASP.NET sitelerinde bütün sayfa tek bir <form>'dur.
+  // Bu kutular yalnız ilanın başlığını taşımıyorsa atılır.
+  const baslikVar = (e) => !!beklenenBaslik && $(e).find("h1, h2, h3, h4, h5, h6").toArray().some((h) => benzerMi($(h).text(), beklenenBaslik));
+  const sayfaUz = temiz($("body").text()).length;
+  $("header, footer, aside, form").each((_, e) => {
+    if (baslikVar(e) || (e.name === "form" && temiz($(e).text()).length > sayfaUz * 0.6)) return;
+    $(e).remove();
+  });
+  menuleriAt($, baslikVar);
   const ogBaslik = temiz($("meta[property='og:title']").attr("content"));
   // İlan başlığı: listedeki başlığa benzeyen ilk başlık öğesi (sayfadaki ilk h1 çoğu zaman site adıdır)
-  const basliklar = $("h1, h2, h3, h4").toArray();
-  const ilanBasligi = (beklenenBaslik && basliklar.find((e) => benzerMi($(e).text(), beklenenBaslik)))
+  const basliklar = $("h1, h2, h3, h4, h5, h6").toArray();
+  const adaylar = beklenenBaslik ? basliklar.filter((e) => benzerMi($(e).text(), beklenenBaslik)) : [];
+  const ilanBasligi = (beklenenBaslik && (adaylar.find((e) => !$(e).closest("a").length && !$(e).find("a").length) ?? duzBaslik($, beklenenBaslik) ?? adaylar[0]))
     || (!beklenenBaslik && basliklar.find((e) => e.tagName === "h1")) || null;
   const baslik = temiz($(ilanBasligi ?? []).text()) || temiz($("h1").first().text()) || ogBaslik.replace(/\s*[|–-]\s*[^|–-]+$/, "") || temiz($("title").text());
 
@@ -231,24 +278,31 @@ export function genelDetay(html, url, beklenenBaslik = "") {
   };
   // Önce ilan başlığından sonraki metin: kenar çubuğundaki başka ilanların tarihleri araya karışmasın.
   // Sayfada h1 yoksa ya da ardından metin gelmiyorsa en yoğun blok kullanılır.
-  let satirlar = [];
+  // Başlık sayfada birkaç kez geçebilir (üst şerit, gezinme yolu, menü öncesi): arkasından en çok düz metin gelen seçilir.
+  let satirlar = [], ilanBaglantilari = null;
   const h1Metni = ilanBasligi ? temiz($(ilanBasligi).text()) : "";
-  if (h1Metni) {
-    const tum = duzSatirlar($, $("body"));
-    const i = tum.findIndex((t) => t === h1Metni || benzerMi(t, h1Metni));
-    if (i >= 0) {
-      let uz = 0;
-      // Başlığın hemen üstündeki kısa satırlar (rozetler: "Son başvuru: …") ve başlıktan sonrası;
-      // "benzer yarışmalar", "diğer haberler" gibi kenar bloklarında kesilir
-      const once = [];
-      for (let j = i - 1; j >= Math.max(0, i - 6) && tum[j].length < 80; j--) if (/\d{4}|başvuru|tarih/i.test(tum[j])) once.unshift(tum[j]);
-      const sonra = tum.slice(i + 1);
-      const kes = sonra.findIndex((t) => KENAR.test(t));
-      satirlar = [...once, ...(kes >= 0 ? sonra.slice(0, kes) : sonra)].filter((t) => (uz += t.length) <= 3500);
-      if (satirlar.join(" ").length < 40) satirlar = [];
-    }
-  }
-  const baslikBulundu = satirlar.length > 0;
+  const tum = ilanBasligi ? duzSatirlar($, $("body")) : [];
+  const bolumAl = (bas) => {
+    const i = tum.findIndex((s) => s.dugumler.includes(bas));
+    if (i < 0) return null;
+    // Başlığın hemen üstündeki kısa satırlar (rozetler: "Son başvuru: …") ve başlıktan sonrası;
+    // "benzer yarışmalar", "diğer haberler" gibi kenar bloklarında kesilir
+    const once = [];
+    for (let j = i - 1; j >= Math.max(0, i - 6) && tum[j].t.length < 45; j--) if (/\d{4}|başvuru|tarih/i.test(tum[j].t)) once.unshift(tum[j].t);
+    const sonra = tum.slice(i + 1).filter((s) => s.t !== h1Metni);
+    // "Paylaş" düğmesi ya da gezinme yolundaki "Duyurular" metinden önce de gelebilir: arkasında asıl metin varsa kesilmez
+    const duzUz = (x) => x.reduce((n, s) => n + (s.linkte || s.t.length < 25 ? 0 : s.t.length), 0);
+    const sinirlar = [...sonra.keys()].filter((k) => KENAR.test(sonra[k].t)).concat(sonra.length);
+    const kes = sinirlar.find((k, n) => duzUz(sonra.slice(0, k)) >= 60 || n === sinirlar.length - 1 || !YUMUSAK_KENAR.test(sonra[k].t) || duzUz(sonra.slice(k, sinirlar[n + 1])) < 80);
+    const bolum = sonra.slice(0, kes).filter((s) => !KENAR.test(s.t));
+    const duz = duzUz(bolum) + bolum.reduce((n, s) => n + s.bag.length, 0);
+    let uz = 0;
+    return { duz, satirlar: [...once, ...bolum.map((s) => s.t).filter(Boolean)].filter((t) => (uz += t.length) <= 3500), bag: [...tum[i].bag, ...bolum.flatMap((s) => s.bag)] };
+  };
+  const bolumler = (ilanBasligi ? [ilanBasligi, ...adaylar.filter((e) => e !== ilanBasligi && !$(e).closest("a").length && !$(e).find("a").length)] : []).map(bolumAl).filter(Boolean);
+  const enUygun = bolumler.reduce((x, y) => (!x || y.duz <= 3500 && y.duz > x.duz || x.duz > 3500 && y.duz >= 150 && y.duz < x.duz ? y : x), null);
+  if (enUygun && (enUygun.satirlar.join(" ").length >= 40 || enUygun.bag.length)) { satirlar = enUygun.satirlar; ilanBaglantilari = enUygun.bag; }
+  const baslikBulundu = satirlar.length > 0 || !!ilanBaglantilari?.length;
   let metin = satirlar.join("\n");
   if (!satirlar.length) {
     metin = satirlariTopla(icerik).filter((t) => t !== h1Metni).join("\n");
@@ -258,7 +312,7 @@ export function genelDetay(html, url, beklenenBaslik = "") {
   if (metin.length < 80 && aciklama) metin = `${aciklama}\n${metin}`;
 
   const baglantilar = [];
-  icerik.find("a[href]").each((_, a) => {
+  (baslikBulundu ? ilanBaglantilari : icerik.find("a[href]").toArray()).forEach((a) => {
     const h = $(a).attr("href");
     if (!h || h.startsWith("#") || h.startsWith("mailto:") || h.startsWith("tel:")) return;
     try { baglantilar.push({ metin: temiz($(a).text()), url: new URL(h, url).toString() }); } catch { /* geçersiz bağlantı */ }
@@ -269,5 +323,5 @@ export function genelDetay(html, url, beklenenBaslik = "") {
     ?? yayinTarihi(/(?:eklenme|yayın(?:lanma)?|oluşturulma) tarihi\s*:?\s*([^\n]{6,24})/i.exec(tumMetin)?.[1])
     ?? yayinTarihi(/\d{1,2}[./]\d{1,2}[./]\d{4}\s+\d{1,2}:\d{2}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\s+\d{4}\s+\d{1,2}:\d{2}/.exec(tumMetin)?.[0]);
 
-  return { baslik, metin, baglantilar, yayin, baslikBulundu, kapandi: baslikBulundu && KAPANDI.test(`${baslik}\n${metin}`) };
+  return { baslik, metin, baglantilar: baglantilar.filter((b, n) => baglantilar.findIndex((x) => x.url === b.url) === n), yayin, baslikBulundu, kapandi: baslikBulundu && KAPANDI.test(`${baslik}\n${metin}`) };
 }
