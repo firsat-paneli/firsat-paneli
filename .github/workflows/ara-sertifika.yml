@@ -1,0 +1,33 @@
+name: Eksik ara sertifikaları bul
+
+# Bazı üniversite siteleri sertifika zincirini eksik gönderiyor. Tarayıcılar eksik ara sertifikayı
+# sertifikanın içinde yazan resmî adresten tamamlar; bu iş aynısını yapar. Yalnızca sistemin zaten
+# güvendiği bir köke bağlanan ara sertifikayı kabul eder. Doğrulama hiçbir yerde kapatılmaz.
+on:
+  workflow_dispatch:
+  push:
+    branches: [gercek-urun]
+    paths: [".github/workflows/ara-sertifika.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  bul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Bul, doğrula, kayda yaz
+        run: |
+          for s in www.afsu.edu.tr www.selcuk.edu.tr ostimteknik.edu.tr www.thk.edu.tr www.sanko.edu.tr; do
+            echo "== $s"
+            timeout 20 openssl s_client -connect "$s:443" -servername "$s" </dev/null 2>/dev/null | openssl x509 -out yaprak.pem || { echo "sertifika alınamadı"; continue; }
+            u=$(openssl x509 -in yaprak.pem -noout -text | sed -n 's/.*CA Issuers - URI:\(.*\)/\1/p' | head -1)
+            echo "ara sertifika adresi: $u"
+            curl -sfL --max-time 20 "$u" -o ara.der || { echo "indirilemedi"; continue; }
+            openssl x509 -inform DER -in ara.der -out ara.pem 2>/dev/null || openssl x509 -in ara.der -out ara.pem || { echo "okunamadı"; continue; }
+            openssl verify -purpose any ara.pem || { echo "sistemin güvendiği köke bağlanmıyor, atlandı"; continue; }
+            openssl verify -untrusted ara.pem -verify_hostname "$s" yaprak.pem || { echo "site sertifikası doğrulanmadı, atlandı"; continue; }
+            openssl x509 -in ara.pem -noout -subject -enddate -fingerprint -sha256
+            echo "ARA $(base64 -w0 ara.pem)"
+          done
