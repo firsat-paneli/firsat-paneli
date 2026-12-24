@@ -16,6 +16,13 @@ async function olana(ad, f, sure = 30_000) {
   }
 }
 const onde = () => kabuk("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' || true").includes(PAKET);
+/** Sistem penceresindeki (uygulama dışı) düğmeye dokunur. */
+const dokun = (kimlik) => olana(`${kimlik} düğmesi`, () => {
+  kabuk("uiautomator dump /sdcard/pencere.xml");
+  const [, x1, y1, x2, y2] = kabuk("cat /sdcard/pencere.xml").match(new RegExp(`resource-id="${kimlik}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`)).map(Number);
+  kabuk(`input tap ${(x1 + x2) / 2} ${(y1 + y2) / 2}`);
+  return true;
+});
 const oldu = (ad) => console.log(`OK  ${ad}`);
 
 mkdirSync("telefon-testi", { recursive: true });
@@ -40,7 +47,7 @@ try {
   await kart.getByRole("button").click();
   await cek("2-kaydet-izin");
   if (kabuk(`dumpsys package ${PAKET}`).includes("android.permission.POST_NOTIFICATIONS: granted=false")) {
-    await cihaz.tap({ res: "com.android.permissioncontroller:id/permission_allow_button" });
+    await dokun("com.android.permissioncontroller:id/permission_allow_button");
   }
   await olana("bildirim izni", () => kabuk(`dumpsys package ${PAKET}`).includes("android.permission.POST_NOTIFICATIONS: granted=true"));
   oldu("bildirim izni istendi ve verildi");
