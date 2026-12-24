@@ -135,3 +135,13 @@ test("başvuru bağlantısı yalnızca başvurunun yapıldığı sayfadır", () 
   assert.equal(basvuruLinkiBul([b("Mavi Vatan Başvuruları Başladı", "https://a.edu.tr/tr/duyuru/29278/mavi-vatan-basvurulari"), b("Formlar", "https://a.edu.tr/formlar")]), null);
   assert.equal(basvuruLinkiBul([b("başvurmak için", "https://forms.gle/abc")]), "https://forms.gle/abc");
 });
+
+test("etkinlik günü, kurs bitişi ve sayfa tarihi son başvuru sayılmaz", () => {
+  const r = (metin) => tarihleriSinifla(metin, "2026-12-10");
+  assert.equal(r("bildiri başvurularını kabul etmektedir.\n3-4 Mart 2027 tarihlerinde düzenlenecek konferans, lisans öğrencilerine açıktır.").son_basvuru_tarihi, null);
+  assert.equal(r("Son başvuru\nBelirtilmemiş\nEtkinlik tarihi\n19–20 Aralık 2026\nKonum").son_basvuru_tarihi, null);
+  assert.equal(r("Kursa başvuru için formu doldurun. Kurs Başlama Tarihi: 11/01/2027 Kurs Bitiş Tarihi: 15/01/2027").son_basvuru_tarihi, null);
+  assert.equal(r("Kongre başvuruları açıldı.\nBaşlangıç : 16 Nisan 2027 Cuma 12:00\nBitiş : 17 Nisan 2027 Cumartesi 12:00").son_basvuru_tarihi, null);
+  assert.equal(r("Ön kayıt duyurusu\nSon Güncelleme : 23.12.2026 09:51:35").son_basvuru_tarihi, null);
+  assert.equal(r("Başvuru Başlangıç Tarihi: 21 Aralık 2026\nBaşvuru Bitiş Tarihi: 29 Ocak 2027").son_basvuru_tarihi, "2027-01-29");
+});

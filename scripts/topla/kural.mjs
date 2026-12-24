@@ -89,11 +89,20 @@ export function tarihleriSinifla(metin, yayin) {
     const c = baglam(t, d.konum);
     const sonra = devami(t, d.konum, 75);
     if (d.iso === son || d.iso === bas) continue;
-    if (/(yayın\S*|eklenme|güncelle\S*|oluşturulma) tarihi?\s*:?\s*$/.test(t.slice(Math.max(0, d.konum - 30), d.konum))) continue; // sayfanın kendi tarihi
+    if (/((yayın\S*|eklenme|güncelle\S*|oluşturulma) tarihi?|güncelleme)\s*:?\s*$/.test(t.slice(Math.max(0, d.konum - 30), d.konum))) continue; // sayfanın kendi tarihi
     // Proje bitişi gibi uzak tarihler ve metinde anılan eski kanun/karar tarihleri başvuru takvimi değildir
     const gunFarki = yayin ? (Date.parse(d.iso) - Date.parse(yayin)) / 86_400_000 : 0;
     if (gunFarki > 300 || gunFarki < -120) continue;
-    if (/(?<!proje\S* )bitiş|son tarih|son (katılım|teslim|kayıt)( tarihi| günü)?\s*:?\s*$|başlay(acak( olup| ve)?|ıp),?\s*$/.test(t.slice(Math.max(0, d.konum - 25), d.konum))) { son ??= d.iso; continue; }
+    // "Etkinlik tarihi 19–20 Aralık", "3-4 Mart tarihlerinde düzenlenecek konferans": etkinliğin günüdür
+    const basi = d.konum - (d.aralikSonu ? 1 : 0); // aralığın ikinci günü de aralığın başındaki etikete bakar
+    const etkinlikGunu = /(?<!başvuru ve )(etkinlik|yarışma|sınav|eğitim|kurs|konferans|kongre|final)\S*\s+(tarih|gün)\S*\s*:?\s*$/.test(t.slice(Math.max(0, basi - 30), basi))
+      || /^[^\n]{4,40}tarihlerinde\s+(\S+\s+){0,4}(düzenlen|gerçekleş|yapıl)/.test(t.slice(basi, basi + 90));
+    if (etkinlikGunu && !/kadar|başvuru/.test(t.slice(d.konum, d.konum + 40))) { if (!d.aralikSonu) etk ??= d.iso; continue; }
+    const onEk = t.slice(Math.max(0, d.konum - 40), d.konum);
+    // "Bitiş tarihi" yalnızca başvurununkiyse son başvurudur; kursun, etkinliğin, projenin bitişi değildir
+    const bitis = /(bitiş|son)( tarihi| günü| tarih)?( ve saati)?\s*[:|\n]?\s*$/.test(onEk) && (/başvuru\S*\s+(bitiş|son)|son tarih|kayıt\S*\s+bitiş/.test(onEk)
+      || (/başvuru/.test(t.slice(Math.max(0, d.konum - 160), d.konum)) && !/(proje|kurs|eğitim|program|etkinlik|sözleşme|ders|staj|dönem|faaliyet|hareketlilik)\S*\s+(bitiş|son)|başla/.test(t.slice(Math.max(0, d.konum - 60), d.konum))));
+    if (bitis || /son (katılım|teslim|kayıt)( tarihi| günü)?\s*:?\s*$|başlay(acak( olup| ve)?|ıp),?\s*$/.test(onEk)) { son ??= d.iso; continue; }
     // "… tarihleri arasında" ile verilen aralığın neyin aralığı olduğu cümlenin daha uzak yerinde yazabilir
     const acikAralik = d.bitis && /tarihler\S*\s+aras/.test(t.slice(d.konum, d.bitis + 25));
     const yakinOnce = t.slice(Math.max(0, d.konum - (acikAralik ? 130 : 45)), d.konum).replace(acikAralik ? /^.*([.!?]\s|\n)/s : /^$/, "");

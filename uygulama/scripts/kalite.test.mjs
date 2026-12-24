@@ -55,3 +55,9 @@ test("günü geçmiş etkinlik ve araştırmacı çağrısı gizlenir", () => {
   assert.equal(i("IRA-SME 39. Çağrısı Başvuruya Açıldı"), null);
   assert.equal(i("-2027 Akademik Yılı Bahar Yarıyılı Lisansüstü Öğrenci Kabul İlanı").baslik, "2026-2027 Akademik Yılı Bahar Yarıyılı Lisansüstü Öğrenci Kabul İlanı");
 });
+
+test("ilan hakkında bilgi vermeyen açıklama gösterilmez", () => {
+  assert.equal(aciklamaDuzelt("Ayrıntılı bilgi için tıklayınız Duyuru24 Aralık 2026 Ayrıntılı bilgi için tıklayınız", "x"), null);
+  assert.equal(aciklamaDuzelt("Ankara Yıldırım Beyazıt Üniversitesi resmi web sitesi. Akademik programlar, araştırma, haberler ve duyurular.", "x"), null);
+  assert.equal(aciklamaDuzelt("Tüm Duyurulara Dön 23 Aralık 2026, Çarşamba 11:42 Kurum Dışı Kurs 6 Şubat 2027 tarihinde başlayacaktır ve çevrim içidir.", "x"), "Kurs 6 Şubat 2027 tarihinde başlayacaktır ve çevrim içidir.");
+});

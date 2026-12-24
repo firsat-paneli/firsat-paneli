@@ -61,7 +61,7 @@ export function baslikTemizle(b) {
 }
 
 /** Metindeki düğme ve sayaç satırları: "Yazdır", "A A", "547 görüntülenme", "Yayınlanma Tarihi: …". */
-const GURULTU = /^([+\-–|•\s]*|a|a a|a[+-]|geri( dön)?|görüntüle|yazdır|paylaş|ekler|duyuru|haber|etkinlik|menüyü kapat|\d+|(\d+\s*)?(görüntülen|okun|gösterim)\S*( sayısı)?\s*:?\s*\d*|((ilk )?yayın\S*|eklenme|güncelle(n)?me|oluşturulma) tarihi?\s*:?.{0,40}|(son )?güncelleme\s*:.{0,40})$/i;
+const GURULTU = /^([+\-–|•\s]*|a|a a|a[+-]|geri( dön)?|görüntüle|yazdır|paylaş|ekler|duyuru|haber|etkinlik|menüyü kapat|tüm duyurulara dön|tweet|pm|am|kurum (dışı|içi)|(yapılış|yayın) tarihi.*|\d+|(\d+\s*)?(görüntülen|okun|gösterim)\S*( sayısı)?\s*:?\s*\d*|((ilk )?yayın\S*|eklenme|güncelle(n)?me|oluşturulma) tarihi?\s*:?.{0,40}|\d{1,2} \p{L}+ \d{4}(,? \p{L}+)?( \d{1,2}:\d{2})?|(son )?güncelleme\s*:.{0,40})$/iu;
 
 /** Kullanıcıya gösterilecek açıklama metni: gürültü satırları ve baştaki başlık tekrarı atılır. */
 export function aciklamaMetni(metin, baslik) {

@@ -78,7 +78,7 @@ const YIL = "(?:\\s+\\d{4}(?!\\s*-\\s*\\d))?"; // "2026-2027" öğretim yılına
 const GUN = "(?:(?:pzt|pts|sal|çar|per|cum|cmt|paz)\\p{L}*\\s+)?";
 // Sayfanın üst kısmından açıklamaya karışan parçalar: tarih, saat, menü sözcükleri
 const BAS_GURULTU = new RegExp(`^(?:${GUN}\\d{1,2}\\s+${AY},?${YIL}|${GUN}${AY}\\s+\\d{1,2}(?!\\d)${YIL}|\\(?\\d{1,2}[./]\\d{1,2}[./]\\d{4}\\)?|\\d{1,2}:\\d{2}(?::\\d{2})?|20\\d{2}(?!\\s*-|\\p{L})(?=\\s+\\d)|\\d{1,4}(?=\\s*$)`
-  + "|(?:duyuru(?:lar)?|genel duyurular|öğrenci duyuruları|ana ?sayfa|kurum dışı|güncel|genel|detaylar|devamını oku|geriye dön|görüntüle|yazdır|\\+ -|\\d+ görüntülenme|paylaş|a\\+|a-|yayın tarihi|son duyurular|basın ve halkla [iİ]lişkiler koordinatörlüğü|(?:duyuru )?[iİ]çin tıklayınız)(?![\\p{L}])|[\\s:;,.…>/|·–—-]+)", "iu");
+  + "|(?:duyuru(?:lar)?|genel duyurular|öğrenci duyuruları|ana ?sayfa|kurum (?:dışı|içi)|tüm duyurulara dön|geri dön|\\d+ (?:okunma|görüntüleme)|yapılış tarihi|tweet|güncel|genel|detaylar|devamını oku|geriye dön|görüntüle|yazdır|\\+ -|\\d+ görüntülenme|paylaş|a\\+|a-|yayın tarihi|son duyurular|basın ve halkla [iİ]lişkiler koordinatörlüğü|(?:duyuru )?[iİ]çin tıklayınız)(?![\\p{L}])|[\\s:;,.…>/|·–—-]+)", "iu");
 
 /** Açıklamanın başındaki tarih, menü ve yinelenen başlığı atar. Geriye anlamlı metin kalmazsa null. */
 export function aciklamaDuzelt(aciklama, ...basliklar) {
@@ -86,7 +86,7 @@ export function aciklamaDuzelt(aciklama, ...basliklar) {
   const adlar = basliklar.map((b) => b.replace(/…$/, "").replace(/\s+/g, " ").trim()).filter((b) => b.length > 5);
   for (let once = null; once !== a;) {
     once = a;
-    a = a.replace(BAS_GURULTU, "");
+    a = a.replace(BAS_GURULTU, "").replace(/^(?:Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi|Pazar),?\s+(?=\d{1,2}:|\p{Lu})/u, "");
     for (const b of adlar) {
       const m = a.match(/^(?:\d{1,5}\s+)?/)[0].length; // başlıktan önceki görüntülenme sayısı
       const kalan = [m, 0].map((i) => (a.slice(i, i + b.length).toLocaleLowerCase("tr") === b.toLocaleLowerCase("tr") ? a.slice(i + b.length).trim() : null)).find((x) => x !== null);
@@ -94,7 +94,10 @@ export function aciklamaDuzelt(aciklama, ...basliklar) {
       if (kalan !== undefined && (!/^\p{Ll}/u.test(kalan) || /^(?:için tıkla|devamını oku)/i.test(kalan))) a = kalan;
     }
   }
-  a = a.split(/\s(?:Son Duyurular|Diğer Duyurular|Benzer Duyurular)(?!\p{L})/u)[0];
+  a = a.split(/(?:^|\s)(?:Son Duyurular|Diğer Duyurular|Benzer Duyurular|Tüm Duyurular|HIZLI ERİŞİM|RAKAMLARLA|Erişilebilirlik Araçları|HABERDAR OLUN|Köklü geçmiş|©)(?!\p{L})/u)[0];
+  // Yalnızca "tıklayınız" yinelemesi, adres, telefon ya da sitenin genel tanıtımı ilan hakkında bilgi vermez
+  a = a.replace(/(?:ayrıntılı|detaylı) bilgi(?: için tıklayınız)?\.?(?:\s*duyuru\s*\d{1,2} \p{L}+ \d{4})?/giu, " ").replace(/\s+/g, " ").trim();
+  if (/resmi web sitesi\.|güncel bilgiler, haberler ve duyurular\.|^telefon\s*:|^\S+ mah\. |^FORMLAR /i.test(a.slice(0, 160))) return null;
   a = a.replace(/\s+(?:paylaş|detaylar|devamını oku|için tıklayınız\.*)\s*:?\s*$/i, "").trim();
   // Başlığın kesilmiş hâlinden ibaretse bilgi taşımaz
   const oz = (x) => x.toLocaleLowerCase("tr").replace(/[^\p{L}\d]+/gu, "");
@@ -115,6 +118,7 @@ export function kaliteDuzelt(s, bugun) {
   if (s.otomatik !== true) return s;
   const b = kucuk(s.baslik);
   if (GIZLE.some((d) => d.test(b))) return null;
+  if (/(?:değerli|sayın) (?:akademisyen|öğretim (?:üye|eleman)|hocalar)/i.test((s.aciklama ?? "").slice(0, 120))) return null; // akademisyenlere yazılmış
   if (!s.son_basvuru_tarihi && !(s.etkinlik_tarihi >= bugun) && gunuGecti(s.baslik, bugun)) return null;
   const baslik = baslikDuzelt(s.baslik, s.aciklama);
   const y = { ...s, baslik, aciklama: aciklamaDuzelt(s.aciklama, s.baslik, baslik) };
