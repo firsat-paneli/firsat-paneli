@@ -9,20 +9,25 @@ const adb = (...a) => execFileSync("adb", a, { encoding: "utf8", maxBuffer: 1 <<
 const kabuk = (k) => adb("shell", k);
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 async function olana(ad, f, sure = 30_000) {
+  let neden = "";
   for (const son = Date.now() + sure; ; await bekle(1000)) {
-    const v = await Promise.resolve().then(f).catch(() => null);
+    const v = await Promise.resolve().then(f).catch((e) => { neden = e.message; return null; });
     if (v) return v;
-    if (Date.now() > son) throw new Error(`Olmadı: ${ad}`);
+    if (Date.now() > son) throw new Error(`Olmadı: ${ad} ${neden}`);
   }
 }
 const onde = () => kabuk("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' || true").includes(PAKET);
-/** Sistem penceresindeki (uygulama dışı) düğmeye dokunur. */
-const dokun = (kimlik) => olana(`${kimlik} düğmesi`, () => {
+/** Ekrandaki sistem penceresinde (uygulama dışı) düğme varsa dokunur. */
+function varsaDokun(kimlik) {
   kabuk("uiautomator dump /sdcard/pencere.xml");
-  const [, x1, y1, x2, y2] = kabuk("cat /sdcard/pencere.xml").match(new RegExp(`resource-id="${kimlik}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`)).map(Number);
+  const m = kabuk("cat /sdcard/pencere.xml").match(new RegExp(`resource-id="${kimlik}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`));
+  if (!m) return false;
+  const [x1, y1, x2, y2] = m.slice(1).map(Number);
   kabuk(`input tap ${(x1 + x2) / 2} ${(y1 + y2) / 2}`);
   return true;
-});
+}
+/** Düğme gelene kadar bekler; önüne çıkan "yanıt vermiyor" penceresini kapatır. */
+const dokun = (kimlik) => olana(`${kimlik} düğmesi`, () => { varsaDokun("android:id/aerr_close"); return varsaDokun(kimlik); }, 60_000);
 const oldu = (ad) => console.log(`OK  ${ad}`);
 
 mkdirSync("telefon-testi", { recursive: true });
@@ -33,9 +38,11 @@ const cek = async (ad) => { await bekle(1200); writeFileSync(`telefon-testi/${ad
 const sayfaAl = async () => (await cihaz.webView({ pkg: PAKET })).page();
 
 try {
-  // Yavaş emülatörde sistemin kendi "yanıt vermiyor" pencereleri testin önünü kapatmasın
+  // Emülatörün kendi ana ekranı yavaş makinede kilitlenip testin önüne pencere açıyor
   kabuk("settings put global hide_error_dialogs 1");
-  kabuk("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS");
+  kabuk("pm disable-user --user 0 com.google.android.apps.nexuslauncher || true");
+  await bekle(2000);
+  varsaDokun("android:id/aerr_close");
   adb("install", "-r", process.argv[2]);
   const ac = () => kabuk(`am start -W -n ${PAKET}/.MainActivity`);
   ac();
