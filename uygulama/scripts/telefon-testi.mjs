@@ -35,7 +35,11 @@ const [cihaz] = await _android.devices();
 if (!cihaz) throw new Error("Bağlı cihaz yok");
 cihaz.setDefaultTimeout(30_000);
 const cek = async (ad) => { await bekle(1200); writeFileSync(`telefon-testi/${ad}.png`, await cihaz.screenshot()); };
-const sayfaAl = async () => (await cihaz.webView({ pkg: PAKET })).page();
+/** Şu an çalışan uygulamanın sayfası (kapatılan önceki açılışınki değil). */
+const sayfaAl = () => olana("uygulama sayfası", async () => {
+  const pid = Number(kabuk(`pidof ${PAKET}`));
+  return cihaz.webViews().find((w) => w.pid() === pid)?.page();
+});
 
 try {
   // Emülatörün kendi ana ekranı yavaş makinede kilitlenip testin önüne pencere açıyor
