@@ -2,6 +2,7 @@
 //   node scripts/anlik.mjs                    -> Supabase'den (SUPABASE_URL + SUPABASE_ANAHTAR, yalnızca okuma)
 //   node scripts/anlik.mjs --dosya x.json     -> yerel bir dizi dosyasından (deneme için)
 //   OZEL_STAJ_GIZLE=1                         -> şirketlerin staj/iş ilanlarını yayına alma (İŞKUR izni netleşene kadar)
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { ayniIlanMi, puan } from "../../scripts/topla/tekrar.mjs";
 
@@ -66,11 +67,14 @@ export async function supabasedenOku(url, anahtar) {
   }
 }
 
+const kimlik = (metin) => createHash("sha256").update(String(metin)).digest("hex").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, "$1-$2-$3-$4-$5");
+
 async function main() {
   const i = process.argv.indexOf("--dosya");
   const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, ""), anahtar = process.env.SUPABASE_ANAHTAR?.replace(/\s+/g, "");
   let ham;
-  if (i > 0) ham = JSON.parse(await readFile(process.argv[i + 1], "utf8"));
+  // Toplayıcının kuru çıktısında veritabanı numarası yoktur; adresten hep aynı numara üretilir
+  if (i > 0) ham = JSON.parse(await readFile(process.argv[i + 1], "utf8")).map((s) => ({ ...s, id: s.id ?? kimlik(s.detay_linki) }));
   else if (url && anahtar) ham = await supabasedenOku(url, anahtar);
   else throw new Error("SUPABASE_URL ve SUPABASE_ANAHTAR gerekli (ya da --dosya)");
   const bugun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());

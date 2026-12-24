@@ -3,8 +3,9 @@
 //   node index.mjs --kuru    -> topla, yazmadan sonuçları göster (anahtar gerekmez)
 //   --sabit                  -> yalnızca elle tanımlı kaynaklar (src/lib/universiteler.json'daki otomatik üniversiteler atlanır)
 //   TOPLA_PARALEL=8          -> aynı anda kaç kaynak taransın
+//   --cikti x.json        -> kuru çalışmada sonuçları ekrana değil dosyaya yaz
 //   --sinir 8                -> her kaynaktan en fazla kaç duyuru incelensin (varsayılan 12)
-import { appendFileSync } from "node:fs";
+import { appendFileSync, writeFileSync } from "node:fs";
 import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
 import { detayAyristir, listeAyristir, sayfaGetir } from "./banu.mjs";
 import { GENEL_BASLIK, baslikTemizle, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
@@ -33,11 +34,11 @@ const normal = (s) => s.toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9]/g
 async function anaSayfaGetir(ana) {
   const u = new URL(ana);
   const alan = u.hostname.replace(/^www\./, "");
-  let son;
+  const hatalar = [];
   for (const aday of [`https://www.${alan}/`, `https://${alan}/`, `http://www.${alan}/`]) {
-    try { return { html: await sayfaGetir(aday, { deneme: 0, sure: 15_000 }), url: aday }; } catch (e) { son = e; }
+    try { return { html: await sayfaGetir(aday, { deneme: 0, sure: 15_000 }), url: aday }; } catch (e) { hatalar.push(e.message); }
   }
-  throw son;
+  throw new Error(hatalar.join(" | "));
 }
 
 /** Hackathon sitelerinde "duyuru"/"etkinlik" çıkan ilanlar sitenin varsayılan türünü alır. */
@@ -253,6 +254,9 @@ async function main() {
     } catch (e) {
       console.log(`! Temizlik yapılamadı: ${e.message}`);
     }
+  } else if (arg.includes("--cikti")) {
+    writeFileSync(arg[arg.indexOf("--cikti") + 1], JSON.stringify(satirlar));
+    console.log(`${satirlar.length} ilan dosyaya yazıldı`);
   } else {
     console.log(JSON.stringify(satirlar, null, 2));
   }

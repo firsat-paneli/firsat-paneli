@@ -16,7 +16,8 @@ export async function sayfaGetir(url, { deneme = 2, sure = 20_000 } = {}) {
       if (i < deneme) await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
     }
   }
-  throw new Error(`${url} alınamadı: ${son?.message ?? son}`);
+  const neden = son?.cause?.code ?? son?.cause?.message; // "fetch failed" tek başına neyin bozuk olduğunu söylemez
+  throw new Error(`${url} alınamadı: ${son?.message ?? son}${neden ? ` (${neden})` : ""}`);
 }
 
 const temiz = (s) => (s ?? "").replace(/\s+/g, " ").trim();

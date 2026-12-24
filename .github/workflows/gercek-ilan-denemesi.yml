@@ -1,0 +1,36 @@
+name: Gerçek ilanlarla deneme
+
+# Toplayıcıyı veritabanına yazmadan çalıştırır ve yeni siteyi çıkan ilanlarla derler.
+# Gizli anahtar kullanmaz. Yalnızca elle ya da bu dosya değişince çalışır.
+on:
+  workflow_dispatch:
+  push:
+    branches: [gercek-urun]
+    paths: [".github/workflows/gercek-ilan-denemesi.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+        working-directory: scripts/topla
+      - name: Topla (yazmadan)
+        working-directory: scripts/topla
+        run: node index.mjs --kuru --ayrinti --cikti /tmp/toplanan.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: uygulama
+      - name: Siteyi derle
+        working-directory: uygulama
+        run: |
+          npm run veri -- --dosya /tmp/toplanan.json
+          npm run build
+      - name: Sonucu kayda yaz
+        run: echo "VERI $(gzip -c /tmp/toplanan.json | base64 -w0)"
