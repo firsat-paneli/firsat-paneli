@@ -241,6 +241,10 @@ test("takvim tablosunda sonuç, sınav ve inceleme günleri son başvuru sayılm
   assert.equal(son("Yazılı veya Sözlü Sınavları 14 Ocak 2027 Ana bilim Dalları Tarafından Öğrenci Alım Sonuçlarının Gönderilmesinin Son Günü 18 Ocak 2027 Lisansüstü Programlara Yapılan Başvuru Sonuçlarının Duyurulmasının Son Günü"), null);
   assert.equal(son("Başvuruların Ön İncelemesi 14-15 Ocak 2027 Yazılı ve/veya Sözlü Sınavlar (Doktora Programları için) 18 Ocak 2027"), null);
   assert.equal(son("Sınav Sonuçlarının İlanının Son Günü 22 Ocak 2027 Bütünleme Sınavları 27-28 Ocak 2027 Bütünleme Sınav Sonuçları İlanının Son Günü 31 Ocak 2027"), null);
+  assert.equal(son("Sözlü Sınavları\n14 Ocak 2027\nAna bilim Dalları Tarafından Öğrenci Alım Sonuçlarının\nGönderilmesinin Son Günü\n18 Ocak 2027\nLisansüstü Programlara Yapılan Başvuru\nSonuçlarının Duyurulmasının Son Günü"), null);
+  assert.equal(son("Lisansüstü Programlara On - Line Başvurular\n28 Aralık 2026\n12 Ocak 2027\nBaşvuruların Ön\nİncelemesi\n14-15 Ocak 2027\nYazılı ve/veya Sözlü Sınavlar\n18 Ocak 2027\nYazılı"), null);
+  assert.equal(son("Yarıyıl İçi Mazeret Sınavının Son İlan Günü 23 Nisan 2027 Bahar Yarıyılı Derslerin Son Günü 4 Haziran 2027 Yarıyıl Sonu Sınavları 7-11 Haziran 2027"), null);
+  assert.equal(son("12 Ocak 2027 sınav başvuruları için son gün."), "2027-01-12");
   assert.equal(son("Erasmus sınav başvurularının son günü 12 Ocak 2027"), "2027-01-12");
   assert.equal(son("Uzmanlık Programları başvuruları 20.01.2027 tarihinde sonlanacaktır."), "2027-01-20");
 });

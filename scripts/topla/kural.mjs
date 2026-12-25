@@ -130,8 +130,8 @@ export function tarihleriSinifla(metin, yayin, yayinKesin = true) {
     if (/(?<!başvuru ve )kesin kayıt(lar|\s+işlemleri)?(\s+için)?(\s+son)?(\s+tarih\S*)?\s*:?\s*(\d{1,2}[./]\d{1,2}[./]\d{4}\s+)?$/.test(once)) continue;
     // Takvim tablosunun sonuç, sınav ve inceleme satırları: "Sonuçlarının duyurulmasının son günü 18 Ocak", "Başvuruların ön incelemesi 14-15 Ocak"
     const etiket = t.slice(Math.max(0, d.konum - 90), d.konum).replace(/^.*\d{1,2}(\s+\p{L}+\s+|[./]\d{1,2}[./])\d{4}/su, ""); // önceki tarihten bu yana yazılanlar
-    const satir = etiket.replace(/^.*\n/s, "");
-    if (/(sonuç\S*|sınav\S*|liste\S*)\s[^.;:]{0,60}son günü\s*:?\s*$|başvuru\S*\s+(ön\s+)?(incele|değerlendir)\S*(\s+tarih\S*)?\s*:?\s*(\d{1,2}\s*[-–]\s*|\d)?$/.test(satir) && !/başvuru\S*\s+(son|bitiş)/.test(satir)) continue;
+    const satir = etiket.replace(/\s+/g, " "); // PDF'te etiket iki satıra bölünebilir
+    if (/(sonuç\S*|sınav\S*|liste\S*|dersler\S*)\s[^.;:]{0,60}?son (ilan )?günü\s*:?\s*$|başvuru\S*\s+(ön\s+)?(incele|değerlendir)\S*(\s+tarih\S*)?\s*:?\s*(\d{1,2}\s*[-–]\s*|\d)?$/.test(satir) && !/başvuru\S*\s+(son|bitiş)/.test(satir)) continue;
     // Tabloda çizgisiz aralık: "Başvuru  28.12.2026  08.01.2027"
     const cift = t.slice(d.konum).match(/^\d{1,2}[./]\d{1,2}[./]\d{4}(?:\s*[-–]?\s*\d{1,2}[:.]\d{2})?\s+(\d{1,2})[./](\d{1,2})[./](\d{4})/);
     if (cift && /(başvuru|ön kayıt)[^\n.\d]{0,25}\s*$/.test(once)) {
@@ -159,7 +159,7 @@ export function tarihleriSinifla(metin, yayin, yayinKesin = true) {
     if (/^\S+\s+\S+(\s+\d{4})?\s*(tarihi(nde)?)?\s*(saat)?\s*(\d{1,2}[:.]\d{2})?\s*['’]?\s*([dt][ea])?\s*(itibar\S+)?\s*(sona er|sonlan|bitecek|biter|son bulacak)/.test(sonra)) { son ??= d.iso; continue; }
     if (/^\S+\s+\S+(\s+\d{4})?\s*(tarihi(nde)?)?\s*(saat)?\s*(\d{1,2}[:.]\d{2})?\s*['’]?\s*([dt][ea])?\s*(itibar\S+)?\s*(başlayacak|başlar|başlamıştır|başladı|açılacak|açıldı)/.test(sonra)) { bas ??= d.iso; continue; }
     if (/kadar\s+(devam|sür)/.test(sonra) && !/başvur|kayıt/.test(c)) continue; // "25 Aralık'a kadar devam edecek kamp"
-    if (/(tarihine|saatine|gününe)? ?kadar|uzatıl/.test(sonra) || /son başvuru|(?<!sonuç[^\n]{0,45})son gün/.test(sonra.split("\n")[0]) || /son başvuru|son gün/.test(etiket)) {
+    if (/(tarihine|saatine|gününe)? ?kadar|uzatıl/.test(sonra) || /son başvuru|(?<!(sonuç|sınav|dersler)(?:(?!başvur)[^\n]){0,45})son gün/.test(sonra.split("\n")[0]) || /son başvuru|son gün/.test(etiket)) {
       // "14 Aralık olan son başvuru tarihi 29 Aralık'a uzatıldı": uzatma cümlesinde yeni (sonraki) tarih geçerli
       if (/uzatıl/.test(t) && !/uzatıl/.test(sonra.slice(0, 45))) { const yeni = tarihler.find((x) => x.konum > d.konum && /uzatıl/.test(t.slice(x.konum, x.konum + 45))); if (yeni) { son = yeni.iso; continue; } }
       son ??= d.iso; continue;
