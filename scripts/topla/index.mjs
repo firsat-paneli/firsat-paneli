@@ -287,7 +287,7 @@ async function main() {
           const icerik = await getir(adres);
           if (/^\s*%PDF/.test(icerik)) return { metin: await belgeGetir({ url: adres, tur: "pdf" }) }; // uzantısı olmayan belge bağlantısı
           return genelDetay(icerik, adres, baslik);
-        });
+        }, AYRINTI ? (m) => yaz(`    ~ ${m}`) : undefined);
         if (ek) {
           satir.son_basvuru_tarihi = ek.son_basvuru_tarihi;
           satir.basvuru_baslangic_tarihi = ek.basvuru_baslangic_tarihi ?? satir.basvuru_baslangic_tarihi;
@@ -309,7 +309,7 @@ async function main() {
         const hepsi = `${d.baslik}. ${d.metin}`;
         for (const t of tarihleriBul(hepsi, girdi.yayin, girdi.yayinKesin).filter((x) => x.iso === satir.son_basvuru_tarihi).slice(0, 2)) yaz(`    = ${hepsi.slice(Math.max(0, t.konum - 110), t.konum + 70).replace(/\s+/g, " ")}`);
       }
-      if (AYRINTI && !satir.son_basvuru_tarihi) for (const m of d.metin.matchAll(/[^\n]{0,90}\d{1,2}\s*(?:[./-]\s*\d{1,2}\s*[./-]\s*\d{4}|(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık))[^\n]{0,60}/gi)) yaz(`    ? ${m[0].trim()}`);
+      if (AYRINTI && !satir.son_basvuru_tarihi) for (const m of d.metin.matchAll(/(?:[^\n]{1,60}\n)?[^\n]{0,90}\d{1,2}\s*(?:[./-]\s*\d{1,2}\s*[./-]\s*\d{4}|(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık))[^\n]{0,60}/gi)) yaz(`    ? ${m[0].trim().replace(/\n/g, " ¶ ")}`);
       yaz(`  + [${satir.tur}] ${satir.baslik} · son: ${satir.son_basvuru_tarihi ?? "Belirsiz"} · gün: ${satir.etkinlik_tarihi ?? "-"}${AYRINTI ? ` · ${d.url}` : ""}`);
     }
     yaz(`✓ ${kaynak.ad}: ${liste.length} duyuru, ${alinan} fırsat`);

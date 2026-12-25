@@ -34,6 +34,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: scripts/topla/package-lock.json
+      - name: Taranmış belgeleri okuyan araç
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-tur poppler-utils || echo "kurulamadı, taranmış belgeler atlanır"
       - run: npm ci --no-audit --no-fund
       - name: Testler
         run: npm test
