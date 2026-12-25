@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { OTO_ALAKASIZ, anilanOkul, baglantiOrnekleri, birimSiteleri, ilanDeseni, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, serbestDesen, universiteListesi } from "./otomatik.mjs";
+import { OTO_ALAKASIZ, anilanOkul, baglantiOrnekleri, birimSiteleri, gecmisDonem, ilanDeseni, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, serbestDesen, universiteListesi } from "./otomatik.mjs";
 import { genelListe } from "./genel.mjs";
 
 test("üniversite listesi: tekrar yok, alanlar geçerli", () => {
@@ -103,4 +103,10 @@ test("başlığın başındaki üniversite ilanın sahibidir", () => {
   assert.equal(anilanOkul("Sinop üniversitesi 2026-2027 eğitim-öğretim yılı bahar yarıyılı lisansüstü öğrenci alım ilanı"), "Sinop Üniversitesi");
   assert.equal(anilanOkul("BAŞKENT ÜNİVERSİTESİ 2026-2027 Bahar Lisansüstü İlanı"), "Başkent Üniversitesi");
   assert.equal(anilanOkul("Lisansüstü Başvuruları Başladı"), null);
+});
+
+test("geçmiş dönemin tarihsiz ilanı açılmadan elenir", () => {
+  const g = "2026-12-25";
+  for (const b of ["2026-2027 Eğitim-Öğretim Yılı Güz Yarıyılı Lisansüstü Programlara Başvuru İlanı", "2023-2024 Bahar Lisansüstü Başvuruları", "2024 Yaz Stajı Başvuruları"]) assert.ok(gecmisDonem(b, g), b);
+  for (const b of ["2026-2027 Bahar Dönemi Başvuruları", "2027-2028 Güz Erasmus İlanı", "2025 Projesi Erasmus+ Staj Hareketliliği", "Burs Başvuruları", "2026-1-TR01-KA131 İlanı"]) assert.ok(!gecmisDonem(b, g), b);
 });

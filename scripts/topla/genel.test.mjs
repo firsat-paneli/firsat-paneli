@@ -268,3 +268,8 @@ test("Mayıs, İngilizce May sanılmaz; akademik yıl ve gün adı yayın tarihi
   assert.equal(baslikTemizle("10 Aralık 2026-2027 Bahar Dönemi Lisansüstü Başvuruları"), "2026-2027 Bahar Dönemi Lisansüstü Başvuruları");
   assert.equal(baslikTemizle("16 Aralık 2026, Çarşamba 2026-2027 Bahar Dönemi Öğrenci Alımı"), "2026-2027 Bahar Dönemi Öğrenci Alımı");
 });
+
+test("takvim yaprağındaki gün, akademik yıla değil en son geçmiş yıla aittir", () => {
+  assert.equal(yayinTarihi("15 Eylül 2026-2027 Güz Yarıyılı Başvuruları", "2026-12-25"), "2026-09-15");
+  assert.equal(yayinTarihi("30 Aralık 2026-2027 Yeni Dönem Erasmus", "2026-12-25"), "2025-12-30");
+});

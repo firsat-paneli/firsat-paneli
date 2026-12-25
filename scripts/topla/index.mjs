@@ -12,7 +12,7 @@ import { DOGRULAMA, detayAyristir, listeAyristir, sayfaGetir, tarayiciylaGetir }
 import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, birimAdiMi, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
-import { OTO_ALAKASIZ, OTO_FIRSAT, anilanOkul, baglantiOrnekleri, birimSiteleri, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, universiteListesi } from "./otomatik.mjs";
+import { OTO_ALAKASIZ, OTO_FIRSAT, anilanOkul, baglantiOrnekleri, birimSiteleri, gecmisDonem, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, universiteListesi } from "./otomatik.mjs";
 import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, tarihleriBul, turkiyeMi, yaklasanDonem, yalnizPersonel } from "./kural.mjs";
 import { devamdanTarih } from "./belge.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
@@ -228,6 +228,7 @@ async function main() {
       if (kaynak.kartSart && !kaynak.kartSart.test(`${oge.baslik} ${oge.ozet}`)) { ele("başvuruya açık değil (kart)", oge.baslik); continue; }
       if ((kaynak.otomatik || kaynak.baslikSuz) && (oge.baslik.length < 12 || OTO_ALAKASIZ.test(oge.baslik) || !OTO_FIRSAT.test(oge.baslik))) { ele("fırsat değil (başlık)", oge.baslik); continue; }
       if (kaynak.otomatik && !oge.yayin && sabitSayfaMi(oge.baslik)) { ele("tanıtım sayfası (başlık)", oge.baslik); continue; }
+      if (kaynak.otomatik && !oge.yayin && gecmisDonem(oge.baslik, bugun)) { ele("geçmiş dönem (başlık)", oge.baslik); continue; }
       incelenen[grup] = (incelenen[grup] ?? 0) + 1;
       let d;
       try {
@@ -257,7 +258,9 @@ async function main() {
       }
       sayfaHatasi = 0;
       await bekle(400);
-      if (d.yayin && gunFarki(bugun, d.yayin) > EN_ESKI_GUN) { ele("eski (detay)", d.baslik); continue; }
+      // Eski sayfa her dönem yenilenmiş olabilir: metinde yılıyla yazılı, geçmemiş bir son başvuru varsa ilan günceldir
+      const eskiSayfa = !!d.yayin && gunFarki(bugun, d.yayin) > EN_ESKI_GUN;
+      if (eskiSayfa) d.yayin = null;
       if (birimAdiMi(d.baslik)) { ele("ilan değil (birim sayfası)", d.baslik); continue; }
       if (!kaynak.hepsiIlgili && !ilgiliMi(d.baslik, d.metin)) { ele("ilgisiz (detay)", d.baslik); continue; }
       if (yalnizPersonel(d.metin)) { ele("yalnızca personele açık", d.baslik); continue; }
@@ -271,6 +274,7 @@ async function main() {
         if (yz && !yz.ilgili) { ele("YZ: ilgisiz", d.baslik); continue; }
       }
       const satir = satirYap(kaynak, d, k, yz);
+      if (eskiSayfa && !(satir.son_basvuru_tarihi >= bugun)) { ele("eski (detay)", d.baslik); continue; }
       if (!satir.son_basvuru_tarihi && kaynak.tip === "genel") {
         const ek = await devamdanTarih({ ...d, yayin: girdi.yayin, yayinKesin: girdi.yayinKesin }, async (adres, baslik) => {
           const s = genelDetay(await getir(adres), adres, baslik);

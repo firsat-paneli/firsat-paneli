@@ -106,12 +106,18 @@ const ayNo = (s) => {
 };
 
 /** Kısa yayın tarihi biçimleri: "16.12.2026", "16 Ara 2026", "ARA 17 2026", "19 Kasım 2026". */
-export function yayinTarihi(s) {
+export function yayinTarihi(s, bugun = new Date().toISOString().slice(0, 10)) {
   const t = ingilizceyiCevir(s);
   let m = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(t);
   if (m) return iso(m[1], +m[2], m[3]);
   m = /(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]{3,8})\.?\s+(?:(?:pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar),?\s+)?(\d{4})(?!\s?[-–/]\s?20\d{2})/i.exec(t);
   if (m && ayNo(m[2])) return iso(m[1], ayNo(m[2]), m[3]);
+  // Takvim yaprağının ardından akademik yıl: "15 Eylül 2026-2027 Güz…". Yaprakta yıl yoktur, en son geçmiş 15 Eylül'dür
+  m = /^\s*(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]{3,8})\.?\s+20\d{2}\s?[-–/]\s?20\d{2}/.exec(t);
+  if (m && ayNo(m[2])) {
+    const buYil = iso(m[1], ayNo(m[2]), bugun.slice(0, 4));
+    return buYil && buYil > bugun ? iso(m[1], ayNo(m[2]), bugun.slice(0, 4) - 1) : buYil;
+  }
   m = /([A-Za-zÇĞİÖŞÜçğıöşü]{3,8})\.?\s+(\d{1,2})\s+(\d{4})/.exec(t);
   if (m && ayNo(m[1])) return iso(m[2], ayNo(m[1]), m[3]);
   m = /^\s*(\d{1,2}) (\d{1,2}) (20\d{2})(?=\s|$)/.exec(t); // kart takvimi: "16 12 2026 Staj Hareketliliği İlanı"

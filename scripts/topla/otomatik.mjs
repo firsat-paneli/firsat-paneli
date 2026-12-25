@@ -73,8 +73,25 @@ export const OTO_ALAKASIZ = /sınav (programı|takvimi|salon|yerleri|tarihleri)|
  */
 export function sabitSayfaMi(baslik) {
   const b = baslik.toLocaleLowerCase("tr");
+  if (/faaliyet raporu|beyanname|el kitabı|charter|policy|politika beyan/.test(b)) return true;
   if (/20\d{2}|başla|uzat|açıl|ilan|duyuru|çağrı|son gün|son başvuru|başvurular|açıklan/.test(b) && !/yönetmeli|yönerge/.test(b)) return false;
   return /yönetmeli|yönerge|mevzuat|etik kurul|komisyon|beyanname|faaliyet raporu|politika|usul|esaslar|akademik takvim|form(u|ları)?$|belge(si|ler|leri)?$|dilekçe|nedir|nasıl|kılavuzu$|rehberi$|sorular|sorumlulu|koordinatörlüğü$|direktörlüğü$|anabilim dal|bölümü$|tez (kapağı|yazım)|^(tezli |tezsiz )?(yüksek lisans|doktora|lisansüstü)( programları| programı)?$|programları$|anlaşma|ücret|iletişim|salonları|şartları|süreci|öğrenci hareketliliği$/.test(b);
+}
+
+/**
+ * Başlığındaki dönem geçmiş mi? Yayın tarihi bilinmeyen ilanlar için: "2026-2027 güz … başvuru" aralıkta, "2024-2025 …" her zaman geçmiştir.
+ * Erasmus proje yılları (2025 KA131, 2025 projesi) sonraki yıllarda da başvuruya açılır, geçmiş sayılmaz.
+ */
+export function gecmisDonem(baslik, bugun) {
+  const b = baslik.toLocaleLowerCase("tr");
+  const donemler = [...b.matchAll(/(20\d{2})\s?[-–/]\s?(20\d{2})(?!\d)/g)].map((m) => +m[1]);
+  const yil = +bugun.slice(0, 4), akademik = bugun.slice(5, 7) >= "09" ? yil : yil - 1;
+  if (donemler.length) {
+    const son = Math.max(...donemler);
+    return son < akademik || (son === akademik && /güz/.test(b) && !/bahar/.test(b) && bugun > `${akademik}-11-15`);
+  }
+  const yillar = [...b.matchAll(/(?<![\d-])20\d{2}(?![\d-])/g)].map((m) => +m[0]);
+  return yillar.length > 0 && Math.max(...yillar) < yil && !/proje|sözleşme|ka ?1|erasmus/.test(b);
 }
 
 const LISTE_METNI = /^(tüm|bütün)?\s*duyurular(ı| arşivi)?$|^tüm duyurular|^duyuru arşivi$|^tümünü gör|^daha fazla duyuru|^all announcements$/i;
