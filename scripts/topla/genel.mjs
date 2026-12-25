@@ -174,13 +174,15 @@ export function genelListe(html, tabanUrl, desen) {
     const adaylar = [
       (nitelikler.get(nitelik)?.size ?? 0) < 4 ? nitelik : "", // sitenin adını her bağlantıya yazan siteler var
       ...basliklar($(a)), aralikliMetin($, a), ...basliklar(kutu),
-      // Hiçbiri başlık değilse kartın en uzun satırı
-      kutu.find("*").toArray().filter((e) => !$(e).children().length).map((e) => temiz($(e).text())).sort((x, y) => y.length - x.length)[0] ?? "",
     ];
-    const baslik = baslikTemizle(adaylar.find((x) => x && !BASLIK_OLMAYAN.test(x)) ?? "");
+    const asil = adaylar.find((x) => x && !BASLIK_OLMAYAN.test(x));
+    // Hiçbiri başlık değilse kartın en uzun satırı; aynı ilanın gerçek başlıklı bağlantısı varsa o kullanılır
+    const satir = asil ? "" : kutu.find("*").toArray().filter((e) => !$(e).children().length).map((e) => temiz($(e).text())).sort((x, y) => y.length - x.length)[0] ?? "";
+    const baslik = baslikTemizle((asil ?? satir).replace(/^about\s+(?=\S)/, ""));
     const onceki = sonuc.get(adres);
     const oge = {
-      baslik: onceki && onceki.baslik.length >= baslik.length ? onceki.baslik : baslik,
+      baslik: onceki && (onceki.asil === !!asil ? onceki.baslik.length >= baslik.length : onceki.asil) ? onceki.baslik : baslik,
+      asil: !!asil || !!onceki?.asil,
       url: adres,
       yayin: adrestenTarih(adres) ?? yayinTarihi(kutuMetni) ?? onceki?.yayin ?? null,
       kapandi: KAPANDI.test(kutuMetni) || !!onceki?.kapandi,
@@ -188,7 +190,7 @@ export function genelListe(html, tabanUrl, desen) {
     };
     sonuc.set(adres, oge);
   });
-  return [...sonuc.values()].filter((o) => o.baslik.length > 3 && !/^(devamı|detay|incele|görüntüle|tümü|daha fazla)/i.test(o.baslik));
+  return [...sonuc.values()].map(({ asil, ...o }) => o).filter((o) => o.baslik.length > 3 && !/^(devamı|detay|incele|görüntüle|tümü|daha fazla)/i.test(o.baslik));
 }
 
 /** Detay sayfası: başlık, ana metin, bağlantılar, yayın tarihi. */

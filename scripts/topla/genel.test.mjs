@@ -255,3 +255,8 @@ test("her bağlantıda aynı olan title niteliği ve gün adı başlık sayılma
   assert.match(b[5], /Erasmus staj hareketliliği başvuruları/);
   assert.equal(b[6], "Yemek bursu başvuruları başladı");
 });
+
+test("resim bağlantısının kart metni, aynı ilanın gerçek başlığının yerine geçmez", () => {
+  const html = '<div><a href="/duyuru/erasmus-2027"><img src="a.jpg"></a><p>Üniversitemiz tarafından yürütülen program için uzun bir açıklama cümlesi burada yer alıyor</p></div><div><a href="/duyuru/erasmus-2027">2027 Erasmus başvuruları</a></div>';
+  assert.deepEqual(genelListe(html, "https://x.edu.tr/", /\/duyuru\/.+/).map((o) => o.baslik), ["2027 Erasmus başvuruları"]);
+});

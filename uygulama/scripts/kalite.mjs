@@ -19,7 +19,7 @@ const GIZLE = [
   soz("era4health.*", "[iı]ra-sme.*", "ikili [iİi]̇?ş ?birliği.*", "adep", "uluslararası ortak çağrı.*", "ortak uluslararası çağrı.*", "22(?:32|47)(?:-[abd])?(?: ve 2232-b)? program.*", "uluslararası araştırmacı.*"),
   soz("üniversitemiz$", "bir ilk", "için uluslararası proje$", "öğrencilerimiz (?:\\p{L}+[’'](?:de|da|te|ta) )?düzenlenen.*", "banka hesap.*"),
   // Birim sitelerindeki haberler ve kayıtlı öğrencinin iç işleri
-  soz("yer aldı", "yerimizi aldık", "geliştirecek$", "öğrenci temsilcili.*", "[ıi]pard.*", "tez ödülleri.*", "mezuniyeti?miz", "girişimi$", "bir araya geldi", "katıldı", "dayanışması", "whatsapp.*", "hibe durum.*", "hak kazanan.*", "mezuniyeti hakkında", "tez(?:/proje)? (?:konu|savunma).*", "yeterlik sınav.*"),
+  soz("yer aldı", "yerimizi aldık", "program açma.*", "geliştirecek$", "öğrenci temsilcili.*", "[ıi]pard.*", "tez ödülleri.*", "mezuniyeti?miz", "girişimi$", "bir araya geldi", "katıldı", "dayanışması", "whatsapp.*", "hibe durum.*", "hak kazanan.*", "mezuniyeti hakkında", "tez(?:/proje)? (?:konu|savunma).*", "yeterlik sınav.*"),
   soz("sınav (?:program|bilgi|yer).*", "bilim sınavı ve mülakat.*", "değerlendirme liste.*", "önemli tarihler.*", "firma başvuruları.*", "e-posta adresi.*", "başvuru sistemi (?:hakkında|değişikliği).*", "online başvuru(?:ları|lar)? hakkında", "başvuru bağlantısı"),
   /^https?:/,
   soz("tübitak (?:1001|1002|3005|3501|4004|4005|4007|4008).*"),
