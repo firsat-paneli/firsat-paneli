@@ -90,7 +90,7 @@ export function gecmisDonem(baslik, bugun) {
     const son = Math.max(...donemler);
     return son < akademik || (son === akademik && /güz/.test(b) && !/bahar/.test(b) && bugun > `${akademik}-11-15`);
   }
-  const yillar = [...b.matchAll(/(?<![\d-])20\d{2}(?![\d-])/g)].map((m) => +m[0]);
+  const yillar = [...b.matchAll(/(?<![\d/-])20[1-9]\d(?![\d-])/g)].map((m) => +m[0]);
   return yillar.length > 0 && Math.max(...yillar) < yil && !/proje|sözleşme|ka ?1|erasmus/.test(b);
 }
 

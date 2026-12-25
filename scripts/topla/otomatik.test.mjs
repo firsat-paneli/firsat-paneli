@@ -108,5 +108,5 @@ test("başlığın başındaki üniversite ilanın sahibidir", () => {
 test("geçmiş dönemin tarihsiz ilanı açılmadan elenir", () => {
   const g = "2026-12-25";
   for (const b of ["2026-2027 Eğitim-Öğretim Yılı Güz Yarıyılı Lisansüstü Programlara Başvuru İlanı", "2023-2024 Bahar Lisansüstü Başvuruları", "2024 Yaz Stajı Başvuruları"]) assert.ok(gecmisDonem(b, g), b);
-  for (const b of ["2026-2027 Bahar Dönemi Başvuruları", "2027-2028 Güz Erasmus İlanı", "2025 Projesi Erasmus+ Staj Hareketliliği", "Burs Başvuruları", "2026-1-TR01-KA131 İlanı"]) assert.ok(!gecmisDonem(b, g), b);
+  for (const b of ["2026-2027 Bahar Dönemi Başvuruları", "2027-2028 Güz Erasmus İlanı", "2025 Projesi Erasmus+ Staj Hareketliliği", "Burs Başvuruları", "100/2000 YÖK Doktora Bursu", "2026-1-TR01-KA131 İlanı"]) assert.ok(!gecmisDonem(b, g), b);
 });
