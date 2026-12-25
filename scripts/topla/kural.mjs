@@ -66,6 +66,8 @@ export function tarihleriBul(metin, yayin, yayinKesin = true) {
   }
   // 11 Şubat 2027 / 18 Aralık
   for (const m of t.matchAll(new RegExp(`(?<![\\d-–])(\\d{1,2})\\s+(${AY_DESEN})(?:\\s+(\\d{4}))?`, "g"))) {
+    // "21 Şubat Caddesi", "8 Eylül Şehitler Salonu": tarih değil, yer adı
+    if (/^\s+(?:cad(?:desi|\.)|cd\.|mah(?:allesi|\.)|sok(?:ak|ağı|\.)|bulvarı|meydanı|stadyumu|şehitler|üniversitesi|ortaokulu|lisesi|ilkokulu|kampüsü|yerleşkesi|salonu)/.test(t.slice(m.index + m[0].length, m.index + m[0].length + 24))) continue;
     const ay = AYLAR.indexOf(m[2]) + 1, yil = m[3] ? Number(m[3]) : yilTamamla(ay, +m[1], t.slice(m.index + m[0].length));
     if (!yil || araliktaMi(m.index)) continue;
     if (bulunan.some((b) => Math.abs(b.konum - m.index) < 12 && (b.aralikBasi || b.aralikSonu))) continue;
@@ -117,7 +119,7 @@ export function tarihleriSinifla(metin, yayin, yayinKesin = true) {
     // "09.12.2026 tarihinden önce ilişiği kesilenler": başvuru takvimi değil, şarttır
     if (/^\S+(\s+\S+\s+\d{4})?\s+tarihinden\s+(önce|sonra)(?!\s+(\S+\s+){0,3}(başvur|kayıt))/.test(sonra)) continue;
     // Takvim tablosundaki kesin kayıt satırı (yan yana iki tarih olabilir) son başvuru değildir
-    if (/(?<!başvuru ve )kesin kayıt(lar)?( tarih\S*)?\s*:?\s*(\d{1,2}[./]\d{1,2}[./]\d{4}\s+)?$/.test(once)) continue;
+    if (/(?<!başvuru ve )kesin kayıt(lar|\s+işlemleri)?(\s+için)?(\s+son)?(\s+tarih\S*)?\s*:?\s*(\d{1,2}[./]\d{1,2}[./]\d{4}\s+)?$/.test(once)) continue;
     // Tabloda çizgisiz aralık: "Başvuru  28.12.2026  08.01.2027"
     const cift = t.slice(d.konum).match(/^\d{1,2}[./]\d{1,2}[./]\d{4}(?:\s*[-–]?\s*\d{1,2}[:.]\d{2})?\s+(\d{1,2})[./](\d{1,2})[./](\d{4})/);
     if (cift && /(başvuru|ön kayıt)[^\n.\d]{0,25}\s*$/.test(once)) {
@@ -179,6 +181,12 @@ export function ilgiliMi(baslik, metin) {
   const t = kucuk(`${baslik}\n${metin}`);
   if (ALAKASIZ_BASLIK.test(kucuk(baslik))) return false;
   return /(başvuru|burs|staj|erasmus|mevlana|farabi|sınav|yarışma|hackathon|etkinli|tören|gezi|konferans|seminer|söyleşi|panel|zirve|fuar|eğitim programı|webinar|kariyer|iş ilanı|program|kurs|sertifika|atölye|kontenjan|araştırma görevlisi|öğretim elemanı|lisansüstü|yüksek lisans|öğrenci alım)/.test(t);
+}
+
+/** Yalnızca akademik/idari personelin başvurabildiği ilan mı? ("Kimler başvurabilir? İTÜ akademik personeli") */
+export function yalnizPersonel(metin) {
+  const t = kucuk(metin);
+  return /kimler başvurabilir\s*\??\s*:?\s*([^\s.]+\s+){0,3}(akademik|idari) personel(?!\S*\s*(ve|ile|,)\s*(\S+\s+){0,2}öğrenci)/.test(t) || (/(akademik|idari) personelimiz için başvuru/.test(t) && !/öğrencilerimiz/.test(t));
 }
 
 /** Tür tahmini (anahtar kelime). Öncelik sırası önemlidir. */

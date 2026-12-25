@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { basvuruLinkiBul, ilgiliMi, kuralIleAyristir, tarihleriBul, tarihleriSinifla, turBul, yaklasanDonem, etkinlikGunuBul } from "./kural.mjs";
+import { basvuruLinkiBul, ilgiliMi, kuralIleAyristir, tarihleriBul, tarihleriSinifla, turBul, yaklasanDonem, etkinlikGunuBul, yalnizPersonel } from "./kural.mjs";
 
 test("son başvuru: 'tarihine kadar'", () => {
   const r = kuralIleAyristir({ baslik: "ÜNİDES 8. Dönem Başvuruları Başladı", yayin: "2026-12-18",
@@ -201,4 +201,12 @@ test("etkinlik günü takvim kutusundan ve cümleden okunur, yayın tarihi sanı
   assert.equal(etkinlikGunuBul("Kariyer Kongresi", "Yayın Tarihi: 14 Aralık 2026", y, true), null);
   const k = kuralIleAyristir({ baslik: "SiberFast'26", metin: "Yarışma 17–18 Aralık 2026 tarihlerinde, çevrim içi aşama ve finalle yapılacaktır.", yayin: "2026-12-09" });
   assert.deepEqual([k.etkinlik_tarihi, k.son_basvuru_tarihi], ["2026-12-17", null]);
+});
+
+test("cadde adı ve kesin kaydın son günü son başvuru sanılmaz; yalnız personele açık ilan ayırt edilir", () => {
+  const oku = (metin) => kuralIleAyristir({ baslik: "Lisansüstü Başvuruları", metin, yayin: "2026-12-21" }).son_basvuru_tarihi;
+  assert.equal(oku("Son başvuru için tıklayınız. Gençosman Mahallesi, 21 Şubat Caddesi, Bayburt"), null);
+  assert.equal(oku("Başvuru Başlangıç Tarihi 14 Aralık 2026\nKesin Kayıt İşlemleri İçin Son Tarih 12 Şubat 2027"), null);
+  assert.equal(yalnizPersonel("Kimler başvurabilir? İTÜ akademik personeli Son başvuru tarihi 8 Ocak 2027"), true);
+  assert.equal(yalnizPersonel("Kimler başvurabilir? Akademik personel ve doktora öğrencileri"), false);
 });

@@ -13,7 +13,7 @@ import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, birimAdiMi, gene
 import { adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
 import { OTO_ALAKASIZ, OTO_FIRSAT, anilanOkul, baglantiOrnekleri, birimSiteleri, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, universiteListesi } from "./otomatik.mjs";
-import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, tarihleriBul, turkiyeMi, yaklasanDonem } from "./kural.mjs";
+import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, tarihleriBul, turkiyeMi, yaklasanDonem, yalnizPersonel } from "./kural.mjs";
 import { devamdanTarih } from "./belge.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
 import { istemci, kaydet } from "./kaydet.mjs";
@@ -260,6 +260,7 @@ async function main() {
       if (d.yayin && gunFarki(bugun, d.yayin) > EN_ESKI_GUN) { ele("eski (detay)", d.baslik); continue; }
       if (birimAdiMi(d.baslik)) { ele("ilan değil (birim sayfası)", d.baslik); continue; }
       if (!kaynak.hepsiIlgili && !ilgiliMi(d.baslik, d.metin)) { ele("ilgisiz (detay)", d.baslik); continue; }
+      if (yalnizPersonel(d.metin)) { ele("yalnızca personele açık", d.baslik); continue; }
       if (kaynak.yalnizTurkiye && !turkiyeMi(d.baslik, d.metin)) { ele("yurt dışı", d.baslik); continue; }
       // Yılı yazılmamış tarihler ("4 Ocak") yayın tarihine, o da yoksa bugüne göre tamamlanır
       const girdi = { baslik: d.baslik, metin: d.metin, yayin: d.yayin && d.yayin <= bugun ? d.yayin : bugun, yayinKesin: !!d.yayin || kaynak.tip !== "genel", baglantilar: d.baglantilar, kaynakId: kaynak.id, kaynakAd: kaynak.ad, sehir: kaynak.sehir, universite: kaynak.universite };
