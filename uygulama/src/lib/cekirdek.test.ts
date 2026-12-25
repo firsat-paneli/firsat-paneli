@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { coz, type YerelKayit } from "./depo";
 import { firsatTamamla } from "./firsat";
 import { hatirlatmaPlani, numara } from "./hatirlatmaPlani";
-import { uygunlukOzeti, uygunlukSatirlari } from "./uygunluk";
+import { sanaUygunMu, uygunlukOzeti, uygunlukSatirlari } from "./uygunluk";
 import type { Profil } from "./tipler";
 
 const f = (x = {}) => firsatTamamla({ id: "a", baslik: "Burs", tur: "burs", detay_linki: "https://a.org", son_basvuru_tarihi: "2027-01-10", ...x });
@@ -49,4 +49,25 @@ test("otomatik okunan ilanda bulunamayan şart için yok denmez", () => {
   const p = { universite: "Ege Üniversitesi", ilgi_alanlari: [] } as unknown as Profil;
   assert.match(uygunlukSatirlari(f(), p)[0].metin, /^Okul şartı yok$/);
   assert.ok(uygunlukSatirlari(f({ otomatik: true }), p).every((s) => /görünmüyor$/.test(s.metin)));
+});
+test("lisans öğrencisinin listesi başkalarına yönelik ilanlarla dolmaz", () => {
+  const p = (x = {}) => ({ universite: "Ege Üniversitesi", ogrenim_durumu: "lisans", ilgi_alanlari: [], sinif: 2, sehir: null, ...x }) as unknown as Profil;
+  const i = (baslik: string, x = {}) => f({ son_basvuru_tarihi: null, tur: "duyuru", baslik, otomatik: true, ...x });
+  const yl = i("Lisansüstü Programlara Başvurular Başladı", { tur: "yukseklisans" });
+  assert.deepEqual([p(), p({ sinif: null }), p({ sinif: null, ilgi_alanlari: ["yukseklisans"] }), p({ sinif: 4 })].map((x) => sanaUygunMu(yl, x)), [false, false, true, true]);
+  for (const ad of ["Bahar Yarıyılı Yabancı Uyruklu Öğrenci Alım İlanı", "Doktora Eğitiminde %100 Burs", "7592 Sayılı Kanun Kapsamında Yatay Geçiş", "Türkçe A1 Kursu Ön Kayıt"]) assert.equal(sanaUygunMu(i(ad), p({ sinif: 4 })), false, ad);
+  assert.equal(sanaUygunMu(i("Ulusal (T.C. Uyruklu) Öğrenci Alım İlanı"), p()), true);
+});
+test("yüz yüze yerel etkinlik yalnızca o şehirdeki öğrenciye uygundur", () => {
+  const p = (universite: string, sehir: string | null = null) => ({ universite, sehir, ogrenim_durumu: "lisans", ilgi_alanlari: [], sinif: 2 }) as unknown as Profil;
+  const s = f({ son_basvuru_tarihi: null, tur: "etkinlik", baslik: "İnsan Tanıma Semineri", kurum: "Bartın Üniversitesi", sehir: "Bartın", online: false });
+  assert.equal(sanaUygunMu(s, p("Ege Üniversitesi")), false);
+  assert.equal(sanaUygunMu(s, p("Bartın Üniversitesi")), true);
+  assert.equal(sanaUygunMu(s, p("Ege Üniversitesi", "Bartın")), true);
+  assert.equal(sanaUygunMu({ ...s, online: true }, p("Ege Üniversitesi")), true);
+  const kurs = f({ son_basvuru_tarihi: null, tur: "duyuru", baslik: "İstanbul Arel Üniversitesi İngilizce Kursları", kurum: "Necmettin Erbakan Üniversitesi", sehir: "Konya" });
+  assert.equal(sanaUygunMu(kurs, p("İstanbul Üniversitesi")), true);
+  assert.equal(sanaUygunMu(kurs, p("Selçuk Üniversitesi")), false);
+  const banu = f({ son_basvuru_tarihi: null, tur: "etkinlik", baslik: "Kariyer Semineri", kurum: "BANÜ Duyurular" });
+  assert.equal(sanaUygunMu(banu, p("BAÜN")), true); // Bandırma Balıkesir'in ilçesi
 });

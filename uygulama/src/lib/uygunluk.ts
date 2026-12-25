@@ -1,6 +1,8 @@
 import type { CefrSeviye, Firsat, OgrenimDurumu, Profil } from "./tipler";
 import { SEVIYE_ETIKET } from "./seviye";
 import { bugunMetni } from "./yardimcilar";
+import { universiteSehri } from "./secenekler";
+import universiteler from "./universiteler.json";
 
 /**
  * Uygunluk kuralları.
@@ -47,9 +49,10 @@ type SeviyeKurali = { seviyeler: OgrenimDurumu[]; sonSinifLisans: boolean; ortuk
 /** İlanın öğrenim seviyesi şartı: açıkça yazılan ya da türünden/adından kesin olarak anlaşılan. */
 export function seviyeKurali(f: Firsat): SeviyeKurali {
   const ad = `${f.baslik} ${f.kurum ?? ""}`.toLocaleLowerCase("tr");
-  const diplomaGerekir = f.tur === "yukseklisans" || /yüksek lisans|master|mundus|kpss \(lisans/.test(ad);
+  const diplomaGerekir = f.tur === "yukseklisans" || /yüksek lisans|lisansüstü|tezli|tezsiz|master|mundus|1416|ylsy|kpss \(lisans/.test(ad);
   // Lisans öğrencisi bu programlara ancak son sınıfta başvurabilir
   if (f.seviyeler?.length) return { seviyeler: f.seviyeler, sonSinifLisans: diplomaGerekir && f.seviyeler.includes("lisans"), ortuk: false };
+  if (/doktora/.test(ad) && !/yüksek lisans|lisansüstü|bütünleşik|lisansa dayalı/.test(ad)) return { seviyeler: ["yukseklisans", "doktora"], sonSinifLisans: false, ortuk: true };
   if (f.tur === "kadro") return { seviyeler: LISANSUSTU, sonSinifLisans: false, ortuk: true };
   if (diplomaGerekir) return { seviyeler: ["lisans", ...LISANSUSTU], sonSinifLisans: true, ortuk: true };
   return null;
@@ -69,6 +72,31 @@ function seviyeSatiri(f: Firsat, p: Profil): UygunlukSatiri | null {
     : { anahtar: "seviye", durum: "uygun_degil", metin: `${metinBas}${istenen}` };
 }
 
+const SEHIR_MERKEZI: Record<string, string> = { Bandırma: "Balıkesir" };
+const sehirAdi = (s: string | null | undefined) => (!s || s === "Diğer" ? null : SEHIR_MERKEZI[s] ?? s);
+
+/** Kısa ve yüz yüze: başka şehirden gidilmesi beklenmez. Kongre ve yarışma gibi yolculuğa değenler sayılmaz. */
+const YEREL = /kurs(?!iyer)|seminer|panel|söyleşi|atölye|tanıtım günleri|bilgilendirme buluşma/;
+
+/** Yerel etkinliğin şehri; çevrim içiyse, yerel değilse ya da bilinmiyorsa null. */
+function yerelSehir(f: Firsat, ad: string): string | null {
+  if (f.online === true || !YEREL.test(ad) || f.tur === "yarisma" || f.tur === "hackathon") return null;
+  // Başka üniversitenin kursunu duyuran okulun şehri değil, kursu açan okulun şehri geçerlidir
+  const acan = universiteler.find((u) => ad.includes(u.ad.toLocaleLowerCase("tr")));
+  return sehirAdi(acan?.sehir ?? f.sehir ?? universiteSehri(f.kurum));
+}
+
+/** Başlıktan kesin anlaşılan, öğrencilerin çoğunu dışarıda bırakan koşullar. */
+function kapsamSatiri(f: Firsat, p: Profil): UygunlukSatiri | null {
+  const ad = f.baslik.toLocaleLowerCase("tr");
+  const degil = (metin: string): UygunlukSatiri => ({ anahtar: "kapsam", durum: "uygun_degil", metin });
+  if (/yabancı uyruklu|uluslararası öğrenci|tömer|türkçe (a1|a2|b1|b2|c1|hazırlık)/.test(ad) && !/t\.?c\.? uyruklu/.test(ad)) return degil("Yabancı uyruklu öğrenciler için");
+  if (/af kanunu|af kapsamında|7592 sayılı/.test(ad)) return degil("Af kanunundan yararlananlar için");
+  const yer = yerelSehir(f, ad), sen = sehirAdi(p.sehir) ?? sehirAdi(universiteSehri(p.universite));
+  if (yer && sen && yer !== sen) return degil(`Yüz yüze, ${yer} şehrinde (senin şehrin: ${sen})`);
+  return null;
+}
+
 /** Şart şart uygunluk listesi. Profil dolu değilse boş liste döner. */
 export function uygunlukSatirlari(f: Firsat, p: Profil | null): UygunlukSatiri[] {
   if (!profilDoluMu(p)) return [];
@@ -78,6 +106,9 @@ export function uygunlukSatirlari(f: Firsat, p: Profil | null): UygunlukSatiri[]
   if (f.universite === "tumu") satirlar.push({ anahtar: "okul", durum: "sart_yok", metin: sartYok("okul") });
   else if (p.universite === f.universite) satirlar.push({ anahtar: "okul", durum: "uygun", metin: "Okulun uygun" });
   else satirlar.push({ anahtar: "okul", durum: "uygun_degil", metin: `Sadece ${f.universite} öğrencileri` });
+
+  const kapsam = kapsamSatiri(f, p);
+  if (kapsam) satirlar.push(kapsam);
 
   const sv = seviyeSatiri(f, p);
   if (sv) satirlar.push(sv);
@@ -131,6 +162,8 @@ export function uygunlukOzeti(f: Firsat, p: Profil | null): Ozet | null {
  */
 export function sanaUygunMu(f: Firsat, p: Profil | null): boolean {
   if (f.yz_ilgili === false) return false;
+  // Sınıfını seçmemiş lisans öğrencisinin listesi yüksek lisans ilanlarıyla dolmasın; ilgi alanlarında seçtiyse görür
+  if (p?.ogrenim_durumu === "lisans" && p.sinif == null && seviyeKurali(f)?.sonSinifLisans && !p.ilgi_alanlari.includes("yukseklisans")) return false;
   const o = uygunlukOzeti(f, p);
   return o === "uygun" || o === "kontrol";
 }

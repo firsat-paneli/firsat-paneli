@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { depo } from "@/lib/depo";
-import { ALANLAR, DILLER, SEHIRLER, SEVIYELER, SINIFLAR, TURLER, UNIVERSITELER } from "@/lib/secenekler";
+import { ALANLAR, DILLER, SEHIRLER, SEVIYELER, SINIFLAR, TURLER, UNIVERSITELER, universiteSehri } from "@/lib/secenekler";
 import type { CefrSeviye, FirsatTuru, OgrenimDurumu, Profil } from "@/lib/tipler";
 import { SEVIYE_ETIKET, SEVIYE_SIRASI } from "@/lib/seviye";
 import { AranabilirSecim } from "./AranabilirSecim";
@@ -63,6 +63,12 @@ export function ProfilFormu({ baslangic, mod, sonra }: { baslangic: Profil | nul
     if (mod === "olustur") router.push(donus);
   }
 
+  /** Şehir, elle başka bir yer seçilmediyse üniversitenin şehriyle dolar. */
+  function universiteSec(yeni: string) {
+    if (!sehir || sehir === universiteSehri(universite)) setSehir(universiteSehri(yeni) ?? "");
+    setUniversite(yeni);
+  }
+
   function atla() {
     depo.guncelle((d) => ({ ...d, profilAtlandi: true }));
     router.push("/firsatlar/");
@@ -75,7 +81,7 @@ export function ProfilFormu({ baslangic, mod, sonra }: { baslangic: Profil | nul
         <Label htmlFor="ad">Ad</Label>
         <Input id="ad" value={ad} onChange={(e) => setAd(e.target.value)} placeholder="Örn. Ayşe" autoComplete="given-name" className="h-11 rounded-[12px] border-[var(--cizgi)] bg-white/70" />
       </div>
-      <AranabilirSecim etiket="Üniversite" deger={universite} degistir={setUniversite} secenekler={UNIVERSITELER} aramaIpucu="Üniversite ara (örn. bogazici)" />
+      <AranabilirSecim etiket="Üniversite" deger={universite} degistir={universiteSec} secenekler={UNIVERSITELER} aramaIpucu="Üniversite ara (örn. bogazici)" />
       <Secim etiket="Öğrenim durumu" deger={ogrenim} degistir={setOgrenim} secenekler={SEVIYE_SIRASI.map((s) => ({ deger: s, etiket: SEVIYE_ETIKET[s] }))} />
       <div className="grid gap-4 sm:grid-cols-2">
       <div className="space-y-1">

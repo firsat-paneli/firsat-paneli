@@ -9,7 +9,7 @@ import { DetayEylemleri } from "@/components/detay/DetayEylemleri";
 import { TurEtiketi } from "@/components/tasarim/tur";
 import { hataBildirAdresi } from "@/lib/bildirim";
 import { useDepo, useHazir } from "@/lib/depo";
-import { konumYazisi, tarihYaz } from "@/lib/yardimcilar";
+import { kaynakSitesi, konumYazisi, tarihYaz } from "@/lib/yardimcilar";
 import { KURUM_TIPI_ETIKET, SEVIYE_ETIKET } from "@/lib/seviye";
 import type { Firsat } from "@/lib/tipler";
 
@@ -67,7 +67,7 @@ export function FirsatDetayi({ firsat: f }: { firsat: Firsat }) {
         </ul>
       </section>
       <p className="mt-5 text-xs text-[var(--soluk)]">
-        {[f.kaynak_id && `Kaynak: ${f.kaynak_id}`, f.son_kontrol_tarihi && `Son kontrol: ${tarihYaz(f.son_kontrol_tarihi)}`].filter(Boolean).join(" · ")}
+        {[`Kaynak: ${kaynakSitesi(f.detay_linki)}`, f.son_kontrol_tarihi && `Son kontrol: ${tarihYaz(f.son_kontrol_tarihi)}`].filter(Boolean).join(" · ")}
         <span className="mt-1 block">Bilgiler kaynaktan otomatik alınır. Başvurmadan önce resmî sayfadan doğrula.
           {hataAdresi && <> <a href={hataAdresi} target="_blank" rel="noopener noreferrer" className="font-medium text-[var(--vurgu)] underline-offset-2 hover:underline">Hata bildir</a></>}
         </span>

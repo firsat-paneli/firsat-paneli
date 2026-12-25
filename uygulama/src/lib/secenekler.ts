@@ -30,10 +30,18 @@ export function ilaniOlanUniversiteler(ilanlar: { universite: string; kurum: str
   return UNIVERSITELER.filter((u) => u.deger !== "Diğer" && farkli.some((f) => universiteninMi(f, u.deger)));
 }
 
+const KISA_ADLI_SEHIR: Record<string, string> = { BANÜ: "Bandırma", MCBÜ: "Manisa", BAÜN: "Balıkesir", BUÜ: "Bursa" };
+
+/** Üniversitenin (ya da "MCBÜ Öğrenci İşleri" gibi biriminin) şehri; bilinmiyorsa null. */
+export function universiteSehri(ad: string | null | undefined): string | null {
+  if (!ad) return null;
+  return universiteler.find((u) => u.ad === ad)?.sehir ?? KISA_ADLI_SEHIR[ad.split(" ")[0]] ?? null;
+}
+
 export const ALANLAR = ["Mühendislik", "Bilişim", "Teknoloji", "Fen Bilimleri", "Matematik", "Tıp", "Sağlık Bilimleri", "Hukuk", "Ekonomi", "İşletme", "Sosyal Bilimler", "İletişim", "Eğitim", "Denizcilik", "Güzel Sanatlar", "Diğer"];
 export const SINIFLAR: { deger: number; etiket: string }[] = [
   { deger: 0, etiket: "Hazırlık" },
-  ...[1, 2, 3, 4].map((n) => ({ deger: n, etiket: `${n}. sınıf` })),
+  ...[1, 2, 3, 4, 5, 6].map((n) => ({ deger: n, etiket: `${n}. sınıf` })),
 ];
 export const SEHIRLER = [
     ...[...new Set(["Bandırma", "Balıkesir", "Manisa", "Bursa", ...universiteler.map((u) => u.sehir)])].sort((a, b) => a.localeCompare(b, "tr")),

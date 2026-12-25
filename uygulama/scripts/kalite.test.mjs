@@ -61,3 +61,10 @@ test("ilan hakkında bilgi vermeyen açıklama gösterilmez", () => {
   assert.equal(aciklamaDuzelt("Ankara Yıldırım Beyazıt Üniversitesi resmi web sitesi. Akademik programlar, araştırma, haberler ve duyurular.", "x"), null);
   assert.equal(aciklamaDuzelt("Tüm Duyurulara Dön 23 Aralık 2026, Çarşamba 11:42 Kurum Dışı Kurs 6 Şubat 2027 tarihinde başlayacaktır ve çevrim içidir.", "x"), "Kurs 6 Şubat 2027 tarihinde başlayacaktır ve çevrim içidir.");
 });
+
+test("ara dönem öğrenci alımı yüksek lisans, İŞKUR gençlik programı okula özeldir", () => {
+  const d = (baslik, kurum = "Bayburt Üniversitesi") => kaliteDuzelt({ baslik, kurum, tur: "duyuru", otomatik: true, universite: "tumu", detay_linki: "https://a.edu.tr/1" }, "2026-12-25");
+  for (const b of ["Sosyal Bilimler Enstitüsü 2026-2027 Bahar Dönemi Başvuru Duyurusu", "2026-2027 Bahar Yarıyılı Ulusal (T.C. Uyruklu) Öğrenci Alım İlanı", "2026-2027 Akademik Yılı Bahar Başvuru Dönemi"]) assert.equal(d(b).tur, "yukseklisans", b);
+  assert.equal(d("2026-2027 Bahar Dönemi Yatay Geçiş Başvuruları").tur, "duyuru");
+  assert.equal(d("İŞKUR Gençlik Programı Yedek Başvuruları Başlıyor!", "Pamukkale Üniversitesi").universite, "Pamukkale Üniversitesi");
+});

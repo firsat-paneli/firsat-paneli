@@ -106,3 +106,8 @@ export function sonGuncellemeYazisi(firsatlar: Pick<Firsat, "son_kontrol_tarihi"
   if (k === -1) return "dün";
   return tarihYaz(enSon.slice(0, 10));
 }
+
+/** İlanın alındığı sitenin adı: "ytu.edu.tr". */
+export function kaynakSitesi(adres: string): string {
+  try { return new URL(adres).hostname.replace(/^www\./, ""); } catch { return "belirsiz"; }
+}

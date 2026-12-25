@@ -27,7 +27,7 @@ const TURLER = [
   ["erasmus", soz("erasmus\\+?", "mevlana", "farabi")],
   ["hackathon", soz("hackathon\\p{L}*", "hackaton\\p{L}*", "ideathon\\p{L}*", "datathon\\p{L}*")],
   ["yarisma", soz("yarışma\\p{L}*", "teknofest", "challenge")],
-  ["yukseklisans", soz("lisansüstü", "(?:yüksek lisans|doktora).*(?:başvuru|kontenjan|alım|geçiş|program).*")],
+  ["yukseklisans", soz("lisansüstü", "enstitüsü .*(?:başvuru|öğrenci alım|kontenjan).*", "tezs?li.*(?:başvuru|öğrenci alım).*", "bahar (?:yarıyılı|dönemi) .*öğrenci alım.*", "bahar başvuru dönemi", "(?:yüksek lisans|doktora).*(?:başvuru|kontenjan|alım|geçiş|program).*")],
   ["staj", soz("staj\\p{L}*", "işletmede mesleki eğitim.*")],
   ["burs", soz("burs", "bursu", "bursları", "burslar", "bursları?n\\p{L}*")],
   ["etkinlik", soz("kongre\\p{L}*", "konferans\\p{L}*", "panel\\p{L}*", "seminer\\p{L}*", "söyleşi\\p{L}*", "bildiri çağrısı", "zirve\\p{L}*", "webinar\\p{L}*", "buluşma\\p{L}*", "fuar\\p{L}*")],
@@ -37,7 +37,7 @@ const TURLER = [
 const DELIL_ISTER = new Set(["kadro", "yukseklisans", "burs"]);
 
 // Üniversitenin yalnızca kendi öğrencisine açık işlemleri
-const OKULA_OZEL = soz("kurum ?içi yatay geçiş.*", "yemek bursu.*", "kısmi zamanlı.*", "tez döneminde.*", "çift ?anadal.*", "yandal.*", "sosyal transkript.*", ".*yüksekokulumuz.*", ".*fakültemiz.*", ".*öğrencilerimiz.*");
+const OKULA_OZEL = soz("kurum ?içi yatay geçiş.*", "iş ?kur gençlik programı.*", "yemek bursu.*", "kısmi zamanlı.*", "tez döneminde.*", "çift ?anadal.*", "yandal.*", "sosyal transkript.*", ".*yüksekokulumuz.*", ".*fakültemiz.*", ".*öğrencilerimiz.*");
 const HERKESE_ACIK_ERASMUS = soz("ka152", "gençlik değişimi", "mundus", "ka154");
 
 const okullar = JSON.parse(readFileSync(new URL("../src/lib/universiteler.json", import.meta.url), "utf8")).map((u) => u.ad);
