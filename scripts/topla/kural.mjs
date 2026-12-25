@@ -131,7 +131,7 @@ export function tarihleriSinifla(metin, yayin, yayinKesin = true) {
     // Takvim tablosunun sonuç, sınav ve inceleme satırları: "Sonuçlarının duyurulmasının son günü 18 Ocak", "Başvuruların ön incelemesi 14-15 Ocak"
     const etiket = t.slice(Math.max(0, d.konum - 90), d.konum).replace(/^.*\d{1,2}(\s+\p{L}+\s+|[./]\d{1,2}[./])\d{4}/su, ""); // önceki tarihten bu yana yazılanlar
     const satir = etiket.replace(/\s+/g, " "); // PDF'te etiket iki satıra bölünebilir
-    if (/(sonuç\S*|sınav\S*|liste\S*|dersler\S*)\s[^.;:]{0,60}?son (ilan )?günü\s*:?\s*$|başvuru\S*\s+(ön\s+)?(incele|değerlendir)\S*(\s+tarih\S*)?\s*:?\s*(\d{1,2}\s*[-–]\s*|\d)?$/.test(satir) && !/başvuru\S*\s+(son|bitiş)/.test(satir)) continue;
+    if (/(sonuç\S*|sınav\S*|liste\S*|dersler\S*)\s[^.;:]{0,60}?son (ilan )?gün|başvuru\S*\s+(ön\s+)?(incele|değerlendir)\S*(\s+tarih\S*)?\s*:?\s*(\d{1,2}\s*[-–]\s*|\d)?$/.test(satir) && !/başvuru\S*\s+(için\s+)?(son(?![a-zçğıöşü])|bitiş)|son başvuru/.test(satir)) continue;
     // Tabloda çizgisiz aralık: "Başvuru  28.12.2026  08.01.2027"
     const cift = t.slice(d.konum).match(/^\d{1,2}[./]\d{1,2}[./]\d{4}(?:\s*[-–]?\s*\d{1,2}[:.]\d{2})?\s+(\d{1,2})[./](\d{1,2})[./](\d{4})/);
     if (cift && /(başvuru|ön kayıt)[^\n.\d]{0,25}\s*$/.test(once)) {
