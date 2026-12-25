@@ -176,3 +176,9 @@ test("haftanın günü tutmayan yılsız tarih başka yılındır", () => {
   assert.equal(oku("Başvurular 18 Şubat Çarşamba saat 23.59'a kadar uzatılmıştır."), null); // 2026
   assert.equal(oku("Başvurular 18 Şubat Perşembe saat 23.59'a kadar uzatılmıştır."), "2027-02-18");
 });
+
+test("Erasmus proje bitişi (31 Temmuz) son başvuru sayılmaz", () => {
+  const oku = (metin, yayin) => kuralIleAyristir({ baslik: "Erasmus+ KA131-2025 BIP Ön Başvuru Çağrısı", metin, yayin }).son_basvuru_tarihi;
+  assert.equal(oku("Hareketliliklerin 31 Temmuz 2027 tarihine kadar tamamlanması gerekir.", "2026-12-15"), null);
+  assert.equal(oku("Başvurular 31 Temmuz 2027 tarihine kadar alınır.", "2027-07-10"), "2027-07-31");
+});

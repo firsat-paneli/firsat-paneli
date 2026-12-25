@@ -100,6 +100,8 @@ export function tarihleriSinifla(metin, yayin, yayinKesin = true) {
     // Proje bitişi gibi uzak tarihler ve metinde anılan eski kanun/karar tarihleri başvuru takvimi değildir
     const gunFarki = yayin ? (Date.parse(d.iso) - Date.parse(yayin)) / 86_400_000 : 0;
     if (gunFarki > 300 || gunFarki < -120) continue;
+    // Erasmus KA131 projeleri hep 31 Temmuz'da biter: aylar sonrasındaki 31 Temmuz hareketliliğin bitişidir, son başvuru değil
+    if (d.iso.endsWith("-07-31") && gunFarki > 120 && /erasmus|ka ?131/.test(t)) continue;
     const once = t.slice(Math.max(0, d.konum - 60), d.konum);
     // "09.12.2026 tarihinden önce ilişiği kesilenler": başvuru takvimi değil, şarttır
     if (/^\S+(\s+\S+\s+\d{4})?\s+tarihinden\s+(önce|sonra)(?!\s+(\S+\s+){0,3}(başvur|kayıt))/.test(sonra)) continue;
