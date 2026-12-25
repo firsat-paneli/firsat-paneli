@@ -93,6 +93,8 @@ function guncelMi(s, yayin, kaynak) {
   return gunFarki(bugun, yayin) <= 21; // tarihsiz duyuru: yalnızca son 3 hafta
 }
 
+const GECICI_HATA = /timeout|TIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN|HTTP 5\d\d/i;
+
 async function main() {
   const sb = KURU ? null : istemci();
   if (!KURU && !sb) {
@@ -102,13 +104,14 @@ async function main() {
 
   const satirlar = [], basliklar = new Set(), adresler = new Set(), ozet = [];
   const ornekGosterildi = new Set();
+  const ertelenen = [];
   /** Bir kaynağı tarar. Çıktı kaynak bitince toplu yazılır (kaynaklar paralel işlendiği için karışmasın). */
-  async function kaynakIsle(kaynak) {
+  async function kaynakIsle(kaynak, ikinci = false) {
     const cikti = [];
     const yaz = (s) => cikti.push(s);
     const ele = (neden, baslik) => { if (AYRINTI) yaz(`  - ${neden}: ${baslik}`); };
     let tarayici = false; // içeriği tarayıcıda çizilen site: sayfalar Chrome ile okunur
-    const getir = async (url) => (tarayici && await tarayiciylaGetir(url)) || sayfaGetir(url, kaynak.otomatik ? { deneme: 0, sure: 12_000 } : undefined);
+    const getir = async (url, deneme = 0) => (tarayici && await tarayiciylaGetir(url)) || sayfaGetir(url, kaynak.otomatik ? { deneme, sure: 12_000 } : undefined);
     if (kaynak.tip === "tubitak") {
       let ogeler;
       try { ogeler = await tubitakTopla(getir, { bugun, bekle, yaz }); } catch (e) {
@@ -160,10 +163,13 @@ async function main() {
           : listeAyristir(await getir(kaynak.liste), kaynak.liste);
       }
     } catch (e) {
+      // Bağlantı kopması ve zaman aşımı geçici olabilir: tarama bitince bir kez daha denenir. Reddeden (HTTP 403) siteye yeniden gidilmez.
+      if (!ikinci && GECICI_HATA.test(e.message)) { ertelenen.push(kaynak); return cikti; }
       yaz(`✗ ${kaynak.ad}: ${e.message}`);
       ozet.push([kaynak.ad, "hata", 0]);
       return cikti;
     }
+    if (ikinci) yaz(`↻ ${kaynak.ad}: ikinci denemede açıldı`);
     let alinan = 0;
     // Numaralı adreslerde (…-101448) büyük numara daha yeni ilandır: önce onlara bakılır
     if (kaynak.siralama === "numara") liste.sort((x, y) => Number(/-(\d+)\/?$/.exec(y.url)?.[1] ?? 0) - Number(/-(\d+)\/?$/.exec(x.url)?.[1] ?? 0));
@@ -183,7 +189,7 @@ async function main() {
       let d;
       try {
         if (kaynak.tip === "genel") {
-          const detay = genelDetay(await getir(oge.url), oge.url, oge.baslik);
+          const detay = genelDetay(await getir(oge.url, 1), oge.url, oge.baslik);
           if (AYRINTI && !ornekGosterildi.has(kaynak.id)) { ornekGosterildi.add(kaynak.id); yaz(`  · örnek metin (${oge.baslik}): ${detay.metin.slice(0, 400).replace(/\n/g, " ¶ ")}`); }
           if (detay.kapandi) { ele("başvurular kapandı (detay)", oge.baslik); continue; }
           // Listedeki başlık genellikle daha düzgündür; kısaltılmışsa sayfadakini kullan
@@ -256,14 +262,20 @@ async function main() {
   const otomatikler = SADECE_SABIT ? [] : universiteListesi().filter((u) => !elle.has(u.ad) && !ELLE_ALANLAR.has(u.alan)).map((u) => ({ ...otomatikKaynak(u), alan: u.alan }));
   const tumKaynaklar = [...KAYNAKLAR, ...otomatikler];
   console.log(`${KAYNAKLAR.length} sabit kaynak, ${otomatikler.length} üniversite (otomatik)`);
-  let sira = 0;
-  await Promise.all(Array.from({ length: PARALEL }, async () => {
-    while (sira < tumKaynaklar.length) {
-      const kaynak = tumKaynaklar[sira++];
-      const cikti = await kaynakIsle(kaynak);
-      if (cikti.length) console.log(cikti.join("\n"));
-    }
-  }));
+  const hepsiniIsle = async (kaynaklar, ikinci) => {
+    let sira = 0;
+    await Promise.all(Array.from({ length: PARALEL }, async () => {
+      while (sira < kaynaklar.length) {
+        const cikti = await kaynakIsle(kaynaklar[sira++], ikinci);
+        if (cikti.length) console.log(cikti.join("\n"));
+      }
+    }));
+  };
+  await hepsiniIsle(tumKaynaklar);
+  if (ertelenen.length) {
+    console.log(`Geçici hata veren ${ertelenen.length} kaynak yeniden deneniyor`);
+    await hepsiniIsle(ertelenen, true);
+  }
 
   // Aynı ilan farklı kaynaklardan farklı başlıklarla gelebilir: hem bu turdakiler hem veritabanındakilerle karşılaştır
   let mevcut = [];
