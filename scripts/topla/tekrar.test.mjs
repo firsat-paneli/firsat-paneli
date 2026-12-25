@@ -108,3 +108,11 @@ test("aynı sayfa www ile ve www'siz gelince tek ilan sayılır, veritabanındak
   assert.equal(tekrarlariAyikla(esli, [a]).tut.length, 2);
   assert.equal(tekrarlariAyikla([a, b]).tut.length, 1);
 });
+
+test("üniversitenin ana sitesi ile enstitü sitesindeki aynı ilan birleşir, iki enstitününki birleşmez", () => {
+  const i = (baslik, sunucu) => ({ baslik, kaynak_id: "m", tur: "yukseklisans", son_basvuru_tarihi: "2027-01-05", kaynak_url: `https://${sunucu}/1` });
+  const ana = i("Lisansüstü Eğitim Enstitüsü 2026-2027 Bahar Yarıyılı Tezsiz Yüksek Lisans Öğrenci Alım İlanı", "www.munzur.edu.tr");
+  assert.equal(ayniIlanMi(ana, i("Lisansüstü Tezsiz Yüksek Lisans Öğrenci Alım İlanı (2026-2027 Bahar)", "lee.munzur.edu.tr")), true);
+  assert.equal(ayniIlanMi(ana, i("Lisansüstü Tezli Yüksek Lisans Öğrenci Alım İlanı (2026-2027 Bahar)", "lee.munzur.edu.tr")), false);
+  assert.equal(ayniIlanMi(i("Lisansüstü Öğrenci Alım İlanı", "fbe.munzur.edu.tr"), i("Lisansüstü Öğrenci Alım İlanı", "sbe.munzur.edu.tr")), false);
+});

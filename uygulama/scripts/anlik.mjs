@@ -20,7 +20,10 @@ const guvenliAdres = (u) => typeof u === "string" && /^https?:\/\//i.test(u);
 
 /** İşvereni belli olmayan staj da şirket stajı sayılır: gizleme açıkken yalnızca kamu olduğu bilinenler kalır. */
 const kamuStajiMi = (s) => (s.kurum_tipi ? ["kamu", "devlet_universitesi"].includes(s.kurum_tipi)
-  : /ulusal staj|bakanlığı|başkanlığı|belediye|tübitak|merkez bankası|genel müdürlüğü|erasmus/.test(`${s.baslik} ${s.kurum ?? ""}`.toLocaleLowerCase("tr")));
+  : /ulusal staj|bakanlığı|başkanlığı|belediye|tübitak|merkez bankası|genel müdürlüğü|erasmus|hareketlili|doktora staj/.test(`${s.baslik} ${s.kurum ?? ""}`.toLocaleLowerCase("tr")));
+
+/** Türü "staj" olmasa da şirketin eleman ya da stajyer araması mı? ("Yeni Mezun İstihdamı", "MT Programı") */
+const sirketIsi = (s) => /istihdam|iş programı|iş ilanı|pozisyonu|stajyer|(?<!\p{L})(?:intern(?:ship)?|mt) (?:program|poz)|işe alım/iu.test(s.baslik) && !/iş ?kur/i.test(s.baslik);
 
 /** Saf dönüşüm: ham satırlar -> yayınlanacak ilanlar. */
 export function yayinaHazirla(satirlar, { bugun, ozelStajGizle = false }) {
@@ -30,7 +33,7 @@ export function yayinaHazirla(satirlar, { bugun, ozelStajGizle = false }) {
     if (s.yz_ilgili === false) return false;
     if (s.son_basvuru_tarihi && s.son_basvuru_tarihi < sinir) return false;
     if (!s.son_basvuru_tarihi && s.etkinlik_tarihi && s.etkinlik_tarihi < sinir) return false;
-    if (ozelStajGizle && s.tur === "staj" && !kamuStajiMi(s)) return false;
+    if (ozelStajGizle && (s.tur === "staj" || sirketIsi(s)) && !kamuStajiMi(s)) return false;
     return true;
   });
   // Farklı kaynaklardan gelen aynı ilanın en bilgili olanı kalır. Süresi geçen kopya, açık ilanı elemesin.

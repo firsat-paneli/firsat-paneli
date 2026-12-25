@@ -106,7 +106,7 @@ const ayNo = (s) => {
 
 /** Kısa yayın tarihi biçimleri: "16.12.2026", "16 Ara 2026", "ARA 17 2026", "19 Kasım 2026". */
 export function yayinTarihi(s) {
-  const t = s ?? "";
+  const t = ingilizceyiCevir(s);
   let m = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(t);
   if (m) return iso(m[1], +m[2], m[3]);
   m = /(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]{3,8})\.?\s+(\d{4})/.exec(t);
@@ -128,6 +128,9 @@ export function ingilizceyiCevir(metin) {
   t = t.replace(new RegExp(`\\b(${ING.join("|")})\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})`, "gi"), (_, a, g, y) => `${g} ${AYLAR[ING.indexOf(a.toLowerCase())]} ${y}`);
   t = t.replace(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${ING.join("|")})\\b`, "gi"), (_, g, a) => `${g} ${AYLAR[ING.indexOf(a.toLowerCase())]}`);
   t = t.replace(/application deadline|deadline/gi, "son başvuru").replace(/applications? (?:are )?closed/gi, "başvurular tamamlandı");
+  // "applications … will be accepted between 10.12.2026-08.01.2027", "applications … close on Friday, 6 Mart 2026"
+  t = t.replace(/\bopen(?:s|ing)? on (?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?(\d{1,2} \S+ \d{4}),?/gi, "$1 tarihinde başlayacak. ");
+  t = t.replace(/(?:accepted|submitted|open) (?:between|from)/gi, "başvuru tarihleri").replace(/\bclos(?:e|es|ing) on (?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?/gi, "son başvuru ");
   return t;
 }
 

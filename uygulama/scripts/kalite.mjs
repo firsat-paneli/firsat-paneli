@@ -18,6 +18,10 @@ const GIZLE = [
   // Akademisyen ve şirketlere yönelik araştırma çağrıları
   soz("era4health.*", "[iı]ra-sme.*", "ikili [iİi]̇?ş ?birliği.*", "adep", "uluslararası ortak çağrı.*", "ortak uluslararası çağrı.*", "22(?:32|47)(?:-[abd])?(?: ve 2232-b)? program.*", "uluslararası araştırmacı.*"),
   soz("üniversitemiz$", "bir ilk", "için uluslararası proje$", "öğrencilerimiz (?:\\p{L}+[’'](?:de|da|te|ta) )?düzenlenen.*", "banka hesap.*"),
+  // Birim sitelerindeki haberler ve kayıtlı öğrencinin iç işleri
+  soz("yer aldı", "bir araya geldi", "katıldı", "dayanışması", "whatsapp.*", "hibe durum.*", "hak kazanan.*", "mezuniyeti hakkında", "tez(?:/proje)? (?:konu|savunma).*", "yeterlik sınav.*"),
+  soz("sınav (?:program|bilgi|yer).*", "bilim sınavı ve mülakat.*", "değerlendirme liste.*", "önemli tarihler.*", "firma başvuruları.*", "e-posta adresi.*", "başvuru sistemi (?:hakkında|değişikliği).*", "online başvuru(?:ları|lar)? hakkında", "başvuru bağlantısı"),
+  /^https?:/,
   soz("tübitak (?:1001|1002|3005|3501|4004|4005|4007|4008).*"),
 ];
 
@@ -28,13 +32,15 @@ const TURLER = [
   ["hackathon", soz("hackathon\\p{L}*", "hackaton\\p{L}*", "ideathon\\p{L}*", "datathon\\p{L}*")],
   ["yarisma", soz("yarışma\\p{L}*", "teknofest", "challenge")],
   ["yukseklisans", soz("lisansüstü", "enstitüsü .*(?:başvuru|öğrenci alım|kontenjan).*", "tezs?li.*(?:başvuru|öğrenci alım).*", "bahar (?:yarıyılı|dönemi) .*öğrenci alım.*", "bahar başvuru dönemi", "(?:yüksek lisans|doktora).*(?:başvuru|kontenjan|alım|geçiş|program).*")],
-  ["staj", soz("staj\\p{L}*", "işletmede mesleki eğitim.*")],
+  ["staj", soz("staj\\p{L}*", "[iı]ntern(?:ship)?", "işletmede mesleki eğitim.*")],
   ["burs", soz("burs", "bursu", "bursları", "burslar", "bursları?n\\p{L}*")],
   ["etkinlik", soz("kongre\\p{L}*", "konferans\\p{L}*", "panel\\p{L}*", "seminer\\p{L}*", "söyleşi\\p{L}*", "bildiri çağrısı", "zirve\\p{L}*", "webinar\\p{L}*", "buluşma\\p{L}*", "fuar\\p{L}*")],
   ["sinav", soz("kpss.*", "ales.*", "e-?yds.*", "yds.*", "yökdil.*", "sınav\\p{L}*")],
 ];
 // Başlıkta karşılığı yoksa güvenilmeyen türler (sayfadaki tek bir sözcük bu etiketi veriyor)
-const DELIL_ISTER = new Set(["kadro", "yukseklisans", "burs"]);
+const DELIL_ISTER = new Set(["kadro", "yukseklisans", "burs", "sinav"]);
+// Enstitü duyurularından yalnızca başvuruya çağıranlar ilandır; seminer, toplantı, takvim duyuruları değildir
+const BASVURUYA_CAGRI = /başvur|alım|kontenjan|kabul|ilan|burs|çağrı|program(?:ı|ları)?$|…$/;
 
 // Üniversitenin yalnızca kendi öğrencisine açık işlemleri
 const OKULA_OZEL = soz("kurum ?içi yatay geçiş.*", "iş ?kur gençlik programı.*", "yemek bursu.*", "kısmi zamanlı.*", "tez döneminde.*", "çift ?anadal.*", "yandal.*", "sosyal transkript.*", ".*yüksekokulumuz.*", ".*fakültemiz.*", ".*öğrencilerimiz.*");
@@ -51,6 +57,7 @@ const EN_UZUN = 110;
 export function baslikDuzelt(baslik, aciklama) {
   let b = baslik.replace(/[\u200b-\u200d\ufeff]/g, "").replace(/\s+/g, " ").trim();
   b = b.replace(/^-(20\d{2})(?=\s)/, (_, y) => `${y - 1}-${y}`); // "2026-2027"nin başı kopmuş
+  b = b.replace(/^kurum (?:içi|dışı)\s+(?!yatay)(?=\S+\s+\S)/iu, "").replace(/^(\d{1,2}) (\p{L}+) (\d{4}), \p{L}+\s+(?=\S)/u, "");
   b = b.replace(/\s+\d+\s+(?:dakika|saat|gün|hafta|ay)\s+önce(?:\s+\d+)?$/i, "");
   b = b.replace(/\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}(?:\s+\d{1,2}[:.]\d{2})?(?:\s+\S+\.(?:edu|gov|org|com)(?:\.tr)?)?$/i, "");
   b = b.replace(/^(?:genel|duyuru)?\s*\d{1,2}[./]\d{1,2}[./]\d{4}\s+(?=\p{L})(?!tarih)/iu, "");
@@ -135,6 +142,7 @@ export function kaliteDuzelt(s, bugun) {
     if (bulunan) y.tur = bulunan;
     else if (DELIL_ISTER.has(s.tur) && !(s.tur === "kadro" && /araştırma görevlisi|öğretim (?:elemanı|görevlisi)/.test(b))) y.tur = "duyuru";
   }
+  if (y.tur === "yukseklisans" && !BASVURUYA_CAGRI.test(b)) return null;
   // On aydan uzak "son başvuru" neredeyse her zaman projenin bitiş tarihidir
   if (s.son_basvuru_tarihi && Date.parse(s.son_basvuru_tarihi) - Date.parse(bugun) > 300 * 86_400_000) y.son_basvuru_tarihi = null;
   // Başvurusu süren ilanda geçmiş "etkinlik günü" sayfanın yayın ya da menü tarihidir

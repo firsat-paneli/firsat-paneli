@@ -88,10 +88,19 @@ export function adresleriEsle(satirlar, mevcut) {
   return satirlar.map((s) => (ayni.has(s.kaynak_url) ? s : { ...s, kaynak_url: eski.get(adresAnahtari(s.kaynak_url)) ?? s.kaynak_url }));
 }
 
+const sunucu = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+/** Üniversitenin ana sitesiyle biriminin sitesinde ("munzur.edu.tr" ve "lee.munzur.edu.tr") aynı konulu ilan mı? */
+function ikiSitedeAyni(x, y) {
+  const a = sunucu(x.kaynak_url ?? x.detay_linki), b = sunucu(y.kaynak_url ?? y.detay_linki);
+  if (!a || !b || !(a.endsWith(`.${b}`) || b.endsWith(`.${a}`)) || !tarihUyumlu(x.son_basvuru_tarihi, y.son_basvuru_tarihi)) return false;
+  const konu = (s) => [...(s._anahtar ?? konuAnahtari(s.baslik))].filter((k) => !k.startsWith("enstit")).sort().join(" ");
+  return konu(x).length > 5 && konu(x) === konu(y);
+}
+
 /** İki ilan aynı fırsatı mı anlatıyor? */
 export function ayniIlanMi(x, y) {
   if (x.kaynak_url && y.kaynak_url && adresAnahtari(x.kaynak_url) === adresAnahtari(y.kaynak_url)) return true;
-  if (x.kaynak_id && x.kaynak_id === y.kaynak_id) return false; // aynı kaynağın iki ayrı ilanı
+  if (x.kaynak_id && x.kaynak_id === y.kaynak_id) return ikiSitedeAyni(x, y); // aynı kaynağın iki ayrı ilanı birleşmez
   if (!tarihUyumlu(x.son_basvuru_tarihi, y.son_basvuru_tarihi)) return false;
   // Başka bir üniversitenin ilanını iki okul da duyurmuşsa duyuran kurumun farklı olması önemsizdir
   const anilan = anilanUniversite(x.baslik);

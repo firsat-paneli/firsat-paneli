@@ -226,3 +226,11 @@ test("menüdeki birim adı ilan sayılmaz", () => {
   assert.equal(birimAdiMi("Lisansüstü Eğitim Enstitüsü"), true);
   assert.equal(birimAdiMi("Lisansüstü Eğitim Enstitüsü 2026-2027 Bahar Öğrenci Alımı"), false);
 });
+
+test("İngilizce başvuru aralığı ve kapanış günü okunur", async () => {
+  const { tarihleriSinifla } = await import("./kural.mjs");
+  const t = (m) => tarihleriSinifla(ingilizceyiCevir(m), "2026-12-10").son_basvuru_tarihi;
+  assert.equal(t("The applications for Short-Term Doctoral Traineeship within the 2025/2026 project & Consortium Budgets will be accepted between 10.12.2026-08.01.2027 by 16:00. Mobility must end by 31.07.2027."), "2027-01-08");
+  assert.equal(t("Applications open on Monday, December 14, 2026, and close on Friday, January 8, 2027."), "2027-01-08");
+  assert.equal(yayinTarihi("March 5, 2026 Uncategorized"), "2026-03-05");
+});
