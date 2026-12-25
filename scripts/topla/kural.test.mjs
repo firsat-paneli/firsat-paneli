@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { basvuruLinkiBul, ilgiliMi, kuralIleAyristir, tarihleriBul, tarihleriSinifla, turBul, yaklasanDonem, etkinlikGunuBul, yalnizPersonel } from "./kural.mjs";
+import { basvuruLinkiBul, ilgiliMi, kuralIleAyristir, tarihleriBul, tarihleriSinifla, turBul, yaklasanDonem, etkinlikGunuBul, yalnizPersonel, etkinlikGunuGercekMi } from "./kural.mjs";
 
 test("son başvuru: 'tarihine kadar'", () => {
   const r = kuralIleAyristir({ baslik: "ÜNİDES 8. Dönem Başvuruları Başladı", yayin: "2026-12-18",
@@ -209,4 +209,12 @@ test("cadde adı ve kesin kaydın son günü son başvuru sanılmaz; yalnız per
   assert.equal(oku("Başvuru Başlangıç Tarihi 14 Aralık 2026\nKesin Kayıt İşlemleri İçin Son Tarih 12 Şubat 2027"), null);
   assert.equal(yalnizPersonel("Kimler başvurabilir? İTÜ akademik personeli Son başvuru tarihi 8 Ocak 2027"), true);
   assert.equal(yalnizPersonel("Kimler başvurabilir? Akademik personel ve doktora öğrencileri"), false);
+});
+
+test("ilanın yayın günü etkinlik günü sanılmaz", () => {
+  assert.equal(etkinlikGunuGercekMi("Bahar Yarıyılı Lisansüstü Öğrenci Alım İlanı", "2026-12-22", "2026-12-22"), false);
+  assert.equal(etkinlikGunuGercekMi("Yapay Zekâ Paneli", "2026-12-22", "2026-12-22"), true);
+  assert.equal(etkinlikGunuGercekMi("Proje Pazarı", "2027-01-10", "2026-12-22"), true);
+  assert.equal(yaklasanDonem("2026-2027 Akademik Yılı Bahar Dönemi Erasmus+ KA131 Programı Öğrenci Staj Hareketliliği Ek İlanı", "2026-12-25"), true);
+  assert.equal(yaklasanDonem("2026-2027 Bahar Dönemi Yüksek Lisans Programları Mülakat Tarihleri", "2026-12-25"), false);
 });

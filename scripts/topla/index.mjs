@@ -13,7 +13,7 @@ import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, birimAdiMi, gene
 import { adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
 import { OTO_ALAKASIZ, OTO_FIRSAT, anilanOkul, baglantiOrnekleri, birimSiteleri, gecmisDonem, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, universiteListesi } from "./otomatik.mjs";
-import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, tarihleriBul, turkiyeMi, yaklasanDonem, yalnizPersonel } from "./kural.mjs";
+import { ALAKASIZ_BASLIK, etkinlikGunuGercekMi, ilgiliMi, kuralIleAyristir, tarihleriBul, turkiyeMi, yaklasanDonem, yalnizPersonel } from "./kural.mjs";
 import { devamdanTarih } from "./belge.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
 import { istemci, kaydet } from "./kaydet.mjs";
@@ -63,6 +63,11 @@ async function anaSayfaGetir(ana) {
   for (const aday of [`https://www.${alan}/`, `https://${alan}/`, `http://www.${alan}/`]) {
     try { return { html: await sayfaGetir(aday, { deneme: 0, sure: 15_000 }), url: aday }; } catch (e) { hatalar.push(e.message); }
   }
+  // Bağlantı ayarı eski olan ya da bozuk yanıt başlığı gönderen siteyi tarayıcılar açabiliyor (sertifika denetimi açık kalır)
+  if (hatalar.some((h) => /RENEGOTIATION|Invalid header|HTTP\/1\.1 protocol|LEAF_SIGNATURE/.test(h))) {
+    const url = `https://www.${alan}/`, html = await tarayiciylaGetir(url);
+    if (html && baglantiOrnekleri(html, url, 3).length === 3) return { html, url, tarayici: true };
+  }
   throw new Error(hatalar.join(" | "));
 }
 
@@ -110,7 +115,7 @@ function satirYap(kaynak, d, k, yz) {
 /** Süresi geçmiş ya da artık güncel olmayan duyuruları ele. */
 function guncelMi(s, yayin, kaynak) {
   if (s.son_basvuru_tarihi) return s.son_basvuru_tarihi >= bugun;
-  if (s.etkinlik_tarihi) return s.etkinlik_tarihi >= bugun;
+  if (s.etkinlik_tarihi && !yaklasanDonem(s.baslik, bugun)) return s.etkinlik_tarihi >= bugun;
   if (kaynak.kartSart) return true; // kartta "başvuruya açık" yazıyor
   if (s.tur === "etkinlik") return false; // günü bilinmeyen etkinlik geçmiş olabilir: gösterme
   if (kaynak.tarihZorunlu) return false; // haber ağırlıklı kaynak: tarihi olmayan duyuru fırsat sayılmaz
@@ -163,7 +168,8 @@ async function main() {
     try {
       if (kaynak.otomatik) {
         // Ana sayfayı aç, duyuru listesini bul; bulunamazsa ana sayfadaki duyuru bağlantıları kullanılır
-        let { html, url } = await anaSayfaGetir(kaynak.ana);
+        let { html, url, tarayici: cizildi } = await anaSayfaGetir(kaynak.ana);
+        if (cizildi) { tarayici = true; yaz("  · site tarayıcıyla açıldı"); }
         if (DOGRULAMA.test(html)) throw new Error("insan doğrulaması istiyor, atlandı");
         if (!baglantiOrnekleri(html, url, 1).length) {
           const cizilen = await tarayiciylaGetir(url);
@@ -274,6 +280,7 @@ async function main() {
         if (yz && !yz.ilgili) { ele("YZ: ilgisiz", d.baslik); continue; }
       }
       const satir = satirYap(kaynak, d, k, yz);
+      if (!etkinlikGunuGercekMi(satir.baslik, satir.etkinlik_tarihi, d.yayin)) satir.etkinlik_tarihi = null;
       if (eskiSayfa && !(satir.son_basvuru_tarihi >= bugun)) { ele("eski (detay)", d.baslik); continue; }
       if (!satir.son_basvuru_tarihi && kaynak.tip === "genel") {
         const ek = await devamdanTarih({ ...d, yayin: girdi.yayin, yayinKesin: girdi.yayinKesin }, async (adres, baslik) => {

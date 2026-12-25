@@ -170,7 +170,7 @@ export const ALAKASIZ_BASLIK = /(sonuçları(?![a-zçğıöşü])|sonuç ilanı|
 export function yaklasanDonem(baslik, bugun) {
   const b = kucuk(baslik);
   const m = /(20\d{2})\s?[-–/]\s?(20\d{2})(?!\d)/.exec(b);
-  if (!m || +m[2] !== +m[1] + 1 || !/başvuru|alım/.test(b) || /sonuç|sonuc|yedek|kazanan|liste|takvim/.test(b)) return false;
+  if (!m || +m[2] !== +m[1] + 1 || !/başvuru|alım|ilan|(yüksek lisans|lisansüstü|doktora) program/.test(b) || /sonuç|sonuc|yedek|kazanan|liste|takvim|sınav|mülakat|ders|seminer|toplantı|savunma/.test(b)) return false;
   const bahar = /bahar/.test(b), guz = /güz/.test(b);
   if (bahar === guz) return false;
   return bahar ? bugun >= `${m[1]}-11-01` && bugun <= `${m[2]}-02-28` : bugun >= `${m[1]}-05-01` && bugun <= `${m[1]}-09-30`;
@@ -243,6 +243,15 @@ export function basvuruLinkiBul(baglantilar) {
     if (puan > enIyiPuan) { enIyi = b.url; enIyiPuan = puan; }
   }
   return enIyi;
+}
+
+/**
+ * "Etkinlik günü" sayfanın kendi yayın tarihi mi? Etkinlik, duyurulduğu günden önce olmaz; aynı günse yalnızca başlığı etkinlik
+ * anlatan ilanda gerçektir. Yoksa "… Lisansüstü Öğrenci Alım İlanı" yayımlandığı günün etkinliği sanılıp ertesi gün kaybolur.
+ */
+export function etkinlikGunuGercekMi(baslik, gun, yayin) {
+  if (!gun || !yayin || gun > yayin) return !!gun;
+  return ETKINLIK_BASLIGI.test(kucuk(baslik)) && !/başvuru|alım|ilan/.test(kucuk(baslik));
 }
 
 const ETKINLIK_BASLIGI = /kongre|konferans|sempozyum|buluşma|söyleşi|panel(?!i? üye)|seminer|zirve|fuar|\bgünü|paylaşım|kurs|kamp|atölye|gezi|kariyer|fırsatları/;
