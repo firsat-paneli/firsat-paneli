@@ -68,3 +68,12 @@ test("ara dönem öğrenci alımı yüksek lisans, İŞKUR gençlik programı ok
   assert.equal(d("2026-2027 Bahar Dönemi Yatay Geçiş Başvuruları").tur, "duyuru");
   assert.equal(d("İŞKUR Gençlik Programı Yedek Başvuruları Başlıyor!", "Pamukkale Üniversitesi").universite, "Pamukkale Üniversitesi");
 });
+
+test("uzun başlıkta ayırt edici son korunur, bitmiş öğretim yılının ilanı gizlenir", () => {
+  const b = baslikDuzelt("Lisansüstü Eğitim Enstitüsü 2026-2027 Eğitim-Öğretim Yılı Bahar Yarıyılı Tezli Yüksek Lisans ve Doktora Yabancı Uyruklu Öğrenci Alım İlanı", "");
+  assert.equal(b, "Lisansüstü Eğitim Enstitüsü 2026-2027 Bahar Tezli Yüksek Lisans ve Doktora Yabancı Uyruklu Öğrenci Alım İlanı");
+  const d = (baslik, son = null) => kaliteDuzelt({ baslik, kurum: "X", tur: "yukseklisans", otomatik: true, son_basvuru_tarihi: son }, "2026-12-25");
+  assert.equal(d("Moleküler Biyoloji 2025-2026 Güz Dönemi Tezli Yüksek Lisans Programı"), null);
+  assert.ok(d("2025-2026 Güz Dönemi Yüksek Lisans Programı", "2027-01-10"));
+  assert.ok(d("2026-2027 Bahar Dönemi Yüksek Lisans Programı"));
+});

@@ -7,6 +7,7 @@ import { BOS_FILTRE, FiltrePaneli, panelFiltreSayisi, type FiltreDurumu } from "
 import { BosDurum } from "@/components/tasarim/Sayfa";
 import { TURLER, ilaniOlanUniversiteler, universiteninMi } from "@/lib/secenekler";
 import { kalanGun, sonGuncellemeYazisi, suresiGectiMi } from "@/lib/yardimcilar";
+import { aramayaUyar } from "@/lib/arama";
 import { SEVIYE_SIRASI } from "@/lib/seviye";
 import { ilgiAlaninaUyarMi, profilDoluMu, seviyeKurali, sanaUygunMu, uygunlukOzeti, type Ozet } from "@/lib/uygunluk";
 import type { Firsat, FirsatTuru, KurumTipi, OgrenimDurumu, Profil } from "@/lib/tipler";
@@ -30,7 +31,6 @@ function seviyeyeUyar(x: Firsat, secili: OgrenimDurumu[]) {
 }
 
 function filtrele(liste: Firsat[], f: FiltreDurumu, q: string) {
-  const ara = q.trim().toLocaleLowerCase("tr");
   return liste.filter((x) => {
     if (f.turler.length && !turEslesir(f.turler, x.tur)) return false;
     if (f.sehir && x.sehir !== f.sehir) return false;
@@ -43,7 +43,7 @@ function filtrele(liste: Firsat[], f: FiltreDurumu, q: string) {
       const k = kalanGun(x.son_basvuru_tarihi);
       if (k === null || k < 0 || k > 14) return false;
     }
-    if (ara && ![x.baslik, x.kurum, x.aciklama, ...x.uygun_bolumler].some((m) => m?.toLocaleLowerCase("tr").includes(ara))) return false;
+    if (!aramayaUyar(x, q)) return false;
     return true;
   });
 }
@@ -114,6 +114,8 @@ export function AkisIstemci({ firsatlar, profil, ilkSiralama, ilkTur }: { firsat
     .map((t) => (t.deger === "hackathon" ? { ...t, etiket: "Yarışmalar" } : t));
   const kaynak = sekme === "uygun" ? aktifler.filter((f) => sanaUygunMu(f, profil) && ilgiAlaninaUyarMi(f, profil)) : aktifler;
   const sonuc = filtrele(kaynak, filtre, q);
+  // Kişisel listede sonuç yoksa öğrenci ilanın hiç olmadığını sanmasın
+  const tumundeki = sekme === "uygun" && !sonuc.length ? filtrele(aktifler, filtre, q).length : 0;
   const panelSayi = panelFiltreSayisi(filtre);
   const kontrolSayisi = sekme === "uygun" ? sonuc.filter((f) => uygunlukOzeti(f, profil) === "kontrol").length : 0;
 
@@ -141,8 +143,11 @@ export function AkisIstemci({ firsatlar, profil, ilkSiralama, ilkTur }: { firsat
     govde = <BosDurum baslik="Henüz fırsat yok" aciklama="Kaynaklar eklendikçe ilanlar burada görünecek." />;
   } else if (!sonuc.length) {
     govde = (
-      <BosDurum baslik="Bu filtrelerle fırsat bulunamadı" aciklama="Filtrelerden birini kaldırmayı ya da Tümü sekmesine geçmeyi dene.">
-        <button type="button" onClick={temizle} className="cip">Filtreleri temizle</button>
+      <BosDurum baslik={q.trim() ? `"${q.trim()}" için fırsat bulunamadı` : "Bu filtrelerle fırsat bulunamadı"} aciklama={tumundeki ? "Sana uygun olanlar arasında yok." : "Başka bir sözcük dene ya da filtrelerden birini kaldır."}>
+        <div className="flex flex-wrap justify-center gap-2">
+          {tumundeki > 0 && <button type="button" onClick={() => setSekme("tumu")} className="btn-vurgu h-10 rounded-full px-4 text-sm font-semibold">Tümü&apos;nde {tumundeki} sonuç var</button>}
+          <button type="button" onClick={temizle} className="cip">Filtreleri temizle</button>
+        </div>
       </BosDurum>
     );
   } else {
@@ -201,7 +206,7 @@ export function AkisIstemci({ firsatlar, profil, ilkSiralama, ilkTur }: { firsat
           <Search className="size-[18px] text-[var(--soluk)]" aria-hidden />
           <span className="sr-only">Ara</span>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search"
-            placeholder="Fırsat, kurum veya bölüm ara" className="h-full flex-1 bg-transparent text-[15px] outline-none placeholder:text-[var(--soluk)]" />
+            placeholder="Fırsat, kurum veya şehir ara" className="h-full flex-1 bg-transparent text-[15px] outline-none placeholder:text-[var(--soluk)]" />
         </label>
         <div className="flex gap-2">
           <div className="segment flex-1 md:w-64" role="tablist" aria-label="Görünüm">

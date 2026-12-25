@@ -43,9 +43,11 @@ export function yayinaHazirla(satirlar, { bugun, ozelStajGizle = false }) {
 }
 
 const adres = (u) => { try { const x = new URL(u); return x.hostname.replace(/^www\./, "") + x.pathname.replace(/\/$/, "") + x.search; } catch { return null; } };
-/** www'lu ve www'suz aynı sayfa + aynı başlık */
+const sonParca = (u) => adres(u)?.split("/").pop() ?? "";
+/** Aynı başlıklı ilan: www'lu ve www'suz sayfa ya da aynı okulun iki sitesindeki aynı adlı sayfa */
 function ayniAdres(a, b) {
-  return a.baslik.trim() === b.baslik.trim() && adres(a.detay_linki) === adres(b.detay_linki);
+  if (a.baslik.trim() !== b.baslik.trim()) return false;
+  return adres(a.detay_linki) === adres(b.detay_linki) || (a.kurum === b.kurum && sonParca(a.detay_linki).length > 25 && sonParca(a.detay_linki) === sonParca(b.detay_linki));
 }
 
 function sadelestir(s) {

@@ -3,21 +3,10 @@ import { useId, useMemo, useRef, useState } from "react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import { CheckIcon, ChevronDownIcon, SearchIcon } from "lucide-react";
 import { Label } from "@/components/ui/label";
+import { sadelestir } from "@/lib/arama";
 import { cn } from "@/lib/utils";
 
 type Secenek = { deger: string; etiket: string };
-
-// "Boğaziçi", "bogazici", "BOĞAZİÇİ" aynı sonucu versin: Türkçe küçük harf + aksanları at.
-export function sadelestir(s: string) {
-  return s
-    .toLocaleLowerCase("tr")
-    .replace(/ı/g, "i")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9 ]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 export function secenekFiltrele(secenekler: Secenek[], arama: string) {
   const kelimeler = sadelestir(arama).split(" ").filter(Boolean);

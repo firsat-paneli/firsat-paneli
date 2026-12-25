@@ -61,6 +61,8 @@ export function baslikDuzelt(baslik, aciklama) {
   // Tamamlanamıyorsa (bazı siteler tam 80 harfte keser) yarım kalan son sözcük atılır ("... Lisansüstü Programlara Öğrenc")
   const son = b.match(/^(.{40,})\s(\p{L}+)$/su);
   if (son && a.includes(son[1]) && (a.includes(`${b}...`) || (b.length === 80 && !kucuk(a).split(/[^\p{L}\d]+/u).includes(kucuk(son[2]))))) b = `${son[1]}…`;
+  // Uzun başlıkta önce kalıp sözler kısalır ki sondaki "Yabancı Uyruklu" gibi ayırt edici bilgi kesilmesin
+  if (b.length > EN_UZUN) b = b.replace(/(20\d{2}\s?[-–/]\s?20\d{2})\s+(?:Eğitim[\s-]*Öğretim|Akademik|Eğitim)\s+(?:Yılı\s+)?/iu, "$1 ").replace(/(?<=Bahar|Güz)\s+Yarıyılı/iu, "");
   if (b.length > EN_UZUN) {
     // Özet genellikle cümle sonundan ya da üniversite adından sonra başlar
     const yerler = [...[...b.matchAll(/[.!?](?=["”’]?\s)/g)].map((m) => m.index + 1), ...["Üniversitemiz", ...okullar].map((o) => b.indexOf(` ${o}`))];
@@ -113,13 +115,19 @@ function gunuGecti(baslik, bugun) {
   return fark > 0 && fark <= 60;
 }
 
+/** Başlıktaki öğretim yılı bitmiş mi? ("2025-2026 Güz Dönemi": 1 Eylül 2026'dan sonra eskidir) */
+function donemiGecti(baslik, bugun) {
+  const yillar = [...baslik.matchAll(/(20\d{2})\s?[-–/]\s?(20\d{2})(?!\d)/g)].map((m) => +m[2]);
+  return yillar.length > 0 && `${Math.max(...yillar)}-09-01` <= bugun;
+}
+
 /** Tek ilanı düzeltir. Öğrenciye açık bir fırsat değilse null döner. */
 export function kaliteDuzelt(s, bugun) {
   if (s.otomatik !== true) return s;
   const b = kucuk(s.baslik);
   if (GIZLE.some((d) => d.test(b))) return null;
   if (/(?:değerli|sayın) (?:akademisyen|öğretim (?:üye|eleman)|hocalar)/i.test((s.aciklama ?? "").slice(0, 120))) return null; // akademisyenlere yazılmış
-  if (!s.son_basvuru_tarihi && !(s.etkinlik_tarihi >= bugun) && gunuGecti(s.baslik, bugun)) return null;
+  if (!s.son_basvuru_tarihi && !(s.etkinlik_tarihi >= bugun) && (gunuGecti(s.baslik, bugun) || donemiGecti(s.baslik, bugun))) return null;
   const baslik = baslikDuzelt(s.baslik, s.aciklama);
   const y = { ...s, baslik, aciklama: aciklamaDuzelt(s.aciklama, s.baslik, baslik) };
   if (!s.yz_islendi && !/tubitak/.test(s.kaynak_id ?? "")) { // yapay zekânın verdiği tür başlık kuralından iyidir

@@ -53,6 +53,9 @@ export function seviyeKurali(f: Firsat): SeviyeKurali {
   // Lisans öğrencisi bu programlara ancak son sınıfta başvurabilir
   if (f.seviyeler?.length) return { seviyeler: f.seviyeler, sonSinifLisans: diplomaGerekir && f.seviyeler.includes("lisans"), ortuk: false };
   if (/doktora/.test(ad) && !/yüksek lisans|lisansüstü|bütünleşik|lisansa dayalı/.test(ad)) return { seviyeler: ["yukseklisans", "doktora"], sonSinifLisans: false, ortuk: true };
+  // Lisans öğrencisi destekleri ve lisans yatay geçişi mezunlara açık değildir
+  if (/2205|2209/.test(ad)) return { seviyeler: /2205/.test(ad) ? ["lisans"] : ["onlisans", "lisans"], sonSinifLisans: false, ortuk: true };
+  if (!diplomaGerekir && /yatay geçiş|yan ?dal|çift ?ana ?dal/.test(ad)) return { seviyeler: ["onlisans", "lisans"], sonSinifLisans: false, ortuk: true };
   if (f.tur === "kadro") return { seviyeler: LISANSUSTU, sonSinifLisans: false, ortuk: true };
   if (diplomaGerekir) return { seviyeler: ["lisans", ...LISANSUSTU], sonSinifLisans: true, ortuk: true };
   return null;

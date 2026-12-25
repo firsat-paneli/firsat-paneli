@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { aramayaUyar } from "./arama";
 import { coz, type YerelKayit } from "./depo";
 import { firsatTamamla } from "./firsat";
 import { hatirlatmaPlani, numara } from "./hatirlatmaPlani";
@@ -70,4 +71,16 @@ test("yüz yüze yerel etkinlik yalnızca o şehirdeki öğrenciye uygundur", ()
   assert.equal(sanaUygunMu(kurs, p("Selçuk Üniversitesi")), false);
   const banu = f({ son_basvuru_tarihi: null, tur: "etkinlik", baslik: "Kariyer Semineri", kurum: "BANÜ Duyurular" });
   assert.equal(sanaUygunMu(banu, p("BAÜN")), true); // Bandırma Balıkesir'in ilçesi
+});
+test("arama Türkçe harf, büyük harf ve sözcük sırası istemez", () => {
+  const i = f({ baslik: "Yazılım Mühendisliği Stajı", tur: "staj", sehir: "İzmir", kurum: "TÜBİTAK", aciklama: "Başvurular açıldı" });
+  for (const q of ["yazilim", "YAZILIM", "TUBITAK", "tübitak staj", "izmir staj", " ", "stajı izmir"]) assert.equal(aramayaUyar(i, q), true, q);
+  for (const q of ["ankara", "staj ankara", "zilim"]) assert.equal(aramayaUyar(i, q), false, q);
+  assert.equal(aramayaUyar(f({ baslik: "Çiftanadal/Yandal Başvuruları" }), "çift anadal"), true);
+});
+test("lisans destekleri ve lisans yatay geçişi mezuna önerilmez", () => {
+  const p = (ogrenim_durumu: string) => ({ universite: "Ege Üniversitesi", ogrenim_durumu, ilgi_alanlari: [], sinif: 2 }) as unknown as Profil;
+  const i = (baslik: string) => f({ son_basvuru_tarihi: null, baslik });
+  assert.deepEqual(["onlisans", "lisans", "mezun"].map((x) => sanaUygunMu(i("2209-A Araştırma Projeleri"), p(x))), [true, true, false]);
+  assert.deepEqual(["lisans", "yukseklisans"].map((x) => sanaUygunMu(i("Bahar Dönemi Yatay Geçiş Başvuruları"), p(x))), [true, false]);
 });

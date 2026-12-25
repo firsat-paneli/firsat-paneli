@@ -38,14 +38,14 @@ export function KayitListesi({ kayitlar }: { kayitlar: KayitliFirsat[] }) {
       {[...kayitlar].sort(sirala).map((k) => {
         const gecti = suresiGectiMi(k.firsatlar);
         return (
-          <li key={k.firsat_id} className={cn("flex items-start gap-3 px-4 py-3.5", gecti && "opacity-55")}>
+          <li key={k.firsat_id} className={cn("flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-start sm:gap-3", gecti && "opacity-55")}>
             <div className="min-w-0 flex-1">
               <TurEtiketi tur={k.firsatlar.tur} />
               <Link href={ilanYolu(k.firsat_id)} className="my-1 block leading-snug font-semibold hover:text-[var(--vurgu)]">{k.firsatlar.baslik}</Link>
               {gecti ? <span className="kalan kalan-normal">Süresi geçti</span> : <KartTarihRozeti firsat={k.firsatlar} />}
               <NotAlani kayit={k} />
             </div>
-            <div className="flex shrink-0 flex-col items-end gap-1.5">
+            <div className="flex shrink-0 flex-col gap-1.5 sm:items-end">
             <Select defaultValue={k.durum} onValueChange={(v) => durumDegistir(k, v as KayitDurumu)}>
               <SelectTrigger aria-label={`Başvuru durumu: ${k.firsatlar.baslik}`} className="h-9 w-[150px] shrink-0 rounded-full border-white/80 bg-white/70 text-[13px] font-medium">
                 <SelectValue />
