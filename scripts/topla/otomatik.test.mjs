@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { baglantiOrnekleri, ilanDeseni, listeSayfasiBul, otomatikKaynak, serbestDesen, universiteListesi } from "./otomatik.mjs";
+import { baglantiOrnekleri, birimSiteleri, ilanDeseni, listeSayfasiBul, otomatikKaynak, serbestDesen, universiteListesi } from "./otomatik.mjs";
 import { genelListe } from "./genel.mjs";
 
 test("üniversite listesi: tekrar yok, alanlar geçerli", () => {
@@ -77,4 +77,14 @@ test("serbest desen: aynı alandaki içerik sayfası uyar; dosya, ana sayfa ve b
 });
 test("bağlantı örnekleri kısa menü adlarını atlar", () => {
   assert.deepEqual(baglantiOrnekleri('<a href="/a">Menü</a><a href="/b">Burs başvuruları başladı 2027</a>', "https://x.edu.tr/"), ["Burs başvuruları başladı 2027 → https://x.edu.tr/b"]);
+});
+
+test("birim siteleri ana sayfadan bulunur, haber başlığı birim sanılmaz", () => {
+  const html = `<a href="https://erasmus.ege.edu.tr/">Erasmus Koordinatörlüğü</a><a href="/duyuru/erasmus-1">Erasmus başvuruları başladı</a>
+    <a href="/tr/enstituler">Enstitüler</a><a href="https://lee.ege.edu.tr">Lisansüstü Eğitim Enstitüsü</a><a href="https://kariyer.baska.edu.tr">Kariyer Merkezi</a>`;
+  const b = Object.fromEntries(birimSiteleri(html, "https://www.ege.edu.tr/", "ege.edu.tr").map((x) => [x.tur, x]));
+  assert.deepEqual(b.erasmus, { tur: "erasmus", adresler: ["https://erasmus.ege.edu.tr/"], tahmin: false });
+  assert.deepEqual(b.enstitu.adresler, ["https://lee.ege.edu.tr/"]);
+  assert.equal(b.kariyer.tahmin, true);
+  assert.deepEqual(b.ogrenci.adresler, ["https://oidb.ege.edu.tr/", "https://ogrenciisleri.ege.edu.tr/"]);
 });

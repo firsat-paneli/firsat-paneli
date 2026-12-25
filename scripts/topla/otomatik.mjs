@@ -55,7 +55,7 @@ export function baglantiOrnekleri(html, tabanUrl, adet = 12) {
 }
 
 /** Otomatik kaynaklarda (kimsenin elle ayarlamadığı) yalnızca başlığında açık bir fırsat işareti olan duyurular alınır. */
-export const OTO_FIRSAT = /başvuru|burs|staj|erasmus|mevlana|farabi|hackathon|hackaton|ideathon|datathon|yarışma|kariyer|fuar|kurs|bootcamp|sertifika|tübitak|teknofest|ünides|iş ilanı|uzmanlık programı|zirve|konferans|kongre|seminer|söyleşi|panel|atölye|çağrı|lisansüstü|yüksek lisans|doktora|araştırma görevlisi|öğrenci alım|değişim program|gençlik program|teknoloji|girişim/i;
+export const OTO_FIRSAT = /başvuru|burs|staj|erasmus|mevlana|farabi|hackathon|hackaton|ideathon|datathon|yarışma|kariyer|fuar|kurs|bootcamp|sertifika|tübitak|teknofest|ünides|iş ilanı|uzmanlık programı|zirve|konferans|kongre|seminer|söyleşi|panel|atölye|çağrı|lisansüstü|yüksek lisans|doktora|araştırma görevlisi|öğrenci alım|değişim program|hareketlili|yatay geçiş|kısmi zamanlı|iş ?kur gençlik|gençlik program|teknoloji|girişim/i;
 export const OTO_ALAKASIZ = /sınav (programı|takvimi|salon|yerleri|tarihleri)|final|bütünleme|ara sınav|vize|mazeret|ders (programı|kayıt)|kayıt yenileme|lojman|parola|şifre|çalışma saatleri|müsabaka|maç|anket|af kanunu|tez (teslim|savunma)|yatay geçiş sonuç|kesin kayıt|kayıt hakkı kazanan|danışman|yemekhane|menü|ulaşım|servis|kapanış|tatil|bakım|kesinti|seçim|başarıyla tamamlandı|ziyaret|tebrik|akademik teşvik|personel|öğretim (üyesi|elemanı|görevlisi)|kamu konut|tahsisli konut|azami (öğrenim )?süre|madalya|ödül (al|kazan|tören)|ödülle (dön|ayrıl)|sahiplerini buldu|sonu[çc](u|lar|ları)\b|ön değerlendirme|(gerçekleştirildi|düzenlendi|tamamla(n)?dı|ele alındı|buluştu(rdu)?|imzalandı|anıldı|kutlandı|konuşuldu|tanıtıldı)$/iu;
 
 const LISTE_METNI = /^(tüm|bütün)?\s*duyurular(ı| arşivi)?$|^tüm duyurular|^duyuru arşivi$|^tümünü gör|^daha fazla duyuru|^all announcements$/i;
@@ -83,6 +83,42 @@ export function listeSayfasiBul(html, tabanUrl, alan) {
   // En yüksek puan; eşitse ana alan adındaki (alt birim olmayan) sayfa
   adaylar.sort((x, y) => y.puan - x.puan || x.alt - y.alt);
   return adaylar[0]?.puan >= 2 ? adaylar[0].adres : null;
+}
+
+// Öğrenciye yönelik ilanların asıl yayımlandığı birimler. alt: ana sayfada bağlantı yoksa denenecek yaygın alt alan adları.
+const BIRIMLER = [
+  { tur: "enstitu", desen: /lisansüstü eğitim|(fen|sosyal|sağlık) bilimleri enstitüsü|^enstitü(ler)?$/, alt: ["lee", "enstitu", "fbe", "sbe"] },
+  { tur: "erasmus", desen: /erasmus|uluslararası (ilişkiler|ofis)|dış ilişkiler|değişim programları/, alt: ["erasmus", "international", "uluslararasi"] },
+  { tur: "kariyer", desen: /kariyer/, alt: ["kariyer"] },
+  { tur: "ogrenci", desen: /öğrenci işleri/, alt: ["oidb", "ogrenciisleri"] },
+];
+
+/**
+ * Ana sayfadaki enstitü, Erasmus, kariyer ve öğrenci işleri sitelerinin adresleri; her türden en uygun biri.
+ * Döner: [{ tur, adresler }]. Bağlantısı bulunamayan birimde denenecek olası adresler listelenir (tahmin: true).
+ */
+export function birimSiteleri(html, tabanUrl, alan) {
+  const $ = cheerio.load(html);
+  const ayni = new RegExp(`^https?:\\/\\/([a-z0-9-]+\\.)*${kacis(alan)}(\\/|$)`, "i");
+  const ana = new URL(tabanUrl).hostname.replace(/^www\./, "");
+  const bulunan = new Map();
+  $("a[href]").each((_, a) => {
+    let u;
+    try { u = new URL($(a).attr("href"), tabanUrl); } catch { return; }
+    u.hash = "";
+    const metin = temiz($(a).text() || $(a).attr("title")).toLocaleLowerCase("tr");
+    // Uzun ya da başvuru/sonuç anlatan metin birim adı değil, haber başlığıdır
+    if (!ayni.test(u.toString()) || metin.length > 60 || /başvur|sonuç|ilan|\.(pdf|docx?)$|takvim|yönerge|form/.test(`${metin} ${u.pathname}`)) return;
+    const altSite = u.hostname.replace(/^www\./, "") !== ana;
+    if (!altSite && u.pathname.length < 2) return;
+    const birim = BIRIMLER.find((b) => b.desen.test(metin));
+    if (!birim) return;
+    const puan = (altSite ? 4 : 0) + (u.pathname.length < 5 ? 2 : 0) - metin.length / 60;
+    if (!(bulunan.get(birim.tur)?.puan >= puan)) bulunan.set(birim.tur, { puan, adres: u.toString() });
+  });
+  return BIRIMLER.map((b) => (bulunan.has(b.tur)
+    ? { tur: b.tur, adresler: [bulunan.get(b.tur).adres], tahmin: false }
+    : { tur: b.tur, adresler: b.alt.map((x) => `https://${x}.${alan}/`), tahmin: true }));
 }
 
 /** Listesi bulunan üniversite için genel ayrıştırıcıya verilecek kaynak tanımı. */

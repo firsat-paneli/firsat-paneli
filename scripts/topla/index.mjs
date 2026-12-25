@@ -2,16 +2,17 @@
 //   node index.mjs           -> topla ve yaz (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY gerekir)
 //   node index.mjs --kuru    -> topla, yazmadan sonuçları göster (anahtar gerekmez)
 //   --sabit                  -> yalnızca elle tanımlı kaynaklar (src/lib/universiteler.json'daki otomatik üniversiteler atlanır)
-//   TOPLA_PARALEL=8          -> aynı anda kaç kaynak taransın
+//   TOPLA_PARALEL=12         -> aynı anda kaç kaynak taransın
 //   --cikti x.json        -> kuru çalışmada sonuçları ekrana değil dosyaya yaz
 //   --sinir 8                -> her kaynaktan en fazla kaç duyuru incelensin (varsayılan 12)
+import { lookup } from "node:dns/promises";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { EN_ESKI_GUN, KAYNAKLAR } from "./kaynaklar.mjs";
 import { DOGRULAMA, detayAyristir, listeAyristir, sayfaGetir, tarayiciylaGetir } from "./banu.mjs";
 import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, birimAdiMi, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
-import { OTO_ALAKASIZ, OTO_FIRSAT, baglantiOrnekleri, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
+import { OTO_ALAKASIZ, OTO_FIRSAT, baglantiOrnekleri, birimSiteleri, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
 import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, turkiyeMi } from "./kural.mjs";
 import { devamdanTarih } from "./belge.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
@@ -22,7 +23,8 @@ const arg = process.argv.slice(2);
 const KURU = arg.includes("--kuru") || process.env.TOPLA_KURU === "1";
 const SINIR = Number(arg[arg.indexOf("--sinir") + 1]) || 12;
 const SADECE_SABIT = arg.includes("--sabit") || process.env.TOPLA_SABIT === "1"; // otomatik üniversiteleri atla
-const PARALEL = Number(process.env.TOPLA_PARALEL) || 8;
+const PARALEL = Number(process.env.TOPLA_PARALEL) || 12;
+const BIRIM_SINIRI = 5; // enstitü, Erasmus, kariyer ve öğrenci işleri sitelerinin her birinde açılacak en çok ilan
 // Elle tanımlı kaynakları olan üniversitelerin alan adları (otomatik taramaya tekrar girmesin)
 const ELLE_ALANLAR = new Set(["bandirma.edu.tr", "mcbu.edu.tr", "balikesir.edu.tr", "uludag.edu.tr"]);
 const AYRINTI = arg.includes("--ayrinti") || process.env.TOPLA_AYRINTI === "1";
@@ -32,6 +34,28 @@ const gunFarki = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86_400_0
 const normal = (s) => s.toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9]/g, "");
 
 /** Üniversite ana sayfası: https://www. olmazsa www'siz, o da olmazsa http denenir. */
+/** Bir birimin (enstitü, Erasmus…) sitesindeki ilan bağlantıları. Site açılmazsa boş döner. */
+async function birimListesi(birim, kaynak) {
+  for (const adres of birim.adresler) {
+    try {
+      if (birim.tahmin) await lookup(new URL(adres).hostname); // olmayan alt alan adına istek gönderilmez
+      const html = await sayfaGetir(adres, { deneme: 0, sure: 10_000 });
+      if (DOGRULAMA.test(html)) continue;
+      const listeUrl = listeSayfasiBul(html, adres, kaynak.alan);
+      // Birimin kendi sitesinden üniversitenin genel duyurularına giden bağlantı birimin listesi değildir
+      const kendi = listeUrl && new URL(listeUrl).hostname === new URL(adres).hostname && listeUrl !== adres;
+      const listeHtml = kendi ? await sayfaGetir(listeUrl, { deneme: 0, sure: 10_000 }).catch(() => null) : null;
+      const topla = (desen) => [...(listeHtml ? genelListe(listeHtml, listeUrl, desen) : []), ...genelListe(html, adres, desen)]
+        .filter((o, i, l) => l.findIndex((x) => x.url === o.url) === i);
+      let ogeler = topla(kaynak.desen);
+      if (ogeler.length < 2) ogeler = topla(kaynak.genisDesen);
+      if (ogeler.length < 2) ogeler = topla(kaynak.serbestDesen).filter((o) => o.baslik.length >= 25);
+      if (ogeler.length) return { adres: kendi ? listeUrl : adres, ogeler };
+    } catch { /* bu adres yok ya da açılmıyor: sıradaki denenir */ }
+  }
+  return { adres: null, ogeler: [] };
+}
+
 async function anaSayfaGetir(ana) {
   const u = new URL(ana);
   const alan = u.hostname.replace(/^www\./, "");
@@ -64,7 +88,7 @@ function satirYap(kaynak, d, k, yz) {
     yer: sec("yer"),
     sehir: sec("sehir"),
     online: sec("online"),
-    universite: yz?.universite ?? (kaynak.universite && (kaynak.okulaOzel || (kaynak.erasmusOkulaOzel && turSec(kaynak, yz?.tur ?? k.tur) === "erasmus")) ? kaynak.universite : "tumu"),
+    universite: yz?.universite ?? (kaynak.universite && (kaynak.okulaOzel || (kaynak.erasmusOkulaOzel && (d.birim === "erasmus" || turSec(kaynak, yz?.tur ?? k.tur) === "erasmus"))) ? kaynak.universite : "tumu"),
     uygun_bolumler: yz?.uygun_bolumler ?? [],
     uygun_siniflar: yz?.uygun_siniflar ?? [],
     dil_sarti_dil: yz?.dil_sarti_dil ?? null,
@@ -108,6 +132,9 @@ async function main() {
   /** Bir kaynağı tarar. Çıktı kaynak bitince toplu yazılır (kaynaklar paralel işlendiği için karışmasın). */
   async function kaynakIsle(kaynak, ikinci = false) {
     const cikti = [];
+    // "Lisansüstü Öğrenci Alım İlanı" başlığını onlarca üniversite kullanır: aynı başlık yalnızca aynı kaynakta tekrardır,
+    // farklı kurumların gerçekten aynı ilanını tekrarlariAyikla birleştirir
+    const baslikAnahtari = (b) => `${kaynak.id}|${normal(b)}`;
     const yaz = (s) => cikti.push(s);
     const ele = (neden, baslik) => { if (AYRINTI) yaz(`  - ${neden}: ${baslik}`); };
     let tarayici = false; // içeriği tarayıcıda çizilen site: sayfalar Chrome ile okunur
@@ -156,6 +183,12 @@ async function main() {
         // Adresinden anlaşılmıyorsa: duyuru sayfasındaki uzun başlıklı bağlantılar (menü bağlantıları kısadır)
         if (liste.length < 2) liste = topla(kaynak.serbestDesen).filter((o) => o.baslik.length >= 25);
         if (AYRINTI && liste.length < 2) yaz(`  · bağlantı örnekleri: ${baglantiOrnekleri(listeHtml ?? html, listeUrl ?? url).join(" ¦ ") || `yok (${html.length} harf: ${html.replace(/\s+/g, " ").slice(0, 500)})`}`);
+        for (const b of birimSiteleri(html, url, kaynak.alan)) {
+          const { adres, ogeler } = await birimListesi(b, kaynak);
+          const yeni = ogeler.filter((o) => !liste.some((x) => x.url === o.url));
+          liste.push(...yeni.map((o) => ({ ...o, birim: b.tur })));
+          if (AYRINTI && adres) yaz(`  · ${b.tur}: ${adres} · ${yeni.length} ilan bağlantısı`);
+        }
         if (AYRINTI) yaz(`  · liste: ${listeUrl ?? "(bulunamadı, ana sayfa)"} · ${liste.length} ilan bağlantısı`);
       } else {
         liste = kaynak.tip === "genel"
@@ -174,18 +207,20 @@ async function main() {
     // Numaralı adreslerde (…-101448) büyük numara daha yeni ilandır: önce onlara bakılır
     if (kaynak.siralama === "numara") liste.sort((x, y) => Number(/-(\d+)\/?$/.exec(y.url)?.[1] ?? 0) - Number(/-(\d+)\/?$/.exec(x.url)?.[1] ?? 0));
     // Sınır yalnızca açılan ilan sayfalarını sayar: menü bağlantıları ve ilgisiz başlıklar yer kaplamaz
-    let incelenen = 0, sayfaHatasi = 0;
+    const incelenen = {}; // ana sayfa ve her birim için ayrı sayılır
+    let sayfaHatasi = 0;
     for (const oge of liste) {
-      if (incelenen >= (kaynak.sinir ?? SINIR)) break;
+      const grup = oge.birim ?? "ana";
+      if ((incelenen[grup] ?? 0) >= (oge.birim ? BIRIM_SINIRI : kaynak.sinir ?? SINIR)) continue;
       if (adresler.has(oge.url)) { ele("tekrar (adres)", oge.baslik); continue; }
       if (oge.kapandi) { ele("başvurular kapandı", oge.baslik); continue; }
       if (oge.yayin && gunFarki(bugun, oge.yayin) > EN_ESKI_GUN) { ele("eski", oge.baslik); continue; }
-      if (basliklar.has(normal(oge.baslik))) { ele("tekrar", oge.baslik); continue; }
+      if (basliklar.has(baslikAnahtari(oge.baslik))) { ele("tekrar", oge.baslik); continue; }
       if (GENEL_BASLIK.test(oge.baslik.trim())) { ele("liste sayfası başlığı", oge.baslik); continue; }
       if (ALAKASIZ_BASLIK.test(oge.baslik.toLocaleLowerCase("tr"))) { ele("ilgisiz (başlık)", oge.baslik); continue; }
       if (kaynak.kartSart && !kaynak.kartSart.test(`${oge.baslik} ${oge.ozet}`)) { ele("başvuruya açık değil (kart)", oge.baslik); continue; }
       if ((kaynak.otomatik || kaynak.baslikSuz) && (oge.baslik.length < 12 || OTO_ALAKASIZ.test(oge.baslik) || !OTO_FIRSAT.test(oge.baslik))) { ele("fırsat değil (başlık)", oge.baslik); continue; }
-      incelenen++;
+      incelenen[grup] = (incelenen[grup] ?? 0) + 1;
       let d;
       try {
         if (kaynak.tip === "genel") {
@@ -245,7 +280,7 @@ async function main() {
       if (kaynak.otomatik && /\s[|–]\s/.test(satir.baslik)) { ele("başlık yerine site adı geldi", satir.baslik); continue; }
       if (GENEL_BASLIK.test(satir.baslik.trim())) { ele("liste sayfası başlığı", satir.baslik); continue; }
       if (!guncelMi(satir, d.yayin, kaynak)) { ele(`güncel değil (son ${satir.son_basvuru_tarihi ?? "-"}, gün ${satir.etkinlik_tarihi ?? "-"}, yayın ${d.yayin})`, d.baslik); continue; }
-      basliklar.add(normal(oge.baslik));
+      basliklar.add(baslikAnahtari(oge.baslik));
       adresler.add(oge.url);
       satirlar.push(satir);
       alinan++;
