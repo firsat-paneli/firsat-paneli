@@ -140,6 +140,10 @@ export function kaliteDuzelt(s, bugun) {
   const b = kucuk(s.baslik);
   if (GIZLE.some((d) => d.test(b))) return null;
   if (/(?:değerli|sayın) (?:akademisyen|öğretim (?:üye|eleman)|hocalar)/i.test((s.aciklama ?? "").slice(0, 120))) return null; // akademisyenlere yazılmış
+  const metin = kucuk(s.aciklama).slice(0, 500);
+  if (/öğrenci (?:alımı|kabulü) yapılmayacak/.test(metin)) return null;
+  // Olup bitmiş programın haberi: başlık belli etmese de metin geçmiş zamanla anlatır
+  if (!s.son_basvuru_tarihi && !(s.etkinlik_tarihi >= bugun) && !BASVURUYA_CAGRI.test(b) && /(?:ele alındı|gerçekleştirildi|düzenlendi|ilgi gösterdiği programda)(?!\p{L})/u.test(metin)) return null;
   if (!s.son_basvuru_tarihi && !(s.etkinlik_tarihi >= bugun) && (gunuGecti(s.baslik, bugun) || donemiGecti(s.baslik, bugun))) return null;
   const baslik = baslikDuzelt(s.baslik, s.aciklama);
   if (/(?<!\p{L})(?:ile|ve|olarak)$/u.test(baslik)) return null; // cümlenin yarısı: ne olduğu anlaşılmıyor

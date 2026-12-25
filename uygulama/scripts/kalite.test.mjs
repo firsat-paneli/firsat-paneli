@@ -100,3 +100,10 @@ test("proje numarası başlıktan ayıklanır, staj hareketliliği Erasmus sayı
   assert.equal(d("2025-1-Tr01-ka131-hed-000306179 numaralı projeden ERASMUS+ kısa dönem doktora staj hareketliliği ilanı").baslik, "ERASMUS+ kısa dönem doktora staj hareketliliği ilanı");
   assert.equal(d("Ulusal Staj Programı 2027").tur, "staj");
 });
+
+test("alım yapılmayacağını bildiren duyuru ve bitmiş programın haberi gizlenir", () => {
+  const d = (baslik, aciklama) => kaliteDuzelt({ baslik, aciklama, kurum: "X", tur: "duyuru", otomatik: true, universite: "tumu" }, "2026-12-26");
+  assert.equal(d("Bahar yarıyılı yatay geçiş hakkında duyuru", "Ek Madde-1 kapsamında yatay geçiş yoluyla öğrenci alımı yapılmayacaktır."), null);
+  assert.equal(d("Mekansal Kullanım ve Giresun Kenti", "Öğrencilerin ilgi gösterdiği programda kentin gelişim süreci ele alındı."), null);
+  assert.ok(d("Kariyer Günleri", "Program 14 Ocak'ta kampüste düzenlenecektir."));
+});

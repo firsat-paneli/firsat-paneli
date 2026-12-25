@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { basvuruLinkiBul, ilgiliMi, kuralIleAyristir, tarihleriBul, tarihleriSinifla, turBul, yaklasanDonem, etkinlikGunuBul, yalnizPersonel, etkinlikGunuGercekMi } from "./kural.mjs";
+import { basvuruLinkiBul, ilgiliMi, kuralIleAyristir, tarihleriBul, konumBul, tarihleriSinifla, turBul, yaklasanDonem, etkinlikGunuBul, yalnizPersonel, etkinlikGunuGercekMi } from "./kural.mjs";
 
 test("son başvuru: 'tarihine kadar'", () => {
   const r = kuralIleAyristir({ baslik: "ÜNİDES 8. Dönem Başvuruları Başladı", yayin: "2026-12-18",
@@ -217,4 +217,21 @@ test("ilanın yayın günü etkinlik günü sanılmaz", () => {
   assert.equal(etkinlikGunuGercekMi("Proje Pazarı", "2027-01-10", "2026-12-22"), true);
   assert.equal(yaklasanDonem("2026-2027 Akademik Yılı Bahar Dönemi Erasmus+ KA131 Programı Öğrenci Staj Hareketliliği Ek İlanı", "2026-12-25"), true);
   assert.equal(yaklasanDonem("2026-2027 Bahar Dönemi Yüksek Lisans Programları Mülakat Tarihleri", "2026-12-25"), false);
+});
+
+test("kısa yazılmış aralıklar okunur", () => {
+  const s = (m) => { const r = tarihleriSinifla(m, "2026-12-24"); return [r.basvuru_baslangic_tarihi, r.son_basvuru_tarihi]; };
+  assert.deepEqual(s("Başvuru: 04-15.01.2027"), ["2027-01-04", "2027-01-15"]);
+  assert.deepEqual(s("Başvuru Tarihleri: 28.12-08.01.2027"), ["2026-12-28", "2027-01-08"]);
+  assert.deepEqual(s("Başvurular 4 Ocak'tan 15 Ocak 2027'ye kadar yapılabilir."), ["2027-01-04", "2027-01-15"]);
+});
+
+test("başvurusu çevrim içi olan program çevrim içi sayılmaz", () => {
+  const o = (baslik, metin, tur) => konumBul(metin, null, { baslik, tur }).online;
+  assert.notEqual(o("Lisansüstü Öğrenci Alım İlanı", "Online Başvuru İçin Tıklayınız", "yukseklisans"), true);
+  assert.notEqual(o("Stajyer Öğrenci Talebi", "Uzaktan çalışma yoktur", "staj"), true);
+  assert.notEqual(o("Fotoğraf Yarışması", "Başvurular çevrim içi olarak yapılacaktır.", "yarisma"), true);
+  assert.equal(o("Kariyer Zirvesi", "Etkinlik Zoom üzerinden gerçekleştirilecek", "etkinlik"), true);
+  assert.equal(o("Uzaktan Öğretim Tezsiz Yüksek Lisans Başvuruları", "", "yukseklisans"), true);
+  assert.equal(o("İstatistik Kursu", "Kurs çevrim içi yapılacaktır.", "duyuru"), true);
 });

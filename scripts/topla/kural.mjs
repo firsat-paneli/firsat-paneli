@@ -52,8 +52,16 @@ export function tarihleriBul(metin, yayin, yayinKesin = true) {
   }
   const araliktaMi = (i) => bulunan.some((b) => b.bitis && i >= b.konum - 1 && i < b.bitis);
 
-  // 28 Ekim - 1 Kasım 2026
-  for (const m of t.matchAll(new RegExp(`(\\d{1,2})\\s+(${AY_DESEN})\\s*[-–]\\s*(\\d{1,2})\\s+(${AY_DESEN})\\s+(\\d{4})`, "g"))) {
+  // 04-15.01.2027 / 28.12-08.01.2027
+  for (const m of t.matchAll(/(?<![\d.:/])(\d{1,2})(?:[./](\d{1,2}))?\s*[-–]\s*(\d{1,2})[./](\d{1,2})[./](\d{4})/g)) {
+    if (araliktaMi(m.index)) continue;
+    const ay = m[2] ?? m[4], bas = isoYap(m[1], ay, +ay > +m[4] ? m[5] - 1 : m[5]), son = isoYap(m[3], m[4], m[5]);
+    if (!bas || !son || bas >= son) continue;
+    bulunan.push({ iso: bas, konum: m.index, bitis: m.index + m[0].length, aralikBasi: true }, { iso: son, konum: m.index + 1, bitis: m.index + m[0].length, aralikSonu: true });
+  }
+
+  // 28 Ekim - 1 Kasım 2026, "4 Ocak'tan 15 Ocak 2027'ye kadar"
+  for (const m of t.matchAll(new RegExp(`(\\d{1,2})\\s+(${AY_DESEN})(?:\\s*[-–]\\s*|['’]?[dt][ae]n\\s+(?:itibaren\\s+)?)(\\d{1,2})\\s+(${AY_DESEN})\\s+(\\d{4})`, "g"))) {
     const a1 = AYLAR.indexOf(m[2]) + 1, a2 = AYLAR.indexOf(m[4]) + 1;
     const y2 = Number(m[5]), y1 = a1 > a2 ? y2 - 1 : y2;
     bulunan.push({ iso: isoYap(m[1], a1, y1), konum: m.index, bitis: m.index + m[0].length, aralikBasi: true }, { iso: isoYap(m[3], a2, y2), konum: m.index + 1, bitis: m.index + m[0].length, aralikSonu: true });
@@ -209,9 +217,15 @@ export function turBul(baslik, metin, kaynakId) {
 const SEHIRLER = ["İstanbul", "Ankara", "İzmir", "Bursa", "Manisa", "Balıkesir", "Bandırma", "Antalya", "Eskişehir", "Kocaeli", "Konya", "Kayseri", "Trabzon", "Samsun", "Gaziantep"];
 
 /** Konum: online mı, hangi şehir? kaynakSehir: üniversitenin şehri (kampüs/salon geçiyorsa o şehir sayılır). */
-export function konumBul(metin, kaynakSehir = "Bandırma") {
-  const t = kucuk(metin);
-  if (/(online|çevrim ?içi|uzaktan|zoom|teams|youtube canlı|webinar)/.test(t) && !/yüz yüze/.test(t)) return { online: true, sehir: null };
+export function konumBul(metin, kaynakSehir = "Bandırma", { baslik = "", tur = null } = {}) {
+  const t = kucuk(metin), b = kucuk(baslik);
+  // Başvurunun, mülakatın ya da evrakın çevrim içi olması programı çevrim içi yapmaz: "Online başvuru için tıklayınız"
+  const icerik = t.replace(/(?:online|on-line|çevrim ?içi|uzaktan)(?:\s+[^\s.]+){0,4}?\s+(?:başvur|ön ?başvur|kayıt|ön ?kayıt|ödeme|form|sistem|mülakat|sınav|işlem|teslim|yükle|platform|adres)\S*/g, " ")
+    .replace(/(?:başvur|kayıt|müracaat|mülakat|sınav|evrak|belge)\S*(?:[ \t]+[^\s.]+){0,12}?[ \t]+(?:online|on-line|çevrim ?içi|uzaktan)/g, " ");
+  const UZAK = /(?:online|çevrim ?içi|uzaktan|webinar)/;
+  // Yüksek lisans, staj, burs ve değişimde yalnızca başlığa güvenilir; metindeki tek sözcük yanıltır
+  const metneBakilir = tur === null || ["etkinlik", "hackathon", "yarisma", "duyuru"].includes(tur);
+  if (!/yüz yüze/.test(t) && ((UZAK.test(b) && !/(?:online|çevrim ?içi)\s+(?:ön ?)?(?:başvuru|kayıt)/.test(b)) || (metneBakilir && (UZAK.test(icerik) || /zoom|microsoft teams|youtube canlı/.test(icerik))))) return { online: true, sehir: null };
   if (kaynakSehir && new RegExp(`(${kucuk(kaynakSehir)}|yerleşke|kampüs|salonu|amfi|fakültemiz|yüksekokulumuz|merkezimiz)`).test(t)) return { online: false, sehir: kaynakSehir };
   const sehir = SEHIRLER.find((s) => t.includes(kucuk(s)));
   return sehir ? { online: false, sehir } : { online: null, sehir: null };
@@ -254,7 +268,7 @@ export function etkinlikGunuGercekMi(baslik, gun, yayin) {
   return ETKINLIK_BASLIGI.test(kucuk(baslik)) && !/başvuru|alım|ilan/.test(kucuk(baslik));
 }
 
-const ETKINLIK_BASLIGI = /kongre|konferans|sempozyum|buluşma|söyleşi|panel(?!i? üye)|seminer|zirve|fuar|\bgünü|paylaşım|kurs|kamp|atölye|gezi|kariyer|fırsatları/;
+const ETKINLIK_BASLIGI = /kongre|konferans|sempozyum|buluşma|söyleşi|panel(?!i? üye)|seminer|zirve|fuar|toplantı|\bgünü|paylaşım|kurs|kamp|atölye|gezi|kariyer|fırsatları/;
 /** Etkinlik başlıklı ilanda takvim kutusundaki gün: "Tarih: 25 Aralık 2026", "Etkinlik Bilgisi: Başlangıç: 16 Nisan 2027 Cuma 12:00". */
 export function etkinlikGunuBul(baslik, metin, yayin, yayinKesin) {
   if (!ETKINLIK_BASLIGI.test(kucuk(baslik)) || /başvuru/.test(kucuk(baslik))) return null;
@@ -271,9 +285,10 @@ export function etkinlikGunuBul(baslik, metin, yayin, yayinKesin) {
 export function kuralIleAyristir({ baslik, metin, yayin, yayinKesin = true, baglantilar = [], kaynakId, sehir }) {
   const tarihler = tarihleriSinifla(`${baslik}. ${metin}`, yayin, yayinKesin);
   if (!tarihler.son_basvuru_tarihi && !tarihler.etkinlik_tarihi) tarihler.etkinlik_tarihi = etkinlikGunuBul(baslik, metin, yayin, yayinKesin);
-  const konum = konumBul(metin, sehir === undefined ? "Bandırma" : sehir);
+  const tur = turBul(baslik, metin, kaynakId);
+  const konum = konumBul(metin, sehir === undefined ? "Bandırma" : sehir, { baslik, tur });
   return {
-    tur: turBul(baslik, metin, kaynakId),
+    tur,
     ...tarihler,
     ...konum,
     yer: yerBul(metin),

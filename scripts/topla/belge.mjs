@@ -13,7 +13,7 @@ const EN_UZUN = 30_000; // harf: son başvuru tarihi ilanın ilk sayfalarındad�
 
 const ISTENEN = /ilan|duyuru|başvur|basvur|takvim|şartname|sartname|afiş|afis|doküman|dokuman|döküman|detay|ayrıntı|ayrinti|tıkla|tikla|indir|metni|çağrı|cagri|call|announcement/i;
 const ISTENMEYEN = /form(?!asyon)|dilekçe|dilekce|yönerge|yonerge|yönetmelik|yonetmelik|kılavuz|kilavuz|klavuz|kvkk|aydınlatma|aydinlatma|kimlik|ücret|ucret|iletişim|iletisim|rehber|politika|protokol|kontenjan|sonuç|sonuc|liste|denklik|puan|vpn|genel[-_ ]*(şart|sart)|ilkeleri/i;
-const ONCELIKLI = /takvim|ilan(?=[ıi]?(?![a-zçğıöşü]))|başvuru (koşul|şart)|basvuru[-_ ](kosul|sart)/i;
+const ONCELIKLI = /takvim|ilan(?=[ıi]?(?![a-zçğıöşü]))|başvuru (koşul|şart|kılavuz)|basvuru[-_ ]k[ıi]lavuz|basvuru[-_ ](kosul|sart)/i;
 
 /** İlandaki bağlantılardan tarihi taşıyabilecek belgeler (PDF, Word) ve kısa ilanlarda devam sayfası; en umutlu önce. */
 export function devamAdaylari(baglantilar, ilanUrl, metin) {

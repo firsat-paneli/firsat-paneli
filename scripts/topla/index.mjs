@@ -14,7 +14,7 @@ import { adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
 import { OTO_ALAKASIZ, OTO_FIRSAT, anilanOkul, baglantiOrnekleri, birimSiteleri, gecmisDonem, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, universiteListesi } from "./otomatik.mjs";
 import { ALAKASIZ_BASLIK, etkinlikGunuGercekMi, ilgiliMi, kuralIleAyristir, tarihleriBul, turkiyeMi, yaklasanDonem, yalnizPersonel } from "./kural.mjs";
-import { devamdanTarih } from "./belge.mjs";
+import { belgeGetir, devamdanTarih } from "./belge.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
 import { istemci, kaydet } from "./kaydet.mjs";
 import { satira as tubitakSatiri, tubitakTopla } from "./tubitak.mjs";
@@ -284,15 +284,16 @@ async function main() {
       if (eskiSayfa && !(satir.son_basvuru_tarihi >= bugun)) { ele("eski (detay)", d.baslik); continue; }
       if (!satir.son_basvuru_tarihi && kaynak.tip === "genel") {
         const ek = await devamdanTarih({ ...d, yayin: girdi.yayin, yayinKesin: girdi.yayinKesin }, async (adres, baslik) => {
-          const s = genelDetay(await getir(adres), adres, baslik);
-          return s.metin;
+          const icerik = await getir(adres);
+          if (/^\s*%PDF/.test(icerik)) return belgeGetir({ url: adres, tur: "pdf" }); // uzantısı olmayan belge bağlantısı
+          return genelDetay(icerik, adres, baslik).metin;
         });
         if (ek) {
           satir.son_basvuru_tarihi = ek.son_basvuru_tarihi;
           satir.basvuru_baslangic_tarihi = ek.basvuru_baslangic_tarihi ?? satir.basvuru_baslangic_tarihi;
           if (satir.basvuru_baslangic_tarihi > satir.son_basvuru_tarihi) satir.basvuru_baslangic_tarihi = null;
           if (AYRINTI) yaz(`  · tarih ekten okundu (${ek.son_basvuru_tarihi}): ${ek.kaynak} · "${ek.cumle}"`);
-        }
+        } else if (AYRINTI && d.baglantilar?.length) yaz(`    ~ tarih bulunamadı, bağlantılar: ${d.baglantilar.slice(0, 8).map((b) => `${b.metin.slice(0, 40)} → ${b.url}`).join(" | ")}`);
       }
       // Sitenin kendi kategori etiketi (kartta "Meet-up", "Yetenek Programı"…) metindeki kelimelerden daha güvenilirdir
       const kartTuru = kaynak.kartTuru?.find(([desen]) => desen.test(oge.ozet ?? ""));

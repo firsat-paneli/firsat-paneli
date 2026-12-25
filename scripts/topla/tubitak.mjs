@@ -112,7 +112,7 @@ export function satira(o, bugun) {
     aciklama: o.ozet ? (o.ozet.length > 320 ? o.ozet.slice(0, 320).replace(/\s+\S*$/, "") + "…" : o.ozet) : null,
     detay_linki: o.url, basvuru_linki: o.basvuru,
     son_basvuru_tarihi: o.son, basvuru_baslangic_tarihi: o.bas && o.son && o.bas > o.son ? null : o.bas,
-    etkinlik_tarihi: null, yer: null, sehir: null, online: true, universite: "tumu",
+    etkinlik_tarihi: null, yer: null, sehir: null, online: null, universite: "tumu",
     uygun_bolumler: [], uygun_siniflar: [], dil_sarti_dil: null, dil_sarti_seviye: null,
     kaynak_id: "tubitak", son_kontrol_tarihi: bugun, kaynak_url: o.url, otomatik: true,
   };
