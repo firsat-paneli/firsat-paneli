@@ -14,7 +14,7 @@ function aralikliMetin($, e) {
   return temiz(parcalar.join(" "));
 }
 
-const BAS_TARIH = /^(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?\s+\d{4}|[A-Za-zÇĞİÖŞÜçğıöşü]{3}\.?\s*\d{1,2}\s*\d{4})\s*/;
+const BAS_TARIH = /^(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2} \d{1,2} 20\d{2}(?=\s)|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?\s+\d{4}|[A-Za-zÇĞİÖŞÜçğıöşü]{3}\.?\s*\d{1,2}\s*\d{4})\s*/;
 // Sondaki tarih; ardından görüntülenme/yorum sayısı gelebilir: "… 01 Aralık 2026 239", "… 11 Aralık, 2026"
 const SON_TARIH = /\s*[-–|·,]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?,?\s+\d{4})(\s+\d{1,2}:\d{2})?(\s+\d{1,6})?$/;
 // Liste kartında başlığın arkasına özet eklenmişse, başlığın bittiği yerdeki tipik son sözcükler
@@ -113,6 +113,8 @@ export function yayinTarihi(s) {
   if (m && ayNo(m[2])) return iso(m[1], ayNo(m[2]), m[3]);
   m = /([A-Za-zÇĞİÖŞÜçğıöşü]{3,8})\.?\s+(\d{1,2})\s+(\d{4})/.exec(t);
   if (m && ayNo(m[1])) return iso(m[2], ayNo(m[1]), m[3]);
+  m = /^\s*(\d{1,2}) (\d{1,2}) (20\d{2})(?=\s|$)/.exec(t); // kart takvimi: "16 12 2026 Staj Hareketliliği İlanı"
+  if (m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12) return iso(m[1], +m[2], m[3]);
   return null;
 }
 
@@ -341,6 +343,7 @@ export function genelDetay(html, url, beklenenBaslik = "") {
 
   const tumMetin = temiz(cheerio.load(html).root().text());
   const yayin = yayinTarihi($("meta[property='article:published_time']").attr("content")?.replace(/^(\d{4})-(\d{2})-(\d{2}).*/, "$3.$2.$1"))
+    ?? yayinTarihi(/"datePublished"\s*:\s*"(\d{4})-(\d{2})-(\d{2})/.exec(html)?.slice(1).reverse().join("."))
     ?? yayinTarihi(/(?:eklenme|yayın(?:lanma)?|oluşturulma) tarihi\s*:?\s*([^\n]{6,24})/i.exec(tumMetin)?.[1])
     ?? yayinTarihi(/\d{1,2}[./]\d{1,2}[./]\d{4}\s+\d{1,2}:\d{2}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\s+\d{4}\s+\d{1,2}:\d{2}/.exec(tumMetin)?.[0]);
 

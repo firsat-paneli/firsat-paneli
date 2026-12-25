@@ -56,7 +56,17 @@ export function baglantiOrnekleri(html, tabanUrl, adet = 12) {
 
 /** Otomatik kaynaklarda (kimsenin elle ayarlamadığı) yalnızca başlığında açık bir fırsat işareti olan duyurular alınır. */
 export const OTO_FIRSAT = /başvuru|burs|staj|erasmus|mevlana|farabi|hackathon|hackaton|ideathon|datathon|yarışma|kariyer|fuar|kurs|bootcamp|sertifika|tübitak|teknofest|ünides|iş ilanı|uzmanlık programı|zirve|konferans|kongre|seminer|söyleşi|panel|atölye|çağrı|lisansüstü|yüksek lisans|doktora|araştırma görevlisi|öğrenci alım|değişim program|hareketlili|yatay geçiş|kısmi zamanlı|iş ?kur gençlik|gençlik program|teknoloji|girişim/i;
-export const OTO_ALAKASIZ = /sınav (programı|takvimi|salon|yerleri|tarihleri)|final|bütünleme|ara sınav|vize|mazeret|ders (programı|kayıt)|kayıt yenileme|lojman|parola|şifre|çalışma saatleri|müsabaka|maç|anket|af kanunu|tez (teslim|savunma)|yatay geçiş sonuç|kesin kayıt|kayıt hakkı kazanan|danışman|yemekhane|menü|ulaşım|servis|kapanış|tatil|bakım|kesinti|seçim|başarıyla tamamlandı|ziyaret|tebrik|akademik teşvik|personel|öğretim (üyesi|elemanı|görevlisi)|kamu konut|tahsisli konut|azami (öğrenim )?süre|madalya|ödül (al|kazan|tören)|ödülle (dön|ayrıl)|sahiplerini buldu|sonu[çc](u|lar|ları)\b|ön değerlendirme|(gerçekleştirildi|düzenlendi|tamamla(n)?dı|ele alındı|buluştu(rdu)?|imzalandı|anıldı|kutlandı|konuşuldu|tanıtıldı)$/iu;
+export const OTO_ALAKASIZ = /sınav (programı|takvimi|salon|yerleri|tarihleri)|final|bütünleme|ara sınav|vize|mazeret|ders (programı|kayıt)|kayıt yenileme|lojman|parola|şifre|çalışma saatleri|müsabaka|maç|anket|af kanunu|tez (teslim|savunma)|yatay geçiş sonuç|kesin kayıt|kayıt hakkı kazanan|danışman(?!lık)|yemekhane|menü|ulaşım|servis|kapanış|tatil|bakım|kesinti|seçim|başarıyla tamamlandı|ziyaret|tebrik|akademik teşvik|(?<!öğrenci ve (?:akademik )?)personel(?! (?:ve )?öğrenci)|öğretim (üyesi|elemanı|görevlisi)|kamu konut|tahsisli konut|azami (öğrenim )?süre|madalya|ödül (al|kazan|tören)|ödülle (dön|ayrıl)|sahiplerini buldu|sonu[çc](u|lar|ları)\b|ön değerlendirme|(gerçekleştirildi|düzenlendi|tamamla(n)?dı|ele alındı|buluştu(rdu)?|imzalandı|anıldı|kutlandı|konuşuldu|tanıtıldı)$/iu;
+
+/**
+ * Yayın tarihi olmayan tanıtım/mevzuat sayfaları: ilan değildir, açılıp tarama sınırını doldurmasın.
+ * Başlıkta yıl ya da "başladı/uzatıldı/ilanı" varsa duyuru olabilir, elenmez.
+ */
+export function sabitSayfaMi(baslik) {
+  const b = baslik.toLocaleLowerCase("tr");
+  if (/20\d{2}|başla|uzat|açıl|ilan|duyuru|çağrı|son gün|son başvuru|başvurular|açıklan/.test(b) && !/yönetmeli|yönerge/.test(b)) return false;
+  return /yönetmeli|yönerge|mevzuat|etik kurul|komisyon|beyanname|faaliyet raporu|politika|usul|esaslar|akademik takvim|form(u|ları)?$|belge(si|ler|leri)?$|dilekçe|nedir|nasıl|kılavuzu$|rehberi$|sorular|sorumlulu|koordinatörlüğü$|direktörlüğü$|anabilim dal|bölümü$|tez (kapağı|yazım)|^(tezli |tezsiz )?(yüksek lisans|doktora|lisansüstü)( programları| programı)?$|programları$|anlaşma|ücret|iletişim|salonları|şartları|süreci|öğrenci hareketliliği$/.test(b);
+}
 
 const LISTE_METNI = /^(tüm|bütün)?\s*duyurular(ı| arşivi)?$|^tüm duyurular|^duyuru arşivi$|^tümünü gör|^daha fazla duyuru|^all announcements$/i;
 

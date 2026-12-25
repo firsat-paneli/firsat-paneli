@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { basvuruLinkiBul, ilgiliMi, kuralIleAyristir, tarihleriBul, tarihleriSinifla, turBul } from "./kural.mjs";
+import { basvuruLinkiBul, ilgiliMi, kuralIleAyristir, tarihleriBul, tarihleriSinifla, turBul, yaklasanDonem } from "./kural.mjs";
 
 test("son başvuru: 'tarihine kadar'", () => {
   const r = kuralIleAyristir({ baslik: "ÜNİDES 8. Dönem Başvuruları Başladı", yayin: "2026-12-18",
@@ -154,4 +154,12 @@ test("şart cümlesindeki ve kesin kayıt satırındaki tarih son başvuru sayı
   assert.equal(tablo.basvuru_baslangic_tarihi, "2026-12-28");
   assert.equal(tablo.son_basvuru_tarihi, "2027-01-08");
   assert.equal(t("Başvurular 15.01.2027 tarihinden önce başvuru sistemine yüklenmelidir, son gün 14.01.2027").son_basvuru_tarihi !== null, true);
+});
+
+test("yaklaşan dönemin öğrenci alımı günceldir, geçmiş dönem ve sonuçlar değildir", () => {
+  const g = "2026-12-25";
+  assert.equal(yaklasanDonem("Lisansüstü Eğitim Enstitüsü 2026-2027 bahar dönemi öğrenci alım", g), true);
+  assert.equal(yaklasanDonem("2026-2027 Eğitim Öğretim Yılı Güz Dönemi Lisansüstü Başvuruları", g), false);
+  assert.equal(yaklasanDonem("2025-2026 Bahar Dönemi Yüksek Lisans Başvuruları", g), false);
+  assert.equal(yaklasanDonem("2026-2027 Bahar Dönemi Öğrenci Alımı Başvuru Sonuçları", g), false);
 });

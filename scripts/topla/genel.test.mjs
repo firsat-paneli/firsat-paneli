@@ -234,3 +234,14 @@ test("İngilizce başvuru aralığı ve kapanış günü okunur", async () => {
   assert.equal(t("Applications open on Monday, December 14, 2026, and close on Friday, January 8, 2027."), "2027-01-08");
   assert.equal(yayinTarihi("March 5, 2026 Uncategorized"), "2026-03-05");
 });
+
+test("boşlukla ayrılmış kart takvimi yayın tarihidir ve başlıktan atılır", () => {
+  assert.equal(yayinTarihi("16 12 2026 2026-2027 Akademik Yılı Erasmus+ Öğrenci Staj Hareketliliği Ek Başvuru İlanı"), "2026-12-16");
+  assert.equal(baslikTemizle("16 12 2026 2026-2027 Akademik Yılı Erasmus+ Staj Hareketliliği İlanı"), "2026-2027 Akademik Yılı Erasmus+ Staj Hareketliliği İlanı");
+  assert.equal(yayinTarihi("Salon 3 2026 kişi"), null);
+});
+
+test("yayın tarihi sayfanın yapılandırılmış verisinden okunur", () => {
+  const d = genelDetay('<script type="application/ld+json">{"datePublished":"2026-12-18T10:00:00+03:00"}</script><h1>Burs Başvuruları Başladı</h1><p>Başvurular başladı.</p>', "https://x.edu.tr/a", "Burs Başvuruları Başladı");
+  assert.equal(d.yayin, "2026-12-18");
+});

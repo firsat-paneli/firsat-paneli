@@ -12,8 +12,8 @@ import { DOGRULAMA, detayAyristir, listeAyristir, sayfaGetir, tarayiciylaGetir }
 import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, birimAdiMi, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
-import { OTO_ALAKASIZ, OTO_FIRSAT, baglantiOrnekleri, birimSiteleri, listeSayfasiBul, otomatikKaynak, universiteListesi } from "./otomatik.mjs";
-import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, turkiyeMi } from "./kural.mjs";
+import { OTO_ALAKASIZ, OTO_FIRSAT, baglantiOrnekleri, birimSiteleri, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, universiteListesi } from "./otomatik.mjs";
+import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, turkiyeMi, yaklasanDonem } from "./kural.mjs";
 import { devamdanTarih } from "./belge.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
 import { istemci, kaydet } from "./kaydet.mjs";
@@ -24,7 +24,7 @@ const KURU = arg.includes("--kuru") || process.env.TOPLA_KURU === "1";
 const SINIR = Number(arg[arg.indexOf("--sinir") + 1]) || 12;
 const SADECE_SABIT = arg.includes("--sabit") || process.env.TOPLA_SABIT === "1"; // otomatik üniversiteleri atla
 const PARALEL = Number(process.env.TOPLA_PARALEL) || 12;
-const BIRIM_SINIRI = 5; // enstitü, Erasmus, kariyer ve öğrenci işleri sitelerinin her birinde açılacak en çok ilan
+const BIRIM_SINIRI = 6; // enstitü, Erasmus, kariyer ve öğrenci işleri sitelerinin her birinde açılacak en çok ilan
 // Elle tanımlı kaynakları olan üniversitelerin alan adları (otomatik taramaya tekrar girmesin)
 const ELLE_ALANLAR = new Set(["bandirma.edu.tr", "mcbu.edu.tr", "balikesir.edu.tr", "uludag.edu.tr"]);
 const AYRINTI = arg.includes("--ayrinti") || process.env.TOPLA_AYRINTI === "1";
@@ -113,6 +113,7 @@ function guncelMi(s, yayin, kaynak) {
   if (kaynak.kartSart) return true; // kartta "başvuruya açık" yazıyor
   if (s.tur === "etkinlik") return false; // günü bilinmeyen etkinlik geçmiş olabilir: gösterme
   if (kaynak.tarihZorunlu) return false; // haber ağırlıklı kaynak: tarihi olmayan duyuru fırsat sayılmaz
+  if (yaklasanDonem(s.baslik, bugun) && (!yayin || gunFarki(bugun, yayin) <= EN_ESKI_GUN)) return true;
   if (!yayin) return kaynak.tip !== "genel"; // genel sitelerde yayın tarihi de yoksa güncelliği bilinemez: gösterme
   return gunFarki(bugun, yayin) <= 21; // tarihsiz duyuru: yalnızca son 3 hafta
 }
@@ -208,6 +209,11 @@ async function main() {
     if (kaynak.siralama === "numara") liste.sort((x, y) => Number(/-(\d+)\/?$/.exec(y.url)?.[1] ?? 0) - Number(/-(\d+)\/?$/.exec(x.url)?.[1] ?? 0));
     // Sınır yalnızca açılan ilan sayfalarını sayar: menü bağlantıları ve ilgisiz başlıklar yer kaplamaz
     const incelenen = {}; // ana sayfa ve her birim için ayrı sayılır
+    // Tarihi olan kartlar, sonra başlığında yıl ya da başvuru geçenler: sınır menü sayfalarıyla dolmasın
+    if (kaynak.otomatik) {
+      const oncelik = (o) => (o.yayin ? 0 : /20\d{2}|başvuru|ilan/i.test(o.baslik) ? 1 : 2);
+      liste.sort((x, y) => oncelik(x) - oncelik(y));
+    }
     let sayfaHatasi = 0;
     for (const oge of liste) {
       const grup = oge.birim ?? "ana";
@@ -220,6 +226,7 @@ async function main() {
       if (ALAKASIZ_BASLIK.test(oge.baslik.toLocaleLowerCase("tr"))) { ele("ilgisiz (başlık)", oge.baslik); continue; }
       if (kaynak.kartSart && !kaynak.kartSart.test(`${oge.baslik} ${oge.ozet}`)) { ele("başvuruya açık değil (kart)", oge.baslik); continue; }
       if ((kaynak.otomatik || kaynak.baslikSuz) && (oge.baslik.length < 12 || OTO_ALAKASIZ.test(oge.baslik) || !OTO_FIRSAT.test(oge.baslik))) { ele("fırsat değil (başlık)", oge.baslik); continue; }
+      if (kaynak.otomatik && !oge.yayin && sabitSayfaMi(oge.baslik)) { ele("tanıtım sayfası (başlık)", oge.baslik); continue; }
       incelenen[grup] = (incelenen[grup] ?? 0) + 1;
       let d;
       try {

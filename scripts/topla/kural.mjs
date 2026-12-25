@@ -139,11 +139,24 @@ export function tarihleriSinifla(metin, yayin) {
 
 export const ALAKASIZ_BASLIK = /(sonuçları(?![a-zçğıöşü])|sonuç ilanı|sonuçlar açıklandı|listesi(?![a-zçğıöşü])|ihale|satın alma|kiraya|iptal ilanı|vefat|taziye|başsağlığı|tebrik|kutlarız|anma|yemek menüsü|sözleşmeli personel|temizlik görevlisi|güvenlik görevlisi|4\/b|akademik genel kurul|akademik teşvik|senato|seçim sonuç|bayram|personel (ders verme|eğitim alma|hareketliliği)|kvkk|çerez politika|aydınlatma metni|kişisel verilerin korunması)/;
 
+/**
+ * Başlığında yaklaşan dönemin başvurusu/öğrenci alımı yazan ilan ("2026-2027 bahar dönemi öğrenci alım ilanı").
+ * Yayın tarihi okunamasa da günceldir: bahar için kasım-şubat, güz için mayıs-eylül arası.
+ */
+export function yaklasanDonem(baslik, bugun) {
+  const b = kucuk(baslik);
+  const m = /(20\d{2})\s?[-–/]\s?(20\d{2})(?!\d)/.exec(b);
+  if (!m || +m[2] !== +m[1] + 1 || !/başvuru|alım/.test(b) || /sonuç|sonuc|yedek|kazanan|liste|takvim/.test(b)) return false;
+  const bahar = /bahar/.test(b), guz = /güz/.test(b);
+  if (bahar === guz) return false;
+  return bahar ? bugun >= `${m[1]}-11-01` && bugun <= `${m[2]}-02-28` : bugun >= `${m[1]}-05-01` && bugun <= `${m[1]}-09-30`;
+}
+
 /** Duyuru öğrenciler için bir fırsat mı? Kural: alakasız anahtar kelime yoksa ve fırsat sinyali varsa. */
 export function ilgiliMi(baslik, metin) {
   const t = kucuk(`${baslik}\n${metin}`);
   if (ALAKASIZ_BASLIK.test(kucuk(baslik))) return false;
-  return /(başvuru|burs|staj|erasmus|mevlana|farabi|sınav|yarışma|hackathon|etkinli|tören|gezi|konferans|seminer|söyleşi|panel|zirve|fuar|eğitim programı|webinar|kariyer|iş ilanı|program|kurs|sertifika|atölye|kontenjan|araştırma görevlisi|öğretim elemanı|lisansüstü|yüksek lisans)/.test(t);
+  return /(başvuru|burs|staj|erasmus|mevlana|farabi|sınav|yarışma|hackathon|etkinli|tören|gezi|konferans|seminer|söyleşi|panel|zirve|fuar|eğitim programı|webinar|kariyer|iş ilanı|program|kurs|sertifika|atölye|kontenjan|araştırma görevlisi|öğretim elemanı|lisansüstü|yüksek lisans|öğrenci alım)/.test(t);
 }
 
 /** Tür tahmini (anahtar kelime). Öncelik sırası önemlidir. */

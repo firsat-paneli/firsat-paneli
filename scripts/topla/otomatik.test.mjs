@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { baglantiOrnekleri, birimSiteleri, ilanDeseni, listeSayfasiBul, otomatikKaynak, serbestDesen, universiteListesi } from "./otomatik.mjs";
+import { OTO_ALAKASIZ, baglantiOrnekleri, birimSiteleri, ilanDeseni, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, serbestDesen, universiteListesi } from "./otomatik.mjs";
 import { genelListe } from "./genel.mjs";
 
 test("üniversite listesi: tekrar yok, alanlar geçerli", () => {
@@ -87,4 +87,14 @@ test("birim siteleri ana sayfadan bulunur, haber başlığı birim sanılmaz", (
   assert.deepEqual(b.enstitu.adresler, ["https://lee.ege.edu.tr/"]);
   assert.equal(b.kariyer.tahmin, true);
   assert.deepEqual(b.ogrenci.adresler, ["https://oidb.ege.edu.tr/", "https://ogrenciisleri.ege.edu.tr/"]);
+});
+
+test("tanıtım ve mevzuat sayfaları ilan sayılmaz, duyurular elenmez", () => {
+  for (const b of ["Tezsiz Yüksek Lisans Programları", "Erasmus Politika Beyanı", "Girişimsel Olmayan Araştırmalar Etik Kurulu", "MGÜ Lisansüstü Eğitim-Öğretim Yönetmeliği (27.10.2018)", "Erasmus+ Öğrenci Hibesi Nedir?", "Öğrenci Hareketliliği"]) assert.ok(sabitSayfaMi(b), b);
+  for (const b of ["Lisansüstü Başvuruları Başladı", "2026-2027 Bahar Dönemi Tezsiz Yüksek Lisans Programları", "Erasmus+ Staj Hareketliliği İlanı", "Burs Başvuruları", "Sosyal Bilimler Enstitüsü Lisansüstü Başvuruları 17 Haziran’a Kadar Uzatıldı!"]) assert.ok(!sabitSayfaMi(b), b);
+});
+
+test("öğrenciyi de kapsayan personel ilanı ve psikolojik danışmanlık programı elenmez", () => {
+  for (const b of ["Erasmus KA131 Öğrenci Ve Personel Başvuruları Başlıyor", "Rehberlik ve Psikolojik Danışmanlık Yüksek Lisans Programı"]) assert.ok(!OTO_ALAKASIZ.test(b), b);
+  for (const b of ["Personel Hareketliliği Başvuruları", "Danışman Atamaları"]) assert.ok(OTO_ALAKASIZ.test(b), b);
 });
