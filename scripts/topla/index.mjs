@@ -12,7 +12,7 @@ import { DOGRULAMA, detayAyristir, listeAyristir, sayfaGetir, tarayiciylaGetir }
 import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, birimAdiMi, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
-import { OTO_ALAKASIZ, OTO_FIRSAT, baglantiOrnekleri, birimSiteleri, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, universiteListesi } from "./otomatik.mjs";
+import { OTO_ALAKASIZ, OTO_FIRSAT, anilanOkul, baglantiOrnekleri, birimSiteleri, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, universiteListesi } from "./otomatik.mjs";
 import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, turkiyeMi, yaklasanDonem } from "./kural.mjs";
 import { devamdanTarih } from "./belge.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
@@ -78,7 +78,8 @@ function satirYap(kaynak, d, k, yz) {
   const satir = {
     baslik: d.baslik,
     tur: turSec(kaynak, yz?.tur ?? k.tur),
-    kurum: kaynak.ad,
+    // Üniversite başka bir üniversitenin öğrenci alımını duyurmuşsa ilanın sahibi o üniversitedir
+    kurum: (kaynak.universite && anilanOkul(d.baslik)) || kaynak.ad,
     aciklama,
     detay_linki: d.url,
     basvuru_linki: sec("basvuru_linki"),
@@ -261,7 +262,7 @@ async function main() {
       if (!kaynak.hepsiIlgili && !ilgiliMi(d.baslik, d.metin)) { ele("ilgisiz (detay)", d.baslik); continue; }
       if (kaynak.yalnizTurkiye && !turkiyeMi(d.baslik, d.metin)) { ele("yurt dışı", d.baslik); continue; }
       // Yılı yazılmamış tarihler ("4 Ocak") yayın tarihine, o da yoksa bugüne göre tamamlanır
-      const girdi = { baslik: d.baslik, metin: d.metin, yayin: d.yayin && d.yayin <= bugun ? d.yayin : bugun, baglantilar: d.baglantilar, kaynakId: kaynak.id, kaynakAd: kaynak.ad, sehir: kaynak.sehir, universite: kaynak.universite };
+      const girdi = { baslik: d.baslik, metin: d.metin, yayin: d.yayin && d.yayin <= bugun ? d.yayin : bugun, yayinKesin: !!d.yayin || kaynak.tip !== "genel", baglantilar: d.baglantilar, kaynakId: kaynak.id, kaynakAd: kaynak.ad, sehir: kaynak.sehir, universite: kaynak.universite };
       const k = kuralIleAyristir(girdi);
       let yz = null;
       if (yzAcik()) {
@@ -270,7 +271,7 @@ async function main() {
       }
       const satir = satirYap(kaynak, d, k, yz);
       if (!satir.son_basvuru_tarihi && kaynak.tip === "genel") {
-        const ek = await devamdanTarih({ ...d, yayin: girdi.yayin }, async (adres, baslik) => {
+        const ek = await devamdanTarih({ ...d, yayin: girdi.yayin, yayinKesin: girdi.yayinKesin }, async (adres, baslik) => {
           const s = genelDetay(await getir(adres), adres, baslik);
           return s.metin;
         });

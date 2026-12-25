@@ -3,6 +3,7 @@
 
 const AYLAR = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"];
 const AY_DESEN = AYLAR.join("|");
+const GUNLER = ["pazar", "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi"];
 const SAAT = "(?:\\s*(?:saat\\s*)?\\d{1,2}[:.]\\d{2}(?!\\d))?"; // tarihin yanındaki saat: "28 Aralık 2026 09:00"
 const kucuk = (s) => (s ?? "").toLocaleLowerCase("tr");
 const iki = (n) => String(n).padStart(2, "0");
@@ -18,18 +19,24 @@ function isoYap(g, a, y) {
 /**
  * Metindeki bütün tarihleri konumlarıyla bulur.
  * "11 Şubat 2027", "11.02.2027", "3-17 Aralık 2026" (aralık: iki tarih), "28 Ekim - 1 Kasım 2026".
- * Yılsız "18 Aralık" ifadelerinde yıl, yayın tarihine göre tamamlanır.
+ * Yılsız "18 Aralık" ifadelerinde yıl, yayın tarihine göre tamamlanır. Sayfanın yayın tarihi bilinmiyorsa (yayinKesin: false)
+ * bulunan yılın metinde de yazması gerekir: tarihsiz sayfadaki "18 Şubat" geçen yılın ilanı olabilir.
  */
-export function tarihleriBul(metin, yayin) {
+export function tarihleriBul(metin, yayin, yayinKesin = true) {
   const t = kucuk(metin);
   const bulunan = [];
   const yayinYili = yayin ? Number(yayin.slice(0, 4)) : null;
   const yayinAy = yayin ? Number(yayin.slice(5, 7)) : null;
   // Yılsız tarih en çok 5 ay ileriye tamamlanır: aralıkta yazılmış "8 Haziran" gelecek yaz değil, geçmiş yazdır
-  const yilTamamla = (ay) => {
+  const yilTamamla = (ay, gun, sonra) => {
     if (!yayinYili) return null;
-    if (!yayinAy || ay >= yayinAy - 2) return yayinYili;
-    return ay + 12 - yayinAy <= 5 ? yayinYili + 1 : null;
+    const yil = !yayinAy || ay >= yayinAy - 2 ? yayinYili : ay + 12 - yayinAy <= 5 ? yayinYili + 1 : null;
+    if (!yil) return null;
+    if (!yayinKesin && !new RegExp(`(?<!\\d)${yil}(?!\\d)`).test(t)) return null;
+    // "18 Şubat Çarşamba": haftanın günü tutmuyorsa ilan başka yılındır
+    const yazan = /^\s*(?:günü\s*)?,?\s*\(?(pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)(?![a-zçğıöşü])/.exec(sonra)?.[1];
+    if (yazan && GUNLER[new Date(Date.UTC(yil, ay - 1, gun)).getUTCDay()] !== yazan) return null;
+    return yil;
   };
 
   // 28 Aralık 2026 - 8 Ocak 2027 / 04.01.2027 - 22.01.2027 / "04.01.2027 ve 22.01.2027 tarihleri arasında"
@@ -50,13 +57,13 @@ export function tarihleriBul(metin, yayin) {
   }
   // 3-17 Aralık 2026
   for (const m of t.matchAll(new RegExp(`(\\d{1,2})\\s*[-–]\\s*(\\d{1,2})\\s+(${AY_DESEN})(?:\\s+(\\d{4}))?`, "g"))) {
-    const ay = AYLAR.indexOf(m[3]) + 1, yil = m[4] ? Number(m[4]) : yilTamamla(ay);
+    const ay = AYLAR.indexOf(m[3]) + 1, yil = m[4] ? Number(m[4]) : yilTamamla(ay, +m[2], t.slice(m.index + m[0].length));
     if (!yil) continue;
     bulunan.push({ iso: isoYap(m[1], ay, yil), konum: m.index, aralikBasi: true }, { iso: isoYap(m[2], ay, yil), konum: m.index + 1, aralikSonu: true });
   }
   // 11 Şubat 2027 / 18 Aralık
   for (const m of t.matchAll(new RegExp(`(?<![\\d-–])(\\d{1,2})\\s+(${AY_DESEN})(?:\\s+(\\d{4}))?`, "g"))) {
-    const ay = AYLAR.indexOf(m[2]) + 1, yil = m[3] ? Number(m[3]) : yilTamamla(ay);
+    const ay = AYLAR.indexOf(m[2]) + 1, yil = m[3] ? Number(m[3]) : yilTamamla(ay, +m[1], t.slice(m.index + m[0].length));
     if (!yil || araliktaMi(m.index)) continue;
     if (bulunan.some((b) => Math.abs(b.konum - m.index) < 12 && (b.aralikBasi || b.aralikSonu))) continue;
     bulunan.push({ iso: isoYap(m[1], ay, yil), konum: m.index });
@@ -81,9 +88,9 @@ export function baglam(t, konum) {
   return t.slice(Math.max(0, konum - 90), konum) + devami(t, konum, 70);
 }
 
-export function tarihleriSinifla(metin, yayin) {
+export function tarihleriSinifla(metin, yayin, yayinKesin = true) {
   const t = kucuk(metin);
-  const tarihler = tarihleriBul(metin, yayin);
+  const tarihler = tarihleriBul(metin, yayin, yayinKesin);
   let son = null, bas = null, etk = null;
   for (const d of tarihler) {
     const c = baglam(t, d.konum);
@@ -215,8 +222,8 @@ export function basvuruLinkiBul(baglantilar) {
   return enIyi;
 }
 
-export function kuralIleAyristir({ baslik, metin, yayin, baglantilar = [], kaynakId, sehir }) {
-  const tarihler = tarihleriSinifla(`${baslik}. ${metin}`, yayin);
+export function kuralIleAyristir({ baslik, metin, yayin, yayinKesin = true, baglantilar = [], kaynakId, sehir }) {
+  const tarihler = tarihleriSinifla(`${baslik}. ${metin}`, yayin, yayinKesin);
   const konum = konumBul(metin, sehir === undefined ? "Bandırma" : sehir);
   return {
     tur: turBul(baslik, metin, kaynakId),

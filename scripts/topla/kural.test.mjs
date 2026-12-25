@@ -163,3 +163,16 @@ test("yaklaşan dönemin öğrenci alımı günceldir, geçmiş dönem ve sonuç
   assert.equal(yaklasanDonem("2025-2026 Bahar Dönemi Yüksek Lisans Başvuruları", g), false);
   assert.equal(yaklasanDonem("2026-2027 Bahar Dönemi Öğrenci Alımı Başvuru Sonuçları", g), false);
 });
+
+test("yayın tarihi bilinmeyen sayfadaki yılsız tarih, yılı metinde yazmıyorsa kullanılmaz", () => {
+  const oku = (metin, yayinKesin) => kuralIleAyristir({ baslik: "Erasmus Başvuru Süresi Uzatılmıştır", metin, yayin: "2026-12-25", yayinKesin }).son_basvuru_tarihi;
+  assert.equal(oku("Başvurular 8 Ocak tarihine kadar uzatılmıştır.", false), null);
+  assert.equal(oku("Başvurular 8 Ocak tarihine kadar uzatılmıştır.", true), "2027-01-08");
+  assert.equal(oku("2026-2027 bahar dönemi başvuruları 8 Ocak tarihine kadar uzatılmıştır.", false), "2027-01-08");
+});
+
+test("haftanın günü tutmayan yılsız tarih başka yılındır", () => {
+  const oku = (metin) => kuralIleAyristir({ baslik: "Başvurular", metin, yayin: "2026-12-20" }).son_basvuru_tarihi;
+  assert.equal(oku("Başvurular 18 Şubat Çarşamba saat 23.59'a kadar uzatılmıştır."), null); // 2026
+  assert.equal(oku("Başvurular 18 Şubat Perşembe saat 23.59'a kadar uzatılmıştır."), "2027-02-18");
+});

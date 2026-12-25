@@ -65,21 +65,21 @@ export async function belgeGetir(aday) {
 }
 
 /** Belgeden okunan başvuru takvimi. Süresi geçmiş tarih de döner: ilanın kapandığı böyle anlaşılır. */
-export function belgedenTarih(metin, yayin) {
-  const { son_basvuru_tarihi: son, basvuru_baslangic_tarihi: bas } = tarihleriSinifla(metin, yayin);
+export function belgedenTarih(metin, yayin, yayinKesin = true) {
+  const { son_basvuru_tarihi: son, basvuru_baslangic_tarihi: bas } = tarihleriSinifla(metin, yayin, yayinKesin);
   if (!son) return null;
   return { son_basvuru_tarihi: son, basvuru_baslangic_tarihi: bas && bas <= son ? bas : null };
 }
 
 /** Tarihi ilan metninde yazmayan ilan için ekleri ve devam sayfasını sırayla okur; bulamazsa null. */
-export async function devamdanTarih({ baslik, metin, baglantilar, url, yayin }, sayfaMetni) {
+export async function devamdanTarih({ baslik, metin, baglantilar, url, yayin, yayinKesin = true }, sayfaMetni) {
   for (const aday of devamAdaylari(baglantilar, url, metin)) {
     try {
       const icerik = aday.tur === "sayfa" ? await sayfaMetni(aday.url, baslik) : await belgeGetir(aday);
-      const tarih = icerik && belgedenTarih(icerik, yayin);
+      const tarih = icerik && belgedenTarih(icerik, yayin, yayinKesin);
       if (tarih) {
         // Tarihin geçtiği yerler denetim için günlüğe yazılır
-        const cumle = tarihleriBul(icerik, yayin).filter((t) => t.iso === tarih.son_basvuru_tarihi).slice(0, 4)
+        const cumle = tarihleriBul(icerik, yayin, yayinKesin).filter((t) => t.iso === tarih.son_basvuru_tarihi).slice(0, 4)
           .map((t) => icerik.slice(Math.max(0, t.konum - 130), t.konum + 90).replace(/\s+/g, " ").trim()).join(" // ");
         return { ...tarih, kaynak: aday.url, cumle };
       }

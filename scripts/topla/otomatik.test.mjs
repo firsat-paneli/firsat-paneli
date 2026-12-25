@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { OTO_ALAKASIZ, baglantiOrnekleri, birimSiteleri, ilanDeseni, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, serbestDesen, universiteListesi } from "./otomatik.mjs";
+import { OTO_ALAKASIZ, anilanOkul, baglantiOrnekleri, birimSiteleri, ilanDeseni, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, serbestDesen, universiteListesi } from "./otomatik.mjs";
 import { genelListe } from "./genel.mjs";
 
 test("üniversite listesi: tekrar yok, alanlar geçerli", () => {
@@ -97,4 +97,10 @@ test("tanıtım ve mevzuat sayfaları ilan sayılmaz, duyurular elenmez", () => 
 test("öğrenciyi de kapsayan personel ilanı ve psikolojik danışmanlık programı elenmez", () => {
   for (const b of ["Erasmus KA131 Öğrenci Ve Personel Başvuruları Başlıyor", "Rehberlik ve Psikolojik Danışmanlık Yüksek Lisans Programı"]) assert.ok(!OTO_ALAKASIZ.test(b), b);
   for (const b of ["Personel Hareketliliği Başvuruları", "Danışman Atamaları"]) assert.ok(OTO_ALAKASIZ.test(b), b);
+});
+
+test("başlığın başındaki üniversite ilanın sahibidir", () => {
+  assert.equal(anilanOkul("Sinop üniversitesi 2026-2027 eğitim-öğretim yılı bahar yarıyılı lisansüstü öğrenci alım ilanı"), "Sinop Üniversitesi");
+  assert.equal(anilanOkul("BAŞKENT ÜNİVERSİTESİ 2026-2027 Bahar Lisansüstü İlanı"), "Başkent Üniversitesi");
+  assert.equal(anilanOkul("Lisansüstü Başvuruları Başladı"), null);
 });

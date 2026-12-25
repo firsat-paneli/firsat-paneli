@@ -13,6 +13,15 @@ export function universiteListesi() {
   return JSON.parse(readFileSync(new URL("../../src/lib/universiteler.json", import.meta.url), "utf8"));
 }
 
+const okulAdlari = new Map();
+/** Başlık bir üniversitenin adıyla başlıyorsa listedeki yazılışı: "Sinop üniversitesi 2026-2027 … ilanı" → "Sinop Üniversitesi". */
+export function anilanOkul(baslik) {
+  const ad = (s) => s.toLocaleLowerCase("tr").replace(/[âî]/g, (h) => (h === "â" ? "a" : "i"));
+  if (!okulAdlari.size) for (const u of universiteListesi()) okulAdlari.set(ad(u.ad), u.ad);
+  const m = /^\s*(?:t\.?c\.?\s*)?((?:[^\s]+\s+){1,6}?(?:üniversitesi|enstitüsü))(?=\s)/.exec(ad(baslik));
+  return (m && okulAdlari.get(m[1].replace(/\s+/g, " "))) || null;
+}
+
 const kacis = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
