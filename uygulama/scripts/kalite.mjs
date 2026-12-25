@@ -45,7 +45,7 @@ const TURLER = [
 // Başlıkta karşılığı yoksa güvenilmeyen türler (sayfadaki tek bir sözcük bu etiketi veriyor)
 const DELIL_ISTER = new Set(["kadro", "yukseklisans", "burs", "sinav"]);
 // Enstitü duyurularından yalnızca başvuruya çağıranlar ilandır; seminer, toplantı, takvim duyuruları değildir
-const BASVURUYA_CAGRI = /başvur|alım|kontenjan|kabul|ilan|burs|çağrı|program(?:ı|ları)?$|…$/;
+const BASVURUYA_CAGRI = /başvur|geçiş|alım|kontenjan|kabul|ilan|burs|çağrı|program(?:ı|ları)?$|…$/;
 
 // Üniversitenin yalnızca kendi öğrencisine açık işlemleri
 const OKULA_OZEL = soz("kurum ?içi yatay geçiş.*", "iş ?kur gençlik programı.*", "yemek bursu.*", "kısmi zamanlı.*", "tez döneminde.*", "çift ?anadal.*", "yandal.*", "sosyal transkript.*", ".*yüksekokulumuz.*", ".*fakültemiz.*", ".*öğrencilerimiz.*", "akran kariyer.*", "kariyerini planlayalım.*", "topluluğu .*yarışma.*", "yılbaşı temalı.*");
@@ -62,6 +62,7 @@ const EN_UZUN = 110;
 export function baslikDuzelt(baslik, aciklama) {
   let b = baslik.replace(/[\u200b-\u200d\ufeff]/g, "").replace(/\s+/g, " ").trim();
   b = b.replace(/20\d{2}-\d-tr\d{2}-ka\d+-\p{L}+-\d+\s*(?:(?:no.?lu|numaralı)\s+)?(?:projesi|projeden|proje)?\s*/iu, "Erasmus+ ").replace(/^Erasmus\+ (?=.*erasmus)/i, ""); // proje numarası okura bir şey söylemez
+  b = b.replace(/^(?:değerli|sevgili|sayın) (?:[\p{L}]+ ){0,2}(?:öğrenciler\p{L}*|adaylar\p{L}*)\s*[,!:]\s*(?=.{15})/iu, "").replace(/^Yeni (?=\d{4})/, "");
   b = b.replace(/^-(20\d{2})(?=\s)/, (_, y) => `${y - 1}-${y}`); // "2026-2027"nin başı kopmuş
   b = b.replace(/^kurum (?:[iİ]çi|dışı)\s+(?!yatay)(?=\S+\s+\S)/iu, "").replace(/^(\d{1,2}) (\p{L}+) (\d{4}), \p{L}+\s+(?=\S)/u, "");
   b = b.replace(/\s+\d+\s+(?:dakika|saat|gün|hafta|ay)\s+önce(?:\s+\d+)?$/i, "");

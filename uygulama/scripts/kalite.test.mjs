@@ -107,3 +107,9 @@ test("alım yapılmayacağını bildiren duyuru ve bitmiş programın haberi giz
   assert.equal(d("Mekansal Kullanım ve Giresun Kenti", "Öğrencilerin ilgi gösterdiği programda kentin gelişim süreci ele alındı."), null);
   assert.ok(d("Kariyer Günleri", "Program 14 Ocak'ta kampüste düzenlenecektir."));
 });
+
+test("hitap ve 'Yeni' rozeti başlıktan ayıklanır", () => {
+  assert.equal(baslikDuzelt("Değerli Öğrenci Adaylarımız, 2026-2027 Bahar Dönemi Lisansüstü Program Başvurularımız Başladı", ""), "2026-2027 Bahar Dönemi Lisansüstü Program Başvurularımız Başladı");
+  assert.equal(baslikDuzelt("Yeni 7592 Sayılı Kanun Kapsamında Yatay Geçiş", ""), "7592 Sayılı Kanun Kapsamında Yatay Geçiş");
+  assert.equal(baslikDuzelt("Yeni Nesil Girişimciler Yarışması", ""), "Yeni Nesil Girişimciler Yarışması");
+});
