@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FirsatDetayi } from "@/components/detay/FirsatDetayi";
+import { YalnizSite } from "@/components/konu/YalnizSite";
 import { ilanlariOku } from "@/lib/derleme";
+import { konulariCikar } from "@/lib/konular";
 import { tarihYaz } from "@/lib/yardimcilar";
 
 // Her ilan için hazır bir HTML: arama motorları ve paylaşım önizlemeleri bunu görür.
@@ -21,5 +24,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Sayfa({ params }: Props) {
   const f = await bul(params);
   if (!f) notFound();
-  return <main className="ileri-gir mx-auto max-w-[760px] pb-24 md:pb-0"><FirsatDetayi firsat={f} /></main>;
+  const konular = konulariCikar(await ilanlariOku()).filter((k) => k.ilanlar.some((x) => x.id === f.id));
+  return (
+    <main className="ileri-gir mx-auto max-w-[760px] pb-24 md:pb-0">
+      <FirsatDetayi firsat={f} />
+      {konular.length > 0 && (
+        <YalnizSite>
+          <nav aria-label="İlgili listeler" className="mt-7 flex flex-wrap gap-2">
+            {konular.map((k) => <Link key={k.yol} href={`/ilanlar/${k.yol}/`} prefetch={false} className="cip">{k.ad} ilanları</Link>)}
+          </nav>
+        </YalnizSite>
+      )}
+    </main>
+  );
 }

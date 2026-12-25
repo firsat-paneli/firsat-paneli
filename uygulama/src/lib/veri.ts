@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useSyncExternalStore } from "react";
-import { depo } from "./depo";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { depo, useDepo } from "./depo";
 import { firsatTamamla } from "./firsat";
 import { SITE, uygulamaMi } from "./site";
 import type { Firsat } from "./tipler";
@@ -56,4 +56,14 @@ export function useIlanlar(): Veri {
   const v = useSyncExternalStore(abone, () => veri, () => BAS);
   useEffect(() => { void ilanlariYenile(); }, []);
   return v;
+}
+/** Listelerde kullanılır: "İlgilenmiyorum" denen ilanlar çıkarılmış hâli. */
+export function useGorunenIlanlar(): Veri {
+  const v = useIlanlar();
+  const { gizli } = useDepo();
+  return useMemo(() => {
+    if (!gizli.length) return v;
+    const kume = new Set(gizli);
+    return { ...v, ilanlar: v.ilanlar.filter((f) => !kume.has(f.id)) };
+  }, [v, gizli]);
 }

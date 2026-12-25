@@ -21,6 +21,11 @@ const GIZLE = [
   // Birim sitelerindeki haberler ve kayıtlı öğrencinin iç işleri
   soz("yer aldı", "yerimizi aldık", "bilgilendirdik.*", "a road to.*", "program açma.*", "geliştirecek$", "öğrenci temsilcili.*", "[ıi]pard.*", "tez ödülleri.*", "mezuniyeti?miz", "girişimi$", "bir araya geldi", "katıldı", "dayanışması", "whatsapp.*", "hibe durum.*", "hak kazanan.*", "mezuniyeti hakkında", "tez(?:/proje)? (?:konu|savunma).*", "yeterlik sınav.*"),
   soz("sınav (?:program|bilgi|yer).*", "bilim sınavı ve mülakat.*", "değerlendirme liste.*", "önemli tarihler.*", "firma başvuruları.*", "e-posta adresi.*", "başvuru sistemi (?:hakkında|değişikliği).*", "online başvuru(?:ları|lar)? hakkında", "başvuru bağlantısı"),
+  // Başvurusu bitmiş işlerin duyuruları, İngilizce haber başlıkları ve yalnızca bölüm tanıtan sayfalar
+  soz("başvuran adaylar.*mülakat.*", "başvuru yapan öğrenci.*", "sonuç belge.*", "sınıf listeler?i", "nihai liste.*", "sınav[ıi]na girecek.*", "sınav[ıi] yer.*", "yeterlili?k sınav.*", "program[ıi] öğrencilerinin dikkatine", "gerçekleşti", "süreç izleme.*", "(?:meeting|event|seminar) held", "discussed"),
+  soz("bap .*çağrı.*", "1007 program.*", "teklif çağrısı proje toplantı.*", "yüzme havuzu", "üniversite tanıtım gün.*", "güz dönemi sosyal transkript.*"),
+  soz("güz dönemi (?:başvuruları )?(?:fen|sosyal|sağlık|eğitim) bilimleri enstitüsü"),
+  /^[\p{L}\s,]+ (?:tezli |tezsiz )?yüksek lisans$/u,
   /^https?:/,
   soz("tübitak (?:1001|1002|3005|3501|4004|4005|4007|4008).*"),
 ];
@@ -28,10 +33,10 @@ const GIZLE = [
 // Sıra önemlidir: ilk eşleşen kazanır. Yalnızca başlığa bakılır, çünkü sayfa metnindeki menüler yanıltıyor.
 const TURLER = [
   ["sinav", soz("erasmus.*(?:sınav\\p{L}*|exam)")],
-  ["erasmus", soz("erasmus\\+?", "mevlana", "farabi")],
+  ["erasmus", soz("erasmus\\+?", "ka ?1[37]1(?:-.*)?", "(?:staj|öğrenim) hareketlili.*", "mevlana", "farabi")],
   ["hackathon", soz("hackathon\\p{L}*", "hackaton\\p{L}*", "ideathon\\p{L}*", "datathon\\p{L}*")],
   ["yarisma", soz("yarışma\\p{L}*", "teknofest", "challenge")],
-  ["yukseklisans", soz("lisansüstü", "enstitüsü .*(?:başvuru|öğrenci alım|kontenjan).*", "tezs?li.*(?:başvuru|öğrenci alım).*", "bahar (?:yarıyılı|dönemi) .*öğrenci alım.*", "bahar başvuru dönemi", "(?:yüksek lisans|doktora).*(?:başvuru|kontenjan|alım|geçiş|program).*")],
+  ["yukseklisans", soz("lisansüstü", "enstitüsü .*(?:başvuru|öğrenci alım|kontenjan).*", "tezs?li.*(?:başvuru|öğrenci alım).*", "bahar (?:yarıyılı|dönemi) .*öğrenci alım.*", "bahar başvuru dönemi", "(?:yüksek lisans|doktora).*(?:başvuru|kontenjan|alım|geçiş|program|kabul|ilan).*")],
   ["staj", soz("staj\\p{L}*", "[iı]ntern(?:ship)?", "işletmede mesleki eğitim.*")],
   ["burs", soz("burs", "bursu", "bursları", "burslar", "bursları?n\\p{L}*")],
   ["etkinlik", soz("kongre\\p{L}*", "konferans\\p{L}*", "panel\\p{L}*", "seminer\\p{L}*", "söyleşi\\p{L}*", "bildiri çağrısı", "zirve\\p{L}*", "webinar\\p{L}*", "buluşma\\p{L}*", "fuar\\p{L}*")],
@@ -56,6 +61,7 @@ const EN_UZUN = 110;
 /** Listeden bulaşan tarih, site adı ve özet parçalarını başlıktan ayıklar. */
 export function baslikDuzelt(baslik, aciklama) {
   let b = baslik.replace(/[\u200b-\u200d\ufeff]/g, "").replace(/\s+/g, " ").trim();
+  b = b.replace(/20\d{2}-\d-tr\d{2}-ka\d+-\p{L}+-\d+\s*(?:(?:no.?lu|numaralı)\s+)?(?:projesi|projeden|proje)?\s*/iu, "Erasmus+ ").replace(/^Erasmus\+ (?=.*erasmus)/i, ""); // proje numarası okura bir şey söylemez
   b = b.replace(/^-(20\d{2})(?=\s)/, (_, y) => `${y - 1}-${y}`); // "2026-2027"nin başı kopmuş
   b = b.replace(/^kurum (?:[iİ]çi|dışı)\s+(?!yatay)(?=\S+\s+\S)/iu, "").replace(/^(\d{1,2}) (\p{L}+) (\d{4}), \p{L}+\s+(?=\S)/u, "");
   b = b.replace(/\s+\d+\s+(?:dakika|saat|gün|hafta|ay)\s+önce(?:\s+\d+)?$/i, "");
@@ -136,6 +142,7 @@ export function kaliteDuzelt(s, bugun) {
   if (/(?:değerli|sayın) (?:akademisyen|öğretim (?:üye|eleman)|hocalar)/i.test((s.aciklama ?? "").slice(0, 120))) return null; // akademisyenlere yazılmış
   if (!s.son_basvuru_tarihi && !(s.etkinlik_tarihi >= bugun) && (gunuGecti(s.baslik, bugun) || donemiGecti(s.baslik, bugun))) return null;
   const baslik = baslikDuzelt(s.baslik, s.aciklama);
+  if (/(?<!\p{L})(?:ile|ve|olarak)$/u.test(baslik)) return null; // cümlenin yarısı: ne olduğu anlaşılmıyor
   const y = { ...s, baslik, aciklama: aciklamaDuzelt(s.aciklama, s.baslik, baslik) };
   if (!s.yz_islendi && !/tubitak/.test(s.kaynak_id ?? "")) { // yapay zekânın verdiği tür başlık kuralından iyidir
     const bulunan = TURLER.find(([, d]) => d.test(b))?.[0];

@@ -4,7 +4,7 @@ import { BugunIstemci } from "@/components/akis/BugunIstemci";
 import { HataKutusu, KartIskeleti, SayfaBasligi } from "@/components/tasarim/Sayfa";
 import { useDepo, useHazir } from "@/lib/depo";
 import { profilDoluMu } from "@/lib/uygunluk";
-import { ilanlariYenile, useIlanlar } from "@/lib/veri";
+import { ilanlariYenile, useGorunenIlanlar } from "@/lib/veri";
 
 export function IlanHatasi() {
   return <HataKutusu>İlanlar yüklenemedi. İnternetini kontrol et. <button type="button" onClick={() => void ilanlariYenile(true)} className="font-semibold underline">Yeniden dene</button></HataKutusu>;
@@ -13,7 +13,7 @@ export function IlanHatasi() {
 export function AnaSayfa() {
   const hazir = useHazir();
   const { profil, kayitlar } = useDepo();
-  const veri = useIlanlar();
+  const veri = useGorunenIlanlar();
   const tanidik = hazir && (profilDoluMu(profil) || Object.keys(kayitlar).length > 0);
   return (
     <>

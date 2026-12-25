@@ -33,7 +33,7 @@ async function esitle() {
   const plan = hatirlatmaPlani(Object.values(d.kayitlar), new Date());
   if (!plan.length) return;
   await LocalNotifications.schedule({
-    notifications: plan.map((p) => ({ id: p.id, title: p.baslik, body: "Başvurunu unutma. Detay için dokun.", schedule: { at: p.zaman, allowWhileIdle: true }, isExactNotification: false, extra: { firsatId: p.firsatId } })),
+    notifications: plan.map((p) => ({ id: p.id, title: p.baslik, body: p.govde, schedule: { at: p.zaman, allowWhileIdle: true }, isExactNotification: false, extra: { firsatId: p.firsatId } })),
   });
 }
 

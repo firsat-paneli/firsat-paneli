@@ -1,7 +1,8 @@
 "use client";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { depoAbone, depoyuGeriYukle } from "@/lib/depo";
+import { gezildi } from "@/lib/gezinti";
 import { bildirimTiklamasi, geriTusu, hatirlatmalariEsitle, tarayicidaHatirlat } from "@/lib/hatirlatma";
 import { uygulamaMi } from "@/lib/site";
 import { ilanlariYenile } from "@/lib/veri";
@@ -9,6 +10,8 @@ import { ilanlariYenile } from "@/lib/veri";
 /** Açılışta bir kez: kayıtları geri yükle, ilanları tazele, hatırlatmaları kur, çevrimdışı desteği aç. */
 export function Baslatici() {
   const router = useRouter();
+  const yol = usePathname();
+  useEffect(() => { gezildi(location.pathname + location.search); }, [yol]);
   useEffect(() => {
     const git = (yol: string) => router.push(yol);
     let sayac: ReturnType<typeof setTimeout>;

@@ -11,10 +11,10 @@ import type { Firsat, KayitDurumu, Profil } from "./tipler";
  * telefon yer açarken web deposunu silebilir.
  */
 export interface YerelKayit { firsat_id: string; kaydetme_tarihi: string; durum: KayitDurumu; notum: string | null; firsat: Firsat; bildirilen?: number }
-export interface Depo { surum: 1; profil: Profil | null; kayitlar: Record<string, YerelKayit>; hatirlatma: boolean; profilAtlandi: boolean }
+export interface Depo { surum: 1; profil: Profil | null; kayitlar: Record<string, YerelKayit>; hatirlatma: boolean; profilAtlandi: boolean; gizli: string[] }
 
 const ANAHTAR = "firsat-radari";
-export const BOS: Depo = { surum: 1, profil: null, kayitlar: {}, hatirlatma: true, profilAtlandi: false };
+export const BOS: Depo = { surum: 1, profil: null, kayitlar: {}, hatirlatma: true, profilAtlandi: false, gizli: [] };
 
 let durum: Depo = BOS;
 let okundu = false;
@@ -45,7 +45,7 @@ export function coz(metin: string | null): Depo | null {
   }
   const p = nesneMi(g.profil) ? g.profil : null;
   const profil = p ? ({ ...p, ilgi_alanlari: Array.isArray(p.ilgi_alanlari) ? p.ilgi_alanlari : [] } as unknown as Profil) : null;
-  return { surum: 1, profil, kayitlar, hatirlatma: g.hatirlatma !== false, profilAtlandi: g.profilAtlandi === true };
+  return { surum: 1, profil, kayitlar, hatirlatma: g.hatirlatma !== false, profilAtlandi: g.profilAtlandi === true, gizli: Array.isArray(g.gizli) ? g.gizli.filter((x): x is string => typeof x === "string").slice(-2000) : [] };
 }
 
 function oku() {
@@ -87,6 +87,9 @@ export const depo = {
   kayitDegistir(id: string, degisen: Partial<YerelKayit>) {
     return depo.guncelle((d) => (d.kayitlar[id] ? { ...d, kayitlar: { ...d.kayitlar, [id]: { ...d.kayitlar[id], ...degisen } } } : d));
   },
+  /** "İlgilenmiyorum": ilan listelerde görünmez, bağlantısıyla açılabilir. */
+  gizle(id: string) { return depo.guncelle((d) => ({ ...d, gizli: [...d.gizli.filter((x) => x !== id), id].slice(-2000) })); },
+  goster(id?: string) { return depo.guncelle((d) => ({ ...d, gizli: id ? d.gizli.filter((x) => x !== id) : [] })); },
   /** Yayındaki ilan değiştiyse (ör. süre uzadı) kayıttaki kopyayı tazeler. */
   ilanlariTazele(ilanlar: Firsat[]) {
     oku();
@@ -105,7 +108,7 @@ export const depo = {
   iceAktar(metin: string): number | null {
     const gelen = coz(metin);
     if (!gelen) return null;
-    depo.guncelle((d) => ({ ...d, profil: gelen.profil ?? d.profil, kayitlar: { ...d.kayitlar, ...gelen.kayitlar } }));
+    depo.guncelle((d) => ({ ...d, profil: gelen.profil ?? d.profil, kayitlar: { ...d.kayitlar, ...gelen.kayitlar }, gizli: [...new Set([...d.gizli, ...gelen.gizli])] }));
     return Object.keys(gelen.kayitlar).length;
   },
   disaAktar() { return JSON.stringify(depo.al()); },

@@ -86,3 +86,17 @@ test("birim sitelerinin haberleri ve iç duyuruları gizlenir, başvuru ilanlar�
   assert.equal(d("16 Aralık 2026, Çarşamba 2026-2027 Bahar Dönemi Lisansüstü Programlara Öğrenci Alımı").baslik, "2026-2027 Bahar Dönemi Lisansüstü Programlara Öğrenci Alımı");
   assert.equal(d("Kurum İçi KA131 Erasmus+ Staj Hareketliliği Programı").baslik, "KA131 Erasmus+ Staj Hareketliliği Programı");
 });
+
+test("biten başvurunun duyuruları, haberler ve bölüm tanıtımı gizlenir", () => {
+  const d = (baslik, tur = "duyuru") => kaliteDuzelt({ baslik, kurum: "X", tur, otomatik: true, universite: "tumu" }, "2026-12-26");
+  for (const b of ["Tezsiz Yüksek Lisans Programlarına Başvuran Adayların Mülakat Duyurusu", "Erasmus+ İngilizce Yabancı Dil Sınavı Katılımcı Sınıf Listeleri", "ERASMUS+ yabancı dil sınavına girecek öğrencilerin dikkatine", "Doktora Yeterlilik Sınavı", "ERASMUS+ Information Meeting Held", "BAP 2027 Yılı Proje Çağrısı", "İş Sağlığı ve Güvenliği Tezli Yüksek Lisans", "Kastamonu Üniversitesi ile"]) assert.equal(d(b), null, b);
+  for (const b of ["Erasmus+ Yabancı Dil Sınavı Başvuruları Uzatılmıştır.", "2026-2027 Bahar Dönemi Klinik Embriyoloji Yüksek Lisans Öğrenci Alımı", "KPSS - 2026/2 Merkezi Yerleştirme Başvuru Duyurusu", "Sosyal Transkript Sistemi 2026-2027 Bahar Dönemi Başvuruları"]) assert.ok(d(b), b);
+});
+
+test("proje numarası başlıktan ayıklanır, staj hareketliliği Erasmus sayılır", () => {
+  const d = (baslik) => kaliteDuzelt({ baslik, kurum: "X", tur: "staj", otomatik: true, universite: "tumu" }, "2026-12-26");
+  const a = d("2026-1-Tr01-ka131-hed-000406072 projesi öğrenci staj hareketliliği başvuruları başlamıştır");
+  assert.deepEqual([a.baslik, a.tur], ["Erasmus+ öğrenci staj hareketliliği başvuruları başlamıştır", "erasmus"]);
+  assert.equal(d("2025-1-Tr01-ka131-hed-000306179 numaralı projeden ERASMUS+ kısa dönem doktora staj hareketliliği ilanı").baslik, "ERASMUS+ kısa dönem doktora staj hareketliliği ilanı");
+  assert.equal(d("Ulusal Staj Programı 2027").tur, "staj");
+});

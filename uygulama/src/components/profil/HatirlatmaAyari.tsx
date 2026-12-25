@@ -24,10 +24,10 @@ export function HatirlatmaAyari() {
     <div>
       <label className="flex items-center justify-between gap-4">
         <span>
-          <span className="block text-[15px] font-semibold">Son tarih hatırlatmaları</span>
-          <span className="block text-[13px] text-[var(--ikincil)]">Kaydettiğin ilanların son tarihinden 7 gün ve 1 gün önce.</span>
+          <span className="block text-[15px] font-semibold">Hatırlatmalar</span>
+          <span className="block text-[13px] text-[var(--ikincil)]">Kaydettiğin ilanlar için: son tarihten 7 gün ve 1 gün önce{uygulamaMi() && ", başvurunun açıldığı gün, sınav ya da etkinlikten 1 gün önce"}.</span>
         </span>
-        <Switch checked={hatirlatma} disabled={bekliyor} onCheckedChange={degistir} aria-label="Son tarih hatırlatmaları" />
+        <Switch checked={hatirlatma} disabled={bekliyor} onCheckedChange={degistir} aria-label="Hatırlatmalar" />
       </label>
       {!uygulamaMi() && <p className="mt-3 text-[13px] text-[var(--ikincil)]">Tarayıcıda hatırlatma yalnızca site açıkken görünür. Her zaman bildirim almak için kaydettiklerini takvimine aktar.</p>}
     </div>

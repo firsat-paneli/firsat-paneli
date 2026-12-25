@@ -1,14 +1,22 @@
 "use client";
+import { useEffect, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
+import { FirsatKarti } from "@/components/akis/FirsatKarti";
 import { KaydetButonu } from "@/components/KaydetButonu";
 import { YzOzetKutusu } from "@/components/YzRozeti";
 import { SonTarihKutusu } from "@/components/detay/SonTarihKutusu";
 import { UygunlukKutusu } from "@/components/detay/UygunlukKutusu";
 import { DetayEylemleri } from "@/components/detay/DetayEylemleri";
+import { Bolum } from "@/components/tasarim/Sayfa";
 import { TurEtiketi } from "@/components/tasarim/tur";
 import { hataBildirAdresi } from "@/lib/bildirim";
+import { benzerIlanlar } from "@/lib/benzer";
 import { useDepo, useHazir } from "@/lib/depo";
+import { geriVarMi, gezildi } from "@/lib/gezinti";
+import { uygunlukOzeti } from "@/lib/uygunluk";
+import { useGorunenIlanlar } from "@/lib/veri";
 import { kaynakSitesi, konumYazisi, tarihYaz } from "@/lib/yardimcilar";
 import { KURUM_TIPI_ETIKET, SEVIYE_ETIKET } from "@/lib/seviye";
 import type { Firsat } from "@/lib/tipler";
@@ -27,6 +35,10 @@ function Bilgi({ ad, deger }: { ad: string; deger: string | null }) {
 export function FirsatDetayi({ firsat: f }: { firsat: Firsat }) {
   const hazir = useHazir(); // kalan gün ve uygunluk bugüne ve kişiye bağlı: hazır HTML'de yer almaz
   const { profil } = useDepo();
+  const router = useRouter();
+  useEffect(() => { gezildi(location.pathname + location.search); }, [f.id]);
+  const { ilanlar } = useGorunenIlanlar();
+  const benzer = useMemo(() => benzerIlanlar(f, ilanlar), [f, ilanlar]);
   const herkes = f.otomatik ? null : "Herkes"; // otomatik okunan ilanda bulunamayan şart satırı gösterilmez
   const siniflar = f.uygun_siniflar.length ? f.uygun_siniflar.map((n) => `${n}.`).join(", ").replace(/, ([^,]*)$/, " ve $1") + " sınıf" : herkes;
   const dil = !f.dil_sarti_dil ? herkes && "Yok" : `${f.dil_sarti_dil} (seviye: ${f.dil_sarti_seviye ?? "Belirsiz"})`;
@@ -35,7 +47,7 @@ export function FirsatDetayi({ firsat: f }: { firsat: Firsat }) {
   return (
     <>
       <div className="flex items-center justify-between">
-        <Link href="/firsatlar/" aria-label="Fırsatlara dön" className="cam flex size-11 items-center justify-center rounded-full transition-transform active:scale-90"><ChevronLeft className="size-[22px]" /></Link>
+        <Link href="/firsatlar/" aria-label="Geri" onClick={(e) => { if (geriVarMi()) { e.preventDefault(); router.back(); } }} className="cam flex size-11 items-center justify-center rounded-full transition-transform active:scale-90"><ChevronLeft className="size-[22px]" /></Link>
         <KaydetButonu firsat={f} gorunum="cam" />
       </div>
       <div className="mt-5">
@@ -72,6 +84,11 @@ export function FirsatDetayi({ firsat: f }: { firsat: Firsat }) {
           {hataAdresi && <> <a href={hataAdresi} target="_blank" rel="noopener noreferrer" className="font-medium text-[var(--vurgu)] underline-offset-2 hover:underline">Hata bildir</a></>}
         </span>
       </p>
+      {hazir && benzer.length > 0 && (
+        <Bolum baslik="Benzer fırsatlar">
+          <div className="flex flex-col gap-2.5">{benzer.map((x, i) => <FirsatKarti key={x.id} firsat={x} sira={i} uyum={uygunlukOzeti(x, profil)} />)}</div>
+        </Bolum>
+      )}
       <div className="cam-bar fixed inset-x-0 bottom-0 z-30 border-t border-white/70 px-4 pt-3 pb-[calc(12px+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] md:static md:mt-8 md:rounded-[20px] md:border md:p-3 md:shadow-[0_10px_30px_-14px_rgba(15,23,42,0.3)]">
         <div className="mx-auto flex max-w-[760px] gap-3">
           {f.basvuru_linki ? (<>

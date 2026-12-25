@@ -17,7 +17,7 @@ const aktifMi = (yol: string, href: string) => (href === "/" ? yol === "/" : hre
 export function AltMenu() {
   const yol = usePathname();
   if (yol.startsWith("/baslangic")) return null;
-  const detay = yol.startsWith("/firsat/") || yol.startsWith("/ilan");
+  const detay = yol.startsWith("/firsat/") || yol.startsWith("/ilan/");
   return (
     <>
       <header className="cam-bar fixed inset-x-0 top-0 z-40 hidden border-b border-white/70 shadow-[0_1px_0_rgba(15,23,42,0.05)] md:block">

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
 import { FirsatKarti } from "./FirsatKarti";
@@ -88,15 +88,21 @@ function sirala(liste: Firsat[], siralama: Siralama, profil: Profil | null) {
   });
 }
 
+/** İlana girip geri dönünce arama, filtre, sıralama ve sayfa kaldığı gibi dursun. Sekme kapanınca silinir. */
+interface Hatira { giris: string; filtre: FiltreDurumu; sekme: "uygun" | "tumu"; q: string; siralama: Siralama; no: number }
+let hatira: Hatira | null = null;
+
 export function AkisIstemci({ firsatlar, profil, ilkSiralama, ilkTur }: { firsatlar: Firsat[]; profil: Profil | null; ilkSiralama?: Siralama; ilkTur?: FirsatTuru }) {
+  const giris = `${ilkSiralama ?? ""}|${ilkTur ?? ""}`;
+  const [eski] = useState(() => (hatira?.giris === giris ? hatira : null));
   // Tanıtımdaki tür kutularından gelindiyse (?tur=burs) o tür seçili açılır
-  const [filtre, setFiltre] = useState<FiltreDurumu>(ilkTur ? { ...BOS_FILTRE, turler: [ilkTur] } : BOS_FILTRE);
-  const [sekme, setSekme] = useState<"uygun" | "tumu">(profilDoluMu(profil) && !ilkSiralama && !ilkTur ? "uygun" : "tumu");
-  const [q, setQ] = useState("");
+  const [filtre, setFiltre] = useState<FiltreDurumu>(eski ? eski.filtre : ilkTur ? { ...BOS_FILTRE, turler: [ilkTur] } : BOS_FILTRE);
+  const [sekme, setSekme] = useState<"uygun" | "tumu">(eski ? eski.sekme : profilDoluMu(profil) && !ilkSiralama && !ilkTur ? "uygun" : "tumu");
+  const [q, setQ] = useState(eski?.q ?? "");
   const [panel, setPanel] = useState(false);
   const profilDolu = profilDoluMu(profil);
   const sonGuncelleme = useMemo(() => sonGuncellemeYazisi(firsatlar), [firsatlar]);
-  const [siralama, setSiralama] = useState<Siralama>(ilkSiralama ?? "son_tarih");
+  const [siralama, setSiralama] = useState<Siralama>(eski?.siralama ?? ilkSiralama ?? "son_tarih");
   const kapat = useCallback(() => setPanel(false), []);
   const aktifler = useMemo(
     () => sirala(filtre.arsiv ? firsatlar : firsatlar.filter((f) => !suresiGectiMi(f)), siralama, profil),
@@ -121,10 +127,11 @@ export function AkisIstemci({ firsatlar, profil, ilkSiralama, ilkTur }: { firsat
 
   // Liste 30'arlık sayfalarla gösterilir; sekme, arama, filtre ya da sıralama değişince ilk sayfaya dönülür
   const listeAnahtari = JSON.stringify([sekme, q, filtre, siralama]);
-  const [sayfaDurumu, setSayfaDurumu] = useState({ anahtar: listeAnahtari, no: 1 });
+  const [sayfaDurumu, setSayfaDurumu] = useState({ anahtar: listeAnahtari, no: eski?.no ?? 1 });
   const sayfaSayisi = Math.max(1, Math.ceil(sonuc.length / SAYFA_BOYU));
   const sayfa = sayfaDurumu.anahtar === listeAnahtari ? Math.min(sayfaDurumu.no, sayfaSayisi) : 1;
   const sayfadakiler = sonuc.slice((sayfa - 1) * SAYFA_BOYU, sayfa * SAYFA_BOYU);
+  useEffect(() => { hatira = { giris, filtre, sekme, q, siralama, no: sayfa }; });
   function sayfayaGit(no: number) {
     setSayfaDurumu({ anahtar: listeAnahtari, no });
     window.scrollTo({ top: 0, behavior: "smooth" });

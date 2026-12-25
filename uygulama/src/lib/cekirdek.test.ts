@@ -4,6 +4,8 @@ import { aramayaUyar } from "./arama";
 import { coz, type YerelKayit } from "./depo";
 import { firsatTamamla } from "./firsat";
 import { hatirlatmaPlani, numara } from "./hatirlatmaPlani";
+import { benzerIlanlar } from "./benzer";
+import { adresAdi, konulariCikar } from "./konular";
 import { sanaUygunMu, uygunlukOzeti, uygunlukSatirlari } from "./uygunluk";
 import type { Profil } from "./tipler";
 
@@ -31,6 +33,7 @@ test("yedek dosyası gidiş dönüş aynı kalır, bozuk ve zararlı kayıt atı
   const s = coz(JSON.stringify(d))!;
   assert.deepEqual(Object.keys(s.kayitlar), ["a"]);
   assert.deepEqual(coz(JSON.stringify(s)), s);
+  assert.deepEqual(s.gizli, []); // bu alan eklenmeden önceki yedekler de açılır
   assert.equal(coz("{}"), null);
   assert.equal(coz("bozuk"), null);
 });
@@ -83,4 +86,21 @@ test("lisans destekleri ve lisans yatay geçişi mezuna önerilmez", () => {
   const i = (baslik: string) => f({ son_basvuru_tarihi: null, baslik });
   assert.deepEqual(["onlisans", "lisans", "mezun"].map((x) => sanaUygunMu(i("2209-A Araştırma Projeleri"), p(x))), [true, true, false]);
   assert.deepEqual(["lisans", "yukseklisans"].map((x) => sanaUygunMu(i("Bahar Dönemi Yatay Geçiş Başvuruları"), p(x))), [true, false]);
+});
+
+test("sınav günü ve başvuru açılışı hatırlatılır, başvurana son tarih hatırlatılmaz", () => {
+  const simdi = new Date("2026-12-24T00:00:00Z");
+  const sinav = f({ tur: "sinav", basvuru_baslangic_tarihi: "2027-01-05", etkinlik_tarihi: "2027-02-14" });
+  assert.deepEqual(hatirlatmaPlani([k({ firsat: sinav })], simdi).map((p) => `${p.zaman.toISOString().slice(0, 10)} ${p.baslik}`),
+    ["2027-01-03 Son 7 gün: Burs", "2027-01-05 Başvurular bugün açılıyor: Burs", "2027-01-09 Yarın son gün: Burs", "2027-02-13 Yarın sınav var: Burs"]);
+  assert.deepEqual(hatirlatmaPlani([k({ firsat: sinav, durum: "basvurdum" })], simdi).map((p) => p.kalan), [1]);
+});
+test("benzer ilanlar aynı türden ve açık olur", () => {
+  const h = [f({ id: "b", baslik: "Burs 2", son_basvuru_tarihi: "2099-01-01" }), f({ id: "c", baslik: "Eski burs", son_basvuru_tarihi: "2020-01-01" }), f({ id: "d", baslik: "Staj", tur: "staj", son_basvuru_tarihi: null })];
+  assert.deepEqual(benzerIlanlar(f(), h).map((x) => x.id), ["b"]);
+});
+test("konu sayfaları yalnızca açık ilanı olan tür ve okul için üretilir", () => {
+  const h = [f({ id: "b", son_basvuru_tarihi: "2099-01-01", universite: "Ege Üniversitesi" }), f({ id: "c", tur: "staj", son_basvuru_tarihi: "2020-01-01" })];
+  assert.deepEqual(konulariCikar(h).map((x) => x.yol), ["burs", "ege-universitesi"]);
+  assert.equal(adresAdi("İstanbul Şişli Güzel Çağ"), "istanbul-sisli-guzel-cag");
 });
