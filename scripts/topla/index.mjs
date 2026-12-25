@@ -13,7 +13,7 @@ import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, birimAdiMi, gene
 import { adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
 import { OTO_ALAKASIZ, OTO_FIRSAT, anilanOkul, baglantiOrnekleri, birimSiteleri, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, universiteListesi } from "./otomatik.mjs";
-import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, turkiyeMi, yaklasanDonem } from "./kural.mjs";
+import { ALAKASIZ_BASLIK, ilgiliMi, kuralIleAyristir, tarihleriBul, turkiyeMi, yaklasanDonem } from "./kural.mjs";
 import { devamdanTarih } from "./belge.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
 import { istemci, kaydet } from "./kaydet.mjs";
@@ -245,7 +245,7 @@ async function main() {
           const metin = [kart, detay.baslikBulundu ? detay.metin : ""].filter(Boolean).join("\n");
           if (!detay.baslikBulundu) ele("ilan başlığı sayfada yok, yalnızca kart metni kullanılıyor", oge.baslik);
           const sayfaMetni = detay.baslikBulundu ? aciklamaMetni(detay.metin, baslik) : "";
-          d = { ...oge, baslik, metin: ingilizceyiCevir(metin), aciklama: sayfaMetni.length >= 60 ? sayfaMetni : aciklamaMetni(metin, baslik), baglantilar: detay.baslikBulundu ? detay.baglantilar : [], yayin: oge.yayin ?? detay.yayin };
+          d = { ...oge, baslik, metin: ingilizceyiCevir(metin), aciklama: sayfaMetni.length >= 60 ? sayfaMetni : aciklamaMetni(metin, baslik), baglantilar: detay.baslikBulundu ? detay.baglantilar : [], yayin: [oge.yayin, detay.yayin].find((y) => y && y <= bugun) ?? null }; // gelecekteki "yayın tarihi" etkinliğin ya da başka bir şeyin tarihidir
         } else {
           const detay = detayAyristir(await getir(oge.url), oge.url, oge.baslik);
           d = { ...oge, baslik: baslikTemizle(detay.baslik || oge.baslik), metin: detay.metin || oge.ozet, baglantilar: detay.baglantilar };
@@ -292,6 +292,10 @@ async function main() {
       adresler.add(oge.url);
       satirlar.push(satir);
       alinan++;
+      if (AYRINTI && satir.son_basvuru_tarihi) { // denetim için tarihin geçtiği yer
+        const hepsi = `${d.baslik}. ${d.metin}`;
+        for (const t of tarihleriBul(hepsi, girdi.yayin, girdi.yayinKesin).filter((x) => x.iso === satir.son_basvuru_tarihi).slice(0, 2)) yaz(`    = ${hepsi.slice(Math.max(0, t.konum - 110), t.konum + 70).replace(/\s+/g, " ")}`);
+      }
       if (AYRINTI && !satir.son_basvuru_tarihi) for (const m of d.metin.matchAll(/[^\n]{0,90}\d{1,2}\s*(?:[./-]\s*\d{1,2}\s*[./-]\s*\d{4}|(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık))[^\n]{0,60}/gi)) yaz(`    ? ${m[0].trim()}`);
       yaz(`  + [${satir.tur}] ${satir.baslik} · son: ${satir.son_basvuru_tarihi ?? "Belirsiz"} · gün: ${satir.etkinlik_tarihi ?? "-"}${AYRINTI ? ` · ${d.url}` : ""}`);
     }

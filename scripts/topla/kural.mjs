@@ -4,8 +4,11 @@
 const AYLAR = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"];
 const AY_DESEN = AYLAR.join("|");
 const GUNLER = ["pazar", "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi"];
-const SAAT = "(?:\\s*(?:saat\\s*)?\\d{1,2}[:.]\\d{2}(?!\\d))?"; // tarihin yanındaki saat: "28 Aralık 2026 09:00"
+const SAAT = "(?:\\s*\\(?(?:saat\\s*)?\\d{1,2}[:.]\\d{2}(?!\\d)\\)?)?"; // tarihin yanındaki saat: "28 Aralık 2026 09:00"
 const kucuk = (s) => (s ?? "").toLocaleLowerCase("tr");
+/** Bağlantı adreslerini aynı uzunlukta boşlukla değiştirir: adresteki nokta ve sayılar cümleyi bölmesin, konumlar kaymasın. */
+// Cümle ortasındaki satır sonu da (küçük harfle süren satır) boşluğa çevrilir.
+const adressiz = (metin) => kucuk((metin ?? "").replace(/(?<=[a-zçğıöşü])\n(?=[a-zçğıöşü])/g, " ")).replace(/https?:\/\/\S+/g, (u) => " ".repeat(u.length));
 const iki = (n) => String(n).padStart(2, "0");
 
 function isoYap(g, a, y) {
@@ -23,7 +26,7 @@ function isoYap(g, a, y) {
  * bulunan yılın metinde de yazması gerekir: tarihsiz sayfadaki "18 Şubat" geçen yılın ilanı olabilir.
  */
 export function tarihleriBul(metin, yayin, yayinKesin = true) {
-  const t = kucuk(metin);
+  const t = adressiz(metin);
   const bulunan = [];
   const yayinYili = yayin ? Number(yayin.slice(0, 4)) : null;
   const yayinAy = yayin ? Number(yayin.slice(5, 7)) : null;
@@ -41,7 +44,7 @@ export function tarihleriBul(metin, yayin, yayinKesin = true) {
 
   // 28 Aralık 2026 - 8 Ocak 2027 / 04.01.2027 - 22.01.2027 / "04.01.2027 ve 22.01.2027 tarihleri arasında"
   const sozlu = new RegExp(`(\\d{1,2})\\s+(${AY_DESEN})\\s+(\\d{4})${SAAT}[^\\n\\d]{0,15}?(?:[-–—]|ile|ve)[^\\n\\d]{0,15}?(\\d{1,2})\\s+(${AY_DESEN})\\s+(\\d{4})(${SAAT}\\s+tarih\\S*\\s+aras)?`, "g");
-  const sayili = /(\d{1,2})[./](\d{1,2})[./](\d{4})[^\n\d]{0,15}?(?:[-–—]|ile|ve)[^\n\d]{0,15}?(\d{1,2})[./](\d{1,2})[./](\d{4})(\s+tarih\S*\s+aras)?/g;
+  const sayili = /(\d{1,2})[./](\d{1,2})[./](\d{4})(?:\s*\(?(?:saat\s*)?\d{1,2}[:.]\d{2}(?![\d.])\)?)?[^\n\d]{0,15}?(?:[-–—]|ile|ve)[^\n\d]{0,15}?(\d{1,2})[./](\d{1,2})[./](\d{4})(\s+tarih\S*\s+aras)?/g;
   for (const [desen, ayNo] of [[sozlu, (a) => AYLAR.indexOf(a) + 1], [sayili, Number]]) for (const m of t.matchAll(desen)) {
     const bas = isoYap(m[1], ayNo(m[2]), m[3]), son = isoYap(m[4], ayNo(m[5]), m[6]);
     if (!bas || !son || bas >= son || (/\d\s*\D*\sve\s/.test(m[0]) && !m[7])) continue; // "ve" yalnızca "… tarihleri arasında" ile aralıktır
@@ -53,13 +56,13 @@ export function tarihleriBul(metin, yayin, yayinKesin = true) {
   for (const m of t.matchAll(new RegExp(`(\\d{1,2})\\s+(${AY_DESEN})\\s*[-–]\\s*(\\d{1,2})\\s+(${AY_DESEN})\\s+(\\d{4})`, "g"))) {
     const a1 = AYLAR.indexOf(m[2]) + 1, a2 = AYLAR.indexOf(m[4]) + 1;
     const y2 = Number(m[5]), y1 = a1 > a2 ? y2 - 1 : y2;
-    bulunan.push({ iso: isoYap(m[1], a1, y1), konum: m.index, aralikBasi: true }, { iso: isoYap(m[3], a2, y2), konum: m.index + 1, aralikSonu: true });
+    bulunan.push({ iso: isoYap(m[1], a1, y1), konum: m.index, bitis: m.index + m[0].length, aralikBasi: true }, { iso: isoYap(m[3], a2, y2), konum: m.index + 1, bitis: m.index + m[0].length, aralikSonu: true });
   }
   // 3-17 Aralık 2026
   for (const m of t.matchAll(new RegExp(`(\\d{1,2})\\s*[-–]\\s*(\\d{1,2})\\s+(${AY_DESEN})(?:\\s+(\\d{4}))?`, "g"))) {
     const ay = AYLAR.indexOf(m[3]) + 1, yil = m[4] ? Number(m[4]) : yilTamamla(ay, +m[2], t.slice(m.index + m[0].length));
     if (!yil) continue;
-    bulunan.push({ iso: isoYap(m[1], ay, yil), konum: m.index, aralikBasi: true }, { iso: isoYap(m[2], ay, yil), konum: m.index + 1, aralikSonu: true });
+    bulunan.push({ iso: isoYap(m[1], ay, yil), konum: m.index, bitis: m.index + m[0].length, aralikBasi: true }, { iso: isoYap(m[2], ay, yil), konum: m.index + 1, bitis: m.index + m[0].length, aralikSonu: true });
   }
   // 11 Şubat 2027 / 18 Aralık
   for (const m of t.matchAll(new RegExp(`(?<![\\d-–])(\\d{1,2})\\s+(${AY_DESEN})(?:\\s+(\\d{4}))?`, "g"))) {
@@ -83,15 +86,18 @@ function devami(t, konum, uzunluk) {
   return son ? sonra.slice(0, son.index + 1) : sonra;
 }
 
+/** Konumdan önce, aynı cümlede yazanlar. */
+const cumleBasi = (t, konum) => t.slice(Math.max(0, konum - 130), konum).replace(/^.*([.!?]\s|\n)/s, "");
+
 /** Tarihin çevresindeki kelimelere bakarak ne tarihi olduğunu anlar. */
 export function baglam(t, konum) {
   return t.slice(Math.max(0, konum - 90), konum) + devami(t, konum, 70);
 }
 
 export function tarihleriSinifla(metin, yayin, yayinKesin = true) {
-  const t = kucuk(metin);
+  const t = adressiz(metin);
   const tarihler = tarihleriBul(metin, yayin, yayinKesin);
-  let son = null, bas = null, etk = null;
+  let son = null, bas = null, etk = null, kapandi = null;
   for (const d of tarihler) {
     const c = baglam(t, d.konum);
     const sonra = devami(t, d.konum, 75);
@@ -99,7 +105,12 @@ export function tarihleriSinifla(metin, yayin, yayinKesin = true) {
     if (/((yayın\S*|eklenme|güncelle\S*|oluşturulma) tarihi?|güncelleme)\s*:?\s*$/.test(t.slice(Math.max(0, d.konum - 30), d.konum))) continue; // sayfanın kendi tarihi
     // Proje bitişi gibi uzak tarihler ve metinde anılan eski kanun/karar tarihleri başvuru takvimi değildir
     const gunFarki = yayin ? (Date.parse(d.iso) - Date.parse(yayin)) / 86_400_000 : 0;
-    if (gunFarki > 300 || gunFarki < -120) continue;
+    if (gunFarki > 300) continue;
+    if (gunFarki < -120) {
+      // Yılı açıkça yazan eski başvuru aralığı ilanın kapandığını gösterir (başka başvuru tarihi yoksa kullanılır)
+      if (d.aralikSonu && d.bitis && /başvuru(lar|ları|su)?\s*$/.test(t.slice(Math.max(0, d.konum - 25), d.konum - 1))) kapandi ??= d.iso;
+      continue;
+    }
     // Erasmus KA131 projeleri hep 31 Temmuz'da biter: aylar sonrasındaki 31 Temmuz hareketliliğin bitişidir, son başvuru değil
     if (d.iso.endsWith("-07-31") && gunFarki > 120 && /erasmus|ka ?131/.test(t)) continue;
     const once = t.slice(Math.max(0, d.konum - 60), d.konum);
@@ -108,7 +119,7 @@ export function tarihleriSinifla(metin, yayin, yayinKesin = true) {
     // Takvim tablosundaki kesin kayıt satırı (yan yana iki tarih olabilir) son başvuru değildir
     if (/(?<!başvuru ve )kesin kayıt(lar)?( tarih\S*)?\s*:?\s*(\d{1,2}[./]\d{1,2}[./]\d{4}\s+)?$/.test(once)) continue;
     // Tabloda çizgisiz aralık: "Başvuru  28.12.2026  08.01.2027"
-    const cift = t.slice(d.konum).match(/^\d{1,2}[./]\d{1,2}[./]\d{4}\s+(\d{1,2})[./](\d{1,2})[./](\d{4})/);
+    const cift = t.slice(d.konum).match(/^\d{1,2}[./]\d{1,2}[./]\d{4}(?:\s*[-–]?\s*\d{1,2}[:.]\d{2})?\s+(\d{1,2})[./](\d{1,2})[./](\d{4})/);
     if (cift && /(başvuru|ön kayıt)[^\n.\d]{0,25}\s*$/.test(once)) {
       const bitisi = `${cift[3]}-${cift[2].padStart(2, "0")}-${cift[1].padStart(2, "0")}`;
       if (bitisi > d.iso) { bas ??= d.iso; son ??= bitisi; continue; }
@@ -116,7 +127,8 @@ export function tarihleriSinifla(metin, yayin, yayinKesin = true) {
     // "Etkinlik tarihi 19–20 Aralık", "3-4 Mart tarihlerinde düzenlenecek konferans": etkinliğin günüdür
     const basi = d.konum - (d.aralikSonu ? 1 : 0); // aralığın ikinci günü de aralığın başındaki etikete bakar
     const etkinlikGunu = /(?<!başvuru ve )(etkinlik|yarışma|sınav|eğitim|kurs|konferans|kongre|final)\S*\s+(tarih|gün)\S*\s*:?\s*$/.test(t.slice(Math.max(0, basi - 30), basi))
-      || /^[^\n]{4,40}tarihlerinde\s+(\S+\s+){0,4}(düzenlen|gerçekleş|yapıl)/.test(t.slice(basi, basi + 90));
+      || (/^[^\n]{4,40}(tarihlerinde|tarihleri\s+arasında),?\s+([^\s.]+\s+){0,8}(düzenlen|gerçekleş|yapıl)/.test(t.slice(basi, basi + 150)) && !/başvur|kayıt|müracaat|alım|kabul|ödeme/.test(cumleBasi(t, basi) + devami(t, basi, 150)))
+      || (/^[^\n]{4,40}tarihlerinde/.test(t.slice(basi, basi + 60)) && /(yarışma|kongre|konferans|zirve|fuar|kamp|etkinlik|kurs)\s*$/.test(t.slice(Math.max(0, basi - 30), basi)));
     if (etkinlikGunu && !/kadar|başvuru/.test(t.slice(d.konum, d.konum + 40))) { if (!d.aralikSonu) etk ??= d.iso; continue; }
     const onEk = t.slice(Math.max(0, d.konum - 40), d.konum);
     // "Bitiş tarihi" yalnızca başvurununkiyse son başvurudur; kursun, etkinliğin, projenin bitişi değildir
@@ -126,7 +138,7 @@ export function tarihleriSinifla(metin, yayin, yayinKesin = true) {
     // "… tarihleri arasında" ile verilen aralığın neyin aralığı olduğu cümlenin daha uzak yerinde yazabilir
     const acikAralik = d.bitis && /tarihler\S*\s+aras/.test(t.slice(d.konum, d.bitis + 25));
     const yakinOnce = t.slice(Math.max(0, d.konum - (acikAralik ? 130 : 45)), d.konum).replace(acikAralik ? /^.*([.!?]\s|\n)/s : /^$/, "");
-    const basvuruAraligi = /başvur|müracaat|ön kayıt|kayıt dönemi|öğrenci alım/.test(yakinOnce + (d.bitis ? devami(t, d.konum, d.bitis - d.konum + (acikAralik ? 160 : 45)) : sonra.slice(0, 40))) && !/(?<!başvuru ve )kesin kayıt|ders kayıt|kayıt yenileme/.test(yakinOnce);
+    const basvuruAraligi = /başvur|müracaat|ön kayıt|kayıt dönemi|öğrenci alım|talep toplama|tarihleri arasında[^.\n]{0,70}öğrenci kabul/.test(yakinOnce + (d.bitis ? devami(t, d.konum, d.bitis - d.konum + (acikAralik ? 160 : 45)) : sonra.slice(0, 40))) && !/(?<!başvuru ve )kesin kayıt|ders kayıt|kayıt yenileme/.test(yakinOnce);
     if (d.aralikSonu && basvuruAraligi) { son ??= d.iso; continue; }
     if (d.aralikBasi && basvuruAraligi) { bas ??= d.iso; continue; }
     if (d.aralikSonu) continue; // aralığın ikinci günü: ilk günü sınav/etkinlik olarak değerlendirilir
@@ -142,6 +154,7 @@ export function tarihleriSinifla(metin, yayin, yayinKesin = true) {
     if (/(sınav|mülakat|etkinlik|konferans|seminer|söyleşi|panel|zirve|fuar|toplantı|tören|webinar|eğitim)/.test(c) &&
         /(tarihinde|günü|saat|düzenlen|yapılacak|gerçekleştir|['’](de|da|te|ta)\b|\d{1,2}[:.]\d{2})/.test(sonra + c)) { etk ??= d.iso; continue; }
   }
+  if (!son && !bas) son = kapandi;
   if (son && bas && bas > son) bas = null;
   return { son_basvuru_tarihi: son, basvuru_baslangic_tarihi: bas, etkinlik_tarihi: etk };
 }
@@ -224,8 +237,23 @@ export function basvuruLinkiBul(baglantilar) {
   return enIyi;
 }
 
+const ETKINLIK_BASLIGI = /kongre|konferans|sempozyum|buluşma|söyleşi|panel(?!i? üye)|seminer|zirve|fuar|\bgünü|paylaşım|kurs|kamp|atölye|gezi|kariyer|fırsatları/;
+/** Etkinlik başlıklı ilanda takvim kutusundaki gün: "Tarih: 25 Aralık 2026", "Etkinlik Bilgisi: Başlangıç: 16 Nisan 2027 Cuma 12:00". */
+export function etkinlikGunuBul(baslik, metin, yayin, yayinKesin) {
+  if (!ETKINLIK_BASLIGI.test(kucuk(baslik)) || /başvuru/.test(kucuk(baslik))) return null;
+  const t = kucuk(metin);
+  for (const d of tarihleriBul(metin, yayin, yayinKesin)) {
+    const once = t.slice(Math.max(0, d.konum - 60), d.konum);
+    if (/(yayın\S*|eklenme|güncelle\S*|oluşturulma|ilan)\s+tarihi?\s*:?\s*$/.test(once)) continue;
+    if (/(^|\n)\s*(tarih|gün|etkinlik bilgisi:?\s*başlangıç)\s*[:|]?\s*$/.test(once)) return d.iso;
+    if (d.aralikBasi && /^[^\n]{4,40}tarihleri\s+arasında/.test(t.slice(d.konum, d.konum + 70)) && /kurs|kamp/.test(kucuk(baslik)) && !/başvur|kayıt/.test(cumleBasi(t, d.konum))) return d.iso;
+  }
+  return null;
+}
+
 export function kuralIleAyristir({ baslik, metin, yayin, yayinKesin = true, baglantilar = [], kaynakId, sehir }) {
   const tarihler = tarihleriSinifla(`${baslik}. ${metin}`, yayin, yayinKesin);
+  if (!tarihler.son_basvuru_tarihi && !tarihler.etkinlik_tarihi) tarihler.etkinlik_tarihi = etkinlikGunuBul(baslik, metin, yayin, yayinKesin);
   const konum = konumBul(metin, sehir === undefined ? "Bandırma" : sehir);
   return {
     tur: turBul(baslik, metin, kaynakId),

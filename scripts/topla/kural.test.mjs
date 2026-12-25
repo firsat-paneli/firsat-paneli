@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { basvuruLinkiBul, ilgiliMi, kuralIleAyristir, tarihleriBul, tarihleriSinifla, turBul, yaklasanDonem } from "./kural.mjs";
+import { basvuruLinkiBul, ilgiliMi, kuralIleAyristir, tarihleriBul, tarihleriSinifla, turBul, yaklasanDonem, etkinlikGunuBul } from "./kural.mjs";
 
 test("son başvuru: 'tarihine kadar'", () => {
   const r = kuralIleAyristir({ baslik: "ÜNİDES 8. Dönem Başvuruları Başladı", yayin: "2026-12-18",
@@ -181,4 +181,24 @@ test("Erasmus proje bitişi (31 Temmuz) son başvuru sayılmaz", () => {
   const oku = (metin, yayin) => kuralIleAyristir({ baslik: "Erasmus+ KA131-2025 BIP Ön Başvuru Çağrısı", metin, yayin }).son_basvuru_tarihi;
   assert.equal(oku("Hareketliliklerin 31 Temmuz 2027 tarihine kadar tamamlanması gerekir.", "2026-12-15"), null);
   assert.equal(oku("Başvurular 31 Temmuz 2027 tarihine kadar alınır.", "2027-07-10"), "2027-07-31");
+});
+
+test("gerçek sayfalardan kaçan başvuru aralıkları", () => {
+  const oku = (metin, yayin = "2026-12-15") => kuralIleAyristir({ baslik: "Hareketlilik İlanı", metin, yayin });
+  assert.equal(oku("Başvuru Tarihleri: 11.12.2026 (17.00) - 9.01.2027 (23:59)").son_basvuru_tarihi, "2027-01-09");
+  assert.equal(oku("Başvurular https://iro.x.edu.tr/content/32146/1/2025-ilan ad\nresinden 22 Ocak -12 Şubat 2027 tarihleri arasında yapılacaktır.").son_basvuru_tarihi, "2027-02-12");
+  assert.equal(oku("Başvuru Tarihleri\n15.12.2026 - 10.00\n25.12.2026 - 23.59").son_basvuru_tarihi, "2026-12-25");
+  assert.equal(oku("Türkçe A1 kursu için talep toplama tarihleri 21 Aralık 2026 - 5 Şubat 2027 olup dersler 8 Şubat 2027 tarihinde başlayacaktır.").son_basvuru_tarihi, "2027-02-05");
+  assert.equal(oku("2026 Proje Dönemi başvuruları 02 Şubat 2026 – 27 Şubat 2026* tarihleri arasında alınacaktır.").son_basvuru_tarihi, "2026-02-27");
+});
+
+test("etkinlik günü takvim kutusundan ve cümleden okunur, yayın tarihi sanılmaz", () => {
+  const y = "2026-12-20";
+  assert.equal(etkinlikGunuBul("Erasmus+ 2027 Bilgi Günü ve Deneyim Paylaşımları", "Tarih: 25 Aralık 2026, Cuma", y, true), "2026-12-25");
+  assert.equal(etkinlikGunuBul("18. Teknik Bilimler Kongresi", "Etkinlik Bilgisi:\nBaşlangıç :\n18 Aralık 2026 Cuma 12:00", y, true), "2026-12-18");
+  assert.equal(etkinlikGunuBul("TOEFL Hazırlık Kursu", "04.01.2027-28.01.2027 tarihleri arasında Pazartesi-Perşembe", y, true), "2027-01-04");
+  assert.equal(etkinlikGunuBul("Lisansüstü Öğrenci Alımı", "Tarih: 14 Aralık 2026", y, true), null);
+  assert.equal(etkinlikGunuBul("Kariyer Kongresi", "Yayın Tarihi: 14 Aralık 2026", y, true), null);
+  const k = kuralIleAyristir({ baslik: "SiberFast'26", metin: "Yarışma 17–18 Aralık 2026 tarihlerinde, çevrim içi aşama ve finalle yapılacaktır.", yayin: "2026-12-09" });
+  assert.deepEqual([k.etkinlik_tarihi, k.son_basvuru_tarihi], ["2026-12-17", null]);
 });

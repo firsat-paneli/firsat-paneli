@@ -14,7 +14,7 @@ function aralikliMetin($, e) {
   return temiz(parcalar.join(" "));
 }
 
-const BAS_TARIH = /^(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2} \d{1,2} 20\d{2}(?=\s)|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?\s+\d{4}|[A-Za-zÇĞİÖŞÜçğıöşü]{3}\.?\s*\d{1,2}\s*\d{4})\s*/;
+const BAS_TARIH = /^(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2} \d{1,2} 20\d{2}(?=\s)|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?\s+\d{4}(?!\s?[-–/]\s?20\d{2})(?:,?\s+(?:pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)(?=\s))?|[A-Za-zÇĞİÖŞÜçğıöşü]{3}\.?\s*\d{1,2}\s*\d{4})\s*/i;
 // Sondaki tarih; ardından görüntülenme/yorum sayısı gelebilir: "… 01 Aralık 2026 239", "… 11 Aralık, 2026"
 const SON_TARIH = /\s*[-–|·,]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]{3,8}\.?,?\s+\d{4})(\s+\d{1,2}:\d{2})?(\s+\d{1,6})?$/;
 // Liste kartında başlığın arkasına özet eklenmişse, başlığın bittiği yerdeki tipik son sözcükler
@@ -57,6 +57,7 @@ export function baslikTemizle(b) {
     if (bas && bas[1].length >= 25) t = bas[1];
   }
   t = t.replace(/\s*(\.\.\.|…)$/, "").replace(/(?<=yarışması)\s+başvuru aşaması$/i, "").replace(/\s+[!]$/, "!").trim();
+  t = t.replace(/^yeni\s+(?=(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)\s+20\d{2})/i, ""); // "Yeni" rozeti
   return buyukHarfDuzelt(t);
 }
 
@@ -109,7 +110,7 @@ export function yayinTarihi(s) {
   const t = ingilizceyiCevir(s);
   let m = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(t);
   if (m) return iso(m[1], +m[2], m[3]);
-  m = /(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]{3,8})\.?\s+(\d{4})/.exec(t);
+  m = /(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]{3,8})\.?\s+(?:(?:pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar),?\s+)?(\d{4})(?!\s?[-–/]\s?20\d{2})/i.exec(t);
   if (m && ayNo(m[2])) return iso(m[1], ayNo(m[2]), m[3]);
   m = /([A-Za-zÇĞİÖŞÜçğıöşü]{3,8})\.?\s+(\d{1,2})\s+(\d{4})/.exec(t);
   if (m && ayNo(m[1])) return iso(m[2], ayNo(m[1]), m[3]);
@@ -127,8 +128,8 @@ export function adrestenTarih(url) {
 /** İngilizce sayfalardaki tarihleri ve kalıpları Türkçe ayrıştırıcının anlayacağı biçime çevirir. */
 export function ingilizceyiCevir(metin) {
   let t = metin ?? "";
-  t = t.replace(new RegExp(`\\b(${ING.join("|")})\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})`, "gi"), (_, a, g, y) => `${g} ${AYLAR[ING.indexOf(a.toLowerCase())]} ${y}`);
-  t = t.replace(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${ING.join("|")})\\b`, "gi"), (_, g, a) => `${g} ${AYLAR[ING.indexOf(a.toLowerCase())]}`);
+  t = t.replace(new RegExp(`(?<!\\p{L})(${ING.join("|")})\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})`, "giu"), (_, a, g, y) => `${g} ${AYLAR[ING.indexOf(a.toLowerCase())]} ${y}`);
+  t = t.replace(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${ING.join("|")})(?!\\p{L})`, "giu"), (_, g, a) => `${g} ${AYLAR[ING.indexOf(a.toLowerCase())]}`);
   t = t.replace(/application deadline|deadline/gi, "son başvuru").replace(/applications? (?:are )?closed/gi, "başvurular tamamlandı");
   // "applications … will be accepted between 10.12.2026-08.01.2027", "applications … close on Friday, 6 Mart 2026"
   t = t.replace(/\bopen(?:s|ing)? on (?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?(\d{1,2} \S+ \d{4}),?/gi, "$1 tarihinde başlayacak. ");

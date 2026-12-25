@@ -260,3 +260,11 @@ test("resim bağlantısının kart metni, aynı ilanın gerçek başlığının 
   const html = '<div><a href="/duyuru/erasmus-2027"><img src="a.jpg"></a><p>Üniversitemiz tarafından yürütülen program için uzun bir açıklama cümlesi burada yer alıyor</p></div><div><a href="/duyuru/erasmus-2027">2027 Erasmus başvuruları</a></div>';
   assert.deepEqual(genelListe(html, "https://x.edu.tr/", /\/duyuru\/.+/).map((o) => o.baslik), ["2027 Erasmus başvuruları"]);
 });
+
+test("Mayıs, İngilizce May sanılmaz; akademik yıl ve gün adı yayın tarihini bozmaz", () => {
+  assert.equal(ingilizceyiCevir("Başvurular 15 Mayıs 2027 tarihine kadar"), "Başvurular 15 Mayıs 2027 tarihine kadar");
+  assert.equal(ingilizceyiCevir("deadline 15 May 2027"), "son başvuru 15 mayıs 2027");
+  assert.equal(yayinTarihi("Eklenme 18 Mayıs Pazartesi, 2026"), "2026-05-18");
+  assert.equal(baslikTemizle("10 Aralık 2026-2027 Bahar Dönemi Lisansüstü Başvuruları"), "2026-2027 Bahar Dönemi Lisansüstü Başvuruları");
+  assert.equal(baslikTemizle("16 Aralık 2026, Çarşamba 2026-2027 Bahar Dönemi Öğrenci Alımı"), "2026-2027 Bahar Dönemi Öğrenci Alımı");
+});
