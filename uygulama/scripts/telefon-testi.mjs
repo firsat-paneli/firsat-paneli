@@ -19,8 +19,8 @@ async function olana(ad, f, sure = 30_000) {
 const onde = () => kabuk("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' || true").includes(PAKET);
 /** Ekrandaki sistem penceresinde (uygulama dışı) düğme varsa dokunur. */
 function varsaDokun(kimlik) {
-  kabuk("uiautomator dump /sdcard/pencere.xml");
-  const m = kabuk("cat /sdcard/pencere.xml").match(new RegExp(`resource-id="${kimlik}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`));
+  // Ekranda hiç pencere yokken döküm alınamaz: düğme de yoktur (eski döküm okunmasın diye önce silinir)
+  const m = kabuk("rm -f /sdcard/pencere.xml; uiautomator dump /sdcard/pencere.xml; cat /sdcard/pencere.xml || true").match(new RegExp(`resource-id="${kimlik}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`));
   if (!m) return false;
   const [x1, y1, x2, y2] = m.slice(1).map(Number);
   kabuk(`input tap ${(x1 + x2) / 2} ${(y1 + y2) / 2}`);
