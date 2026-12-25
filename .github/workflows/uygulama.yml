@@ -39,11 +39,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle # paketler her seferinde inmesin: Maven deposu sık istekte 429 veriyor
+          cache-dependency-path: |
+            uygulama/android/**/*.gradle
+            uygulama/android/gradle/wrapper/gradle-wrapper.properties
       - name: Android paketi
         run: |
           npm run android
           cd android
-          ./gradlew --no-daemon assembleDebug bundleRelease
+          # Paket deposunun geçici reddine karşı bir kez daha denenir; gerçek derleme hatası ikinci denemede de kalır
+          ./gradlew --no-daemon assembleDebug bundleRelease || { sleep 60; ./gradlew --no-daemon assembleDebug bundleRelease; }
       - uses: actions/upload-artifact@v4
         with:
           name: firsat-radari-deneme-apk
