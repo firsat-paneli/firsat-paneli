@@ -102,6 +102,8 @@ export function ayniIlanMi(x, y) {
   if (x.kaynak_url && y.kaynak_url && adresAnahtari(x.kaynak_url) === adresAnahtari(y.kaynak_url)) return true;
   if (x.kaynak_id && x.kaynak_id === y.kaynak_id) return ikiSitedeAyni(x, y); // aynı kaynağın iki ayrı ilanı birleşmez
   if (!tarihUyumlu(x.son_basvuru_tarihi, y.son_basvuru_tarihi)) return false;
+  // Yılda bir açılan tek ulusal program; her okul başka cümleyle duyurur ("… için 11 Ocak'a kadar vaktin var!")
+  if ([x, y].every((s) => /ulusal staj program/i.test(s.baslik) && /başvuru/i.test(s.baslik))) return true;
   // Başka bir üniversitenin ilanını iki okul da duyurmuşsa duyuran kurumun farklı olması önemsizdir
   const anilan = anilanUniversite(x.baslik);
   const ayniUniversite = !!anilan && anilan === anilanUniversite(y.baslik);

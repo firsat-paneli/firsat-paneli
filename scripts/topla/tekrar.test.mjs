@@ -116,3 +116,9 @@ test("üniversitenin ana sitesi ile enstitü sitesindeki aynı ilan birleşir, i
   assert.equal(ayniIlanMi(ana, i("Lisansüstü Tezli Yüksek Lisans Öğrenci Alım İlanı (2026-2027 Bahar)", "lee.munzur.edu.tr")), false);
   assert.equal(ayniIlanMi(i("Lisansüstü Öğrenci Alım İlanı", "fbe.munzur.edu.tr"), i("Lisansüstü Öğrenci Alım İlanı", "sbe.munzur.edu.tr")), false);
 });
+
+test("Ulusal Staj Programı hangi cümleyle duyurulursa duyurulsun tek ilandır", () => {
+  const i = (baslik, kaynak_id, son = "2027-01-11") => ({ baslik, kaynak_id, son_basvuru_tarihi: son, tur: "staj" });
+  assert.equal(ayniIlanMi(i("2027 Ulusal Staj Programı Başvurularını Tamamlamak İçin 11 Ocak’a Kadar Vaktin Var!", "a"), i("Ulusal Staj Programı Başvuruları Uzatılmıştır", "b", null)), true);
+  assert.equal(ayniIlanMi(i("Ulusal Staj Programı Başvuruları Uzatıldı", "a"), i("Yaz Stajı Başvuruları", "b")), false);
+});
