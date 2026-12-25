@@ -140,9 +140,17 @@ export function ingilizceyiCevir(metin) {
 export const KAPANDI = /başvurular(ı)? (tamamlandı|kapandı|sona erdi)|başvuruya kapandı|başvuru süresi (doldu|sona erdi)|etkinlik sona erdi|applications closed/i;
 
 /** Liste sayfası: kaynağın detay desenine uyan bağlantılar. { baslik, url, yayin, kapandi } */
+/** Kartta başlık yerine gelebilen yazılar: gün adı, tarih parçası, "tıklayınız" */
+const BASLIK_OLMAYAN = /^(?:(?:\d{1,2}\s*)?(?:pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık|[a-zçğıöşü]{3})?\s*(?:\d{4})?|(?:detay(?:lar)?(?:lı bilgi)?(?: için)?\s*)?t[ıi]klay[ıi]n[ıi]z|devam[ıi](?:n[ıi] oku)?|daha fazla(?:s[ıi])?|t[üu]m liste|arşive git|read more|[İi]ncele)\s*[.…→»>]*$/iu;
+
 export function genelListe(html, tabanUrl, desen) {
   const $ = cheerio.load(html);
   const sonuc = new Map();
+  const nitelikler = new Map(); // title niteliği → onu taşıyan farklı adresler
+  $("a[href][title]").each((_, a) => {
+    const t = temiz($(a).attr("title"));
+    if (t) nitelikler.set(t, (nitelikler.get(t) ?? new Set()).add($(a).attr("href")));
+  });
   $("a[href]").each((_, a) => {
     let url;
     try { url = new URL($(a).attr("href"), tabanUrl); } catch { return; }
@@ -161,8 +169,15 @@ export function genelListe(html, tabanUrl, desen) {
       kutu = ust;
     }
     const kutuMetni = aralikliMetin($, kutu);
-    const baslik = baslikTemizle(temiz($(a).attr("title")) || temiz($(a).find("h1,h2,h3,h4,h5,h6").first().text()) || aralikliMetin($, a)
-      || temiz(kutu.find("h1,h2,h3,h4,h5,h6").first().text()));
+    const nitelik = temiz($(a).attr("title"));
+    const basliklar = (kok) => kok.find("h1,h2,h3,h4,h5,h6").toArray().map((h) => temiz($(h).text()));
+    const adaylar = [
+      (nitelikler.get(nitelik)?.size ?? 0) < 4 ? nitelik : "", // sitenin adını her bağlantıya yazan siteler var
+      ...basliklar($(a)), aralikliMetin($, a), ...basliklar(kutu),
+      // Hiçbiri başlık değilse kartın en uzun satırı
+      kutu.find("*").toArray().filter((e) => !$(e).children().length).map((e) => temiz($(e).text())).sort((x, y) => y.length - x.length)[0] ?? "",
+    ];
+    const baslik = baslikTemizle(adaylar.find((x) => x && !BASLIK_OLMAYAN.test(x)) ?? "");
     const onceki = sonuc.get(adres);
     const oge = {
       baslik: onceki && onceki.baslik.length >= baslik.length ? onceki.baslik : baslik,

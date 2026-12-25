@@ -245,3 +245,13 @@ test("yayın tarihi sayfanın yapılandırılmış verisinden okunur", () => {
   const d = genelDetay('<script type="application/ld+json">{"datePublished":"2026-12-18T10:00:00+03:00"}</script><h1>Burs Başvuruları Başladı</h1><p>Başvurular başladı.</p>', "https://x.edu.tr/a", "Burs Başvuruları Başladı");
   assert.equal(d.yayin, "2026-12-18");
 });
+
+test("her bağlantıda aynı olan title niteliği ve gün adı başlık sayılmaz", () => {
+  const html = [1, 2, 3, 4, 5].map((n) => `<li><a title="Ege Üniversitesi" href="/duyuru/burs-ilani-${n}">Burs başvuruları ${n}. ilan</a></li>`).join("")
+    + '<div><a href="/duyuru/erasmus-staj-ilani"><h4>Çarşamba</h4><span>23</span><p>Erasmus staj hareketliliği başvuruları</p></a></div>'
+    + '<div><p>Yemek bursu başvuruları başladı</p><a href="/duyuru/yemek-bursu-2026">tıklayınız.</a></div>';
+  const b = genelListe(`<ul>${html}</ul>`, "https://ege.edu.tr/", /\/duyuru\/.+/).map((o) => o.baslik);
+  assert.equal(b[0], "Burs başvuruları 1. ilan");
+  assert.match(b[5], /Erasmus staj hareketliliği başvuruları/);
+  assert.equal(b[6], "Yemek bursu başvuruları başladı");
+});
