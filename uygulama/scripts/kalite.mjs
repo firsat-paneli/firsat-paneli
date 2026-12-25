@@ -57,7 +57,7 @@ const EN_UZUN = 110;
 export function baslikDuzelt(baslik, aciklama) {
   let b = baslik.replace(/[\u200b-\u200d\ufeff]/g, "").replace(/\s+/g, " ").trim();
   b = b.replace(/^-(20\d{2})(?=\s)/, (_, y) => `${y - 1}-${y}`); // "2026-2027"nin başı kopmuş
-  b = b.replace(/^kurum (?:içi|dışı)\s+(?!yatay)(?=\S+\s+\S)/iu, "").replace(/^(\d{1,2}) (\p{L}+) (\d{4}), \p{L}+\s+(?=\S)/u, "");
+  b = b.replace(/^kurum (?:[iİ]çi|dışı)\s+(?!yatay)(?=\S+\s+\S)/iu, "").replace(/^(\d{1,2}) (\p{L}+) (\d{4}), \p{L}+\s+(?=\S)/u, "");
   b = b.replace(/\s+\d+\s+(?:dakika|saat|gün|hafta|ay)\s+önce(?:\s+\d+)?$/i, "");
   b = b.replace(/\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}(?:\s+\d{1,2}[:.]\d{2})?(?:\s+\S+\.(?:edu|gov|org|com)(?:\.tr)?)?$/i, "");
   b = b.replace(/^(?:genel|duyuru)?\s*\d{1,2}[./]\d{1,2}[./]\d{4}\s+(?=\p{L})(?!tarih)/iu, "");

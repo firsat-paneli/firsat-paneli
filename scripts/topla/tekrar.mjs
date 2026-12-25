@@ -15,7 +15,7 @@ hakkinda hakkindaki duyuru duyurusu duyurulari ilan ilani ilanlari ilanimiz bilg
 kapsaminda kapsamindaki universitemize universitemiz universitemizde universitemizin universite universitesi
 tahsis edilen kontenjan kontenjanlari kontenjanlar kilavuzu kilavuz tercih tercihleri sureci surec
 ve ile icin olan olarak bir bu da de ya veya mi
-son gun tarih tarihi tarihli tarihleri suresi sure uzatimi uzatma yeni guncel onemli dikkatine ogrenci ogrencileri ogrencilerimiz ogrencilerimizin
+son gun kadar tarihine tarih tarihi tarihli tarihleri suresi sure uzatimi uzatma yeni guncel onemli dikkatine ogrenci ogrencileri ogrencilerimiz ogrencilerimizin
 program programi programlari egitimi rektorlugu sona eriyor erdi eriyor eren
 `.split(/\s+/).filter(Boolean));
 
