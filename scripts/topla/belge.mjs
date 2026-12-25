@@ -24,15 +24,18 @@ export function devamAdaylari(baglantilar, ilanUrl, metin) {
     try { u = new URL(b.url); } catch { continue; }
     let yol = u.pathname;
     try { yol = decodeURIComponent(yol); } catch { /* bozuk kodlama */ }
-    const ad = `${b.metin} ${yol.split("/").pop()}`;
+    // Türkçe küçük harf: "TIKLAYINIZ" ve "İLAN" yalnızca böyle "tıklayınız" ve "ilan" ile eşleşir
+    const yazi = b.metin.toLocaleLowerCase("tr"), dosya = /\.(?:ashx|aspx|php)$/i.test(yol) ? [...u.searchParams.values()].find((v) => /\.(pdf|docx)$/i.test(v)) : null; // "indir.ashx?f=ilan.pdf"
+    const son = dosya ?? yol.split("/").pop();
+    const ad = `${yazi} ${son} ${son.toLocaleLowerCase("tr")}`;
     if (!/^https?:$/.test(u.protocol) || (ISTENMEYEN.test(ad) && !ONCELIKLI.test(ad))) continue;
-    const tur = /\.pdf$/i.test(yol) ? "pdf" : /\.docx$/i.test(yol) ? "docx" : "sayfa";
+    const tur = /\.pdf$/i.test(dosya ?? yol) ? "pdf" : /\.docx$/i.test(dosya ?? yol) ? "docx" : "sayfa";
     if (tur === "sayfa") {
       // Yalnızca "ayrıntı için tıklayınız" diyen kısa ilanda ve aynı kurumun sitesinde
-      if (metin.length > 700 || !u.hostname.endsWith(ev) || b.url === ilanUrl || !/tıkla|detay|ayrıntı|devam/i.test(b.metin)) continue;
+      if (metin.length > 700 || !u.hostname.endsWith(ev) || b.url === ilanUrl || !/tıkla|tikla|detay|ayrıntı|devam/.test(yazi)) continue;
       if (/login|giris|oibs|ubys|basvuru\./i.test(b.url) || /\.\w{3,4}$/.test(yol) && !/\.(html?|aspx?|php)$/i.test(yol)) continue;
     }
-    puanli.push({ tur, url: b.url, metin: b.metin, puan: (tur === "sayfa" ? 0 : 1) + (ISTENEN.test(ad) ? 2 : 0) + (/takvim/i.test(ad) ? 1 : 0) });
+    puanli.push({ tur, ad, url: b.url, metin: b.metin, puan: (tur === "sayfa" ? 0 : 1) + (ISTENEN.test(ad) ? 2 : 0) + (/takvim/i.test(ad) ? 1 : 0) });
   }
   return puanli.sort((a, b) => b.puan - a.puan).slice(0, 2);
 }
@@ -73,9 +76,16 @@ export function belgedenTarih(metin, yayin, yayinKesin = true) {
 
 /** Tarihi ilan metninde yazmayan ilan için ekleri ve devam sayfasını sırayla okur; bulamazsa null. */
 export async function devamdanTarih({ baslik, metin, baglantilar, url, yayin, yayinKesin = true }, sayfaMetni) {
-  for (const aday of devamAdaylari(baglantilar, url, metin)) {
+  const adaylar = devamAdaylari(baglantilar, url, metin);
+  for (const aday of adaylar) {
     try {
-      const icerik = aday.tur === "sayfa" ? await sayfaMetni(aday.url, baslik) : await belgeGetir(aday);
+      let icerik;
+      if (aday.tur === "sayfa") {
+        const sayfa = await sayfaMetni(aday.url, baslik);
+        icerik = sayfa.metin;
+        // Devam sayfası da yalnızca belgeye götürüyorsa o belge de okunur; daha ileri gidilmez
+        if (sayfa.baglantilar?.length) adaylar.push(...devamAdaylari(sayfa.baglantilar, aday.url, sayfa.metin).filter((x) => x.tur !== "sayfa" && (sayfa.baslikBulundu || (ONCELIKLI.test(x.ad) && /20\d{2}|bahar|güz|guz/i.test(x.ad))) && !adaylar.some((y) => y.url === x.url)));
+      } else icerik = await belgeGetir(aday);
       const tarih = icerik && belgedenTarih(icerik, yayin, yayinKesin);
       if (tarih) {
         // Tarihin geçtiği yerler denetim için günlüğe yazılır

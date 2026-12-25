@@ -104,3 +104,11 @@ test("konu sayfaları yalnızca açık ilanı olan tür ve okul için üretilir"
   assert.deepEqual(konulariCikar(h).map((x) => x.yol), ["burs", "ege-universitesi"]);
   assert.equal(adresAdi("İstanbul Şişli Güzel Çağ"), "istanbul-sisli-guzel-cag");
 });
+
+test("başka kampüsteki buluşma yalnızca o şehirdeki öğrenciye önerilir", () => {
+  const p = { id: "x", universite: "Ege Üniversitesi", sehir: "İzmir", bolum: null, sinif: 2, ogrenim_durumu: "lisans", ilgi_alanlari: [] } as unknown as Profil;
+  const e = (baslik: string, x = {}) => uygunlukOzeti(f({ baslik, tur: "duyuru", otomatik: true, son_basvuru_tarihi: null, ...x }), p);
+  assert.equal(e("TÜSİAD Bu Gençlikte İŞ Var! Sivas Bilim ve Teknoloji Üniversitesi'nde", { kurum: "Sivas Bilim ve Teknoloji Üniversitesi" }), "uygun_degil");
+  assert.equal(e("Kariyer Buluşması", { sehir: "İzmir" }), "uygun");
+  assert.equal(e("Fulbright Bursu Webinarı", { online: true, sehir: "Şırnak" }), "uygun");
+});

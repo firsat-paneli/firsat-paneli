@@ -79,7 +79,7 @@ const SEHIR_MERKEZI: Record<string, string> = { Bandırma: "Balıkesir" };
 const sehirAdi = (s: string | null | undefined) => (!s || s === "Diğer" ? null : SEHIR_MERKEZI[s] ?? s);
 
 /** Kısa ve yüz yüze: başka şehirden gidilmesi beklenmez. Kongre ve yarışma gibi yolculuğa değenler sayılmaz. */
-const YEREL = /kurs(?!iyer)|seminer|panel|söyleşi|atölye|tanıtım günleri|bilgilendirme buluşma/;
+const YEREL = /kurs(?!iyer)|seminer|panel|söyleşi|atölye|tanıtım günleri|buluşma|bilgilendirme toplantı|üniversitesi['’]nde(?!\p{L})/u;
 
 /** Yerel etkinliğin şehri; çevrim içiyse, yerel değilse ya da bilinmiyorsa null. */
 function yerelSehir(f: Firsat, ad: string): string | null {

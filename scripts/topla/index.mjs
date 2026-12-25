@@ -12,7 +12,7 @@ import { DOGRULAMA, detayAyristir, listeAyristir, sayfaGetir, tarayiciylaGetir }
 import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, birimAdiMi, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
-import { OTO_ALAKASIZ, OTO_FIRSAT, anilanOkul, baglantiOrnekleri, birimSiteleri, gecmisDonem, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, universiteListesi } from "./otomatik.mjs";
+import { OTO_ALAKASIZ, OTO_FIRSAT, anilanOkul, baglantiOrnekleri, birimSiteleri, gecmisDonem, listeSayfasiBul, okulunSehri, otomatikKaynak, sabitSayfaMi, universiteListesi } from "./otomatik.mjs";
 import { ALAKASIZ_BASLIK, etkinlikGunuGercekMi, ilgiliMi, kuralIleAyristir, tarihleriBul, turkiyeMi, yaklasanDonem, yalnizPersonel } from "./kural.mjs";
 import { belgeGetir, devamdanTarih } from "./belge.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
@@ -272,7 +272,7 @@ async function main() {
       if (yalnizPersonel(d.metin)) { ele("yalnızca personele açık", d.baslik); continue; }
       if (kaynak.yalnizTurkiye && !turkiyeMi(d.baslik, d.metin)) { ele("yurt dışı", d.baslik); continue; }
       // Yılı yazılmamış tarihler ("4 Ocak") yayın tarihine, o da yoksa bugüne göre tamamlanır
-      const girdi = { baslik: d.baslik, metin: d.metin, yayin: d.yayin && d.yayin <= bugun ? d.yayin : bugun, yayinKesin: !!d.yayin || kaynak.tip !== "genel", baglantilar: d.baglantilar, kaynakId: kaynak.id, kaynakAd: kaynak.ad, sehir: kaynak.sehir, universite: kaynak.universite };
+      const girdi = { baslik: d.baslik, metin: d.metin, yayin: d.yayin && d.yayin <= bugun ? d.yayin : bugun, yayinKesin: !!d.yayin || kaynak.tip !== "genel", baglantilar: d.baglantilar, kaynakId: kaynak.id, kaynakAd: kaynak.ad, sehir: (kaynak.universite && okulunSehri(anilanOkul(d.baslik))) || (kaynak.sehir ?? null), universite: kaynak.universite };
       const k = kuralIleAyristir(girdi);
       let yz = null;
       if (yzAcik()) {
@@ -285,8 +285,8 @@ async function main() {
       if (!satir.son_basvuru_tarihi && kaynak.tip === "genel") {
         const ek = await devamdanTarih({ ...d, yayin: girdi.yayin, yayinKesin: girdi.yayinKesin }, async (adres, baslik) => {
           const icerik = await getir(adres);
-          if (/^\s*%PDF/.test(icerik)) return belgeGetir({ url: adres, tur: "pdf" }); // uzantısı olmayan belge bağlantısı
-          return genelDetay(icerik, adres, baslik).metin;
+          if (/^\s*%PDF/.test(icerik)) return { metin: await belgeGetir({ url: adres, tur: "pdf" }) }; // uzantısı olmayan belge bağlantısı
+          return genelDetay(icerik, adres, baslik);
         });
         if (ek) {
           satir.son_basvuru_tarihi = ek.son_basvuru_tarihi;

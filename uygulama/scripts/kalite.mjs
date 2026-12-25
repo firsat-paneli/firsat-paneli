@@ -36,7 +36,7 @@ const TURLER = [
   ["erasmus", soz("erasmus\\+?", "ka ?1[37]1(?:-.*)?", "(?:staj|öğrenim) hareketlili.*", "mevlana", "farabi")],
   ["hackathon", soz("hackathon\\p{L}*", "hackaton\\p{L}*", "ideathon\\p{L}*", "datathon\\p{L}*")],
   ["yarisma", soz("yarışma\\p{L}*", "teknofest", "challenge")],
-  ["yukseklisans", soz("lisansüstü", "enstitüsü .*(?:başvuru|öğrenci alım|kontenjan).*", "tezs?li.*(?:başvuru|öğrenci alım).*", "bahar (?:yarıyılı|dönemi) .*öğrenci alım.*", "bahar başvuru dönemi", "(?:yüksek lisans|doktora).*(?:başvuru|kontenjan|alım|geçiş|program|kabul|ilan).*")],
+  ["yukseklisans", soz("lisansüstü", "enstitüsü .*(?:başvuru|öğrenci alım|kontenjan|yatay geçiş).*", "tezs?li.*(?:başvuru|öğrenci alım).*", "bahar (?:yarıyılı|dönemi) .*öğrenci alım.*", "bahar başvuru dönemi", "(?:yüksek lisans|doktora).*(?:başvuru|kontenjan|alım|geçiş|program|kabul|ilan).*")],
   ["staj", soz("staj\\p{L}*", "[iı]ntern(?:ship)?", "işletmede mesleki eğitim.*")],
   ["burs", soz("burs", "bursu", "bursları", "burslar", "bursları?n\\p{L}*")],
   ["etkinlik", soz("kongre\\p{L}*", "konferans\\p{L}*", "panel\\p{L}*", "seminer\\p{L}*", "söyleşi\\p{L}*", "bildiri çağrısı", "zirve\\p{L}*", "webinar\\p{L}*", "buluşma\\p{L}*", "fuar\\p{L}*")],
@@ -48,7 +48,7 @@ const DELIL_ISTER = new Set(["kadro", "yukseklisans", "burs", "sinav"]);
 const BASVURUYA_CAGRI = /başvur|alım|kontenjan|kabul|ilan|burs|çağrı|program(?:ı|ları)?$|…$/;
 
 // Üniversitenin yalnızca kendi öğrencisine açık işlemleri
-const OKULA_OZEL = soz("kurum ?içi yatay geçiş.*", "iş ?kur gençlik programı.*", "yemek bursu.*", "kısmi zamanlı.*", "tez döneminde.*", "çift ?anadal.*", "yandal.*", "sosyal transkript.*", ".*yüksekokulumuz.*", ".*fakültemiz.*", ".*öğrencilerimiz.*");
+const OKULA_OZEL = soz("kurum ?içi yatay geçiş.*", "iş ?kur gençlik programı.*", "yemek bursu.*", "kısmi zamanlı.*", "tez döneminde.*", "çift ?anadal.*", "yandal.*", "sosyal transkript.*", ".*yüksekokulumuz.*", ".*fakültemiz.*", ".*öğrencilerimiz.*", "akran kariyer.*", "kariyerini planlayalım.*", "topluluğu .*yarışma.*", "yılbaşı temalı.*");
 const HERKESE_ACIK_ERASMUS = soz("ka152", "gençlik değişimi", "mundus", "ka154");
 
 const okullar = JSON.parse(readFileSync(new URL("../src/lib/universiteler.json", import.meta.url), "utf8")).map((u) => u.ad);

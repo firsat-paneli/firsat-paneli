@@ -22,6 +22,9 @@ export function anilanOkul(baslik) {
   return (m && okulAdlari.get(m[1].replace(/\s+/g, " "))) || null;
 }
 
+/** Listedeki yazılışıyla verilen üniversitenin şehri. */
+export const okulunSehri = (ad) => (ad && universiteListesi().find((u) => u.ad === ad)?.sehir) || null;
+
 const kacis = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
