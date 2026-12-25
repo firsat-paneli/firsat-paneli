@@ -22,5 +22,6 @@ test("süresi geçen kopya açık ilanı elemez", () => {
 test("şirket stajları istenirse gizlenir, kamu stajı kalır", () => {
   const l = [ilan({ tur: "staj", kurum_tipi: "ozel_sektor" }), ilan({ id: "b", baslik: "Ulusal Staj Programı", tur: "staj", kurum_tipi: "kamu" })];
   assert.deepEqual(hazirla(l, { ozelStajGizle: true }).map((x) => x.id), ["b"]);
+  assert.equal(hazirla([ilan({ baslik: "Örnek Teknoloji A.Ş. İş Programı", tur: "duyuru" })], { ozelStajGizle: true }).length, 0);
   assert.equal(hazirla(l).length, 2);
 });

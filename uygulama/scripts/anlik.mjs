@@ -23,7 +23,7 @@ const kamuStajiMi = (s) => (s.kurum_tipi ? ["kamu", "devlet_universitesi"].inclu
   : /ulusal staj|bakanlığı|başkanlığı|belediye|tübitak|merkez bankası|genel müdürlüğü|erasmus|hareketlili|doktora staj/.test(`${s.baslik} ${s.kurum ?? ""}`.toLocaleLowerCase("tr")));
 
 /** Türü "staj" olmasa da şirketin eleman ya da stajyer araması mı? ("Yeni Mezun İstihdamı", "MT Programı") */
-const sirketIsi = (s) => /istihdam|iş programı|iş ilanı|pozisyonu|stajyer|(?<!\p{L})(?:intern(?:ship)?|mt) (?:program|poz)|işe alım/iu.test(s.baslik) && !/iş ?kur/i.test(s.baslik);
+const sirketIsi = (s) => /istihdam|iş programı|iş ilanı|pozisyonu|stajyer|(?<!\p{L})(?:intern(?:ship)?|mt) (?:program|poz)|işe alım/iu.test(s.baslik.toLocaleLowerCase("tr")) && !/iş ?kur/.test(s.baslik.toLocaleLowerCase("tr"));
 
 /** Saf dönüşüm: ham satırlar -> yayınlanacak ilanlar. */
 export function yayinaHazirla(satirlar, { bugun, ozelStajGizle = false }) {

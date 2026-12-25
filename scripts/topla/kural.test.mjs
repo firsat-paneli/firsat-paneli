@@ -235,3 +235,12 @@ test("başvurusu çevrim içi olan program çevrim içi sayılmaz", () => {
   assert.equal(o("Uzaktan Öğretim Tezsiz Yüksek Lisans Başvuruları", "", "yukseklisans"), true);
   assert.equal(o("İstatistik Kursu", "Kurs çevrim içi yapılacaktır.", "duyuru"), true);
 });
+
+test("takvim tablosunda sonuç, sınav ve inceleme günleri son başvuru sayılmaz", () => {
+  const son = (metin) => tarihleriSinifla(metin, "2026-12-25").son_basvuru_tarihi;
+  assert.equal(son("Yazılı veya Sözlü Sınavları 14 Ocak 2027 Ana bilim Dalları Tarafından Öğrenci Alım Sonuçlarının Gönderilmesinin Son Günü 18 Ocak 2027 Lisansüstü Programlara Yapılan Başvuru Sonuçlarının Duyurulmasının Son Günü"), null);
+  assert.equal(son("Başvuruların Ön İncelemesi 14-15 Ocak 2027 Yazılı ve/veya Sözlü Sınavlar (Doktora Programları için) 18 Ocak 2027"), null);
+  assert.equal(son("Sınav Sonuçlarının İlanının Son Günü 22 Ocak 2027 Bütünleme Sınavları 27-28 Ocak 2027 Bütünleme Sınav Sonuçları İlanının Son Günü 31 Ocak 2027"), null);
+  assert.equal(son("Erasmus sınav başvurularının son günü 12 Ocak 2027"), "2027-01-12");
+  assert.equal(son("Uzmanlık Programları başvuruları 20.01.2027 tarihinde sonlanacaktır."), "2027-01-20");
+});

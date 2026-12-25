@@ -23,7 +23,7 @@ const GIZLE = [
   soz("sınav (?:program|bilgi|yer).*", "bilim sınavı ve mülakat.*", "değerlendirme liste.*", "önemli tarihler.*", "firma başvuruları.*", "e-posta adresi.*", "başvuru sistemi (?:hakkında|değişikliği).*", "online başvuru(?:ları|lar)? hakkında", "başvuru bağlantısı"),
   // Başvurusu bitmiş işlerin duyuruları, İngilizce haber başlıkları ve yalnızca bölüm tanıtan sayfalar
   soz("başvuran adaylar.*mülakat.*", "başvuru yapan öğrenci.*", "sonuç belge.*", "sınıf listeler?i", "nihai liste.*", "sınav[ıi]na girecek.*", "sınav[ıi] yer.*", "yeterlili?k sınav.*", "program[ıi] öğrencilerinin dikkatine", "gerçekleşti", "süreç izleme.*", "(?:meeting|event|seminar) held", "discussed"),
-  soz("bap .*çağrı.*", "1007 program.*", "teklif çağrısı proje toplantı.*", "yüzme havuzu", "üniversite tanıtım gün.*", "güz dönemi sosyal transkript.*"),
+  soz("bap .*çağrı.*", "1007 program.*", "teklif çağrısı proje toplantı.*", "yüzme havuzu", "üniversite tanıtım gün.*", "güz dönemi sosyal transkript.*", "araştırma merkezi hk\\.?$"),
   soz("güz dönemi (?:başvuruları )?(?:fen|sosyal|sağlık|eğitim) bilimleri enstitüsü"),
   /^[\p{L}\s,]+ (?:tezli |tezsiz )?yüksek lisans$/u,
   /^https?:/,
