@@ -177,3 +177,25 @@ export function otomatikKaynak(u) {
     sinir: 10,
   };
 }
+
+const ENSTITULER = [
+  [/^(fbe|fenbil|fen-?bilimleri|fenbilim)/, "Fen Bilimleri Enstitüsü"],
+  [/^(sbe\.|sosyal-?bil)/, "Sosyal Bilimler Enstitüsü"],
+  [/^(sabe\.|sagbe\.|sagbil|saglik-?b)/, "Sağlık Bilimleri Enstitüsü"],
+  [/^(ebe\.|egitim-?bil)/, "Eğitim Bilimleri Enstitüsü"],
+];
+/** Sitesinin adından belli olan enstitü ("fbe.ornek.edu.tr"); belli değilse null. */
+export function siteninEnstitusu(url) {
+  let ad; try { ad = new URL(url).hostname.replace(/^www\./, ""); } catch { return null; }
+  return ENSTITULER.find(([desen]) => desen.test(ad))?.[1] ?? null;
+}
+
+/**
+ * Aynı üniversitenin iki enstitüsü "Lisansüstü Öğrenci Alım İlanı" gibi aynı başlığı kullanıyor.
+ * Başlık enstitüyü söylemiyorsa başına eklenir: ilanlar karışmaz, öğrenci hangisi olduğunu görür.
+ */
+export function enstituluBaslik(baslik, url) {
+  const enstitu = siteninEnstitusu(url);
+  if (!enstitu || /enstit/i.test(baslik) || !/lisansüstü|yüksek lisans|doktora|öğrenci alım/.test(baslik.toLocaleLowerCase("tr"))) return baslik;
+  return `${enstitu}: ${baslik}`;
+}

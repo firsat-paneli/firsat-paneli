@@ -113,3 +113,7 @@ test("hitap ve 'Yeni' rozeti başlıktan ayıklanır", () => {
   assert.equal(baslikDuzelt("Yeni 7592 Sayılı Kanun Kapsamında Yatay Geçiş", ""), "7592 Sayılı Kanun Kapsamında Yatay Geçiş");
   assert.equal(baslikDuzelt("Yeni Nesil Girişimciler Yarışması", ""), "Yeni Nesil Girişimciler Yarışması");
 });
+test("eklenen enstitü adı başlık kurallarını etkilemez", () => {
+  assert.equal(dene({ baslik: "Fen Bilimleri Enstitüsü: Değerli Öğrenci Adaylarımız, 2026-2027 Bahar Dönemi Lisansüstü Program Başvurularımız Başlamıştır", tur: "yukseklisans" }).baslik.startsWith("Fen Bilimleri Enstitüsü: 2026-2027"), true);
+  assert.equal(dene({ baslik: "Sosyal Bilimler Enstitüsü: http://sbe.ornek.edu.tr/haber/doktora" }), null);
+});

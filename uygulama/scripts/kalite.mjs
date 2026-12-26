@@ -137,6 +137,14 @@ function donemiGecti(baslik, bugun) {
 
 /** Tek ilanı düzeltir. Öğrenciye açık bir fırsat değilse null döner. */
 export function kaliteDuzelt(s, bugun) {
+  // Toplayıcının eklediği enstitü adı ("Fen Bilimleri Enstitüsü: …") başlık kurallarını etkilemesin
+  const [, enstitu, baslik] = /^(\p{L}+ Bilimler\p{L}* Enstitüsü: )(.+)$/u.exec(s.baslik) ?? [];
+  if (!enstitu) return duzelt(s, bugun);
+  const y = duzelt({ ...s, baslik }, bugun);
+  return y && { ...y, baslik: enstitu + y.baslik };
+}
+
+function duzelt(s, bugun) {
   if (s.otomatik !== true) return s;
   const b = kucuk(s.baslik);
   if (GIZLE.some((d) => d.test(b))) return null;

@@ -12,7 +12,7 @@ import { DOGRULAMA, detayAyristir, listeAyristir, sayfaGetir, tarayiciylaGetir }
 import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, birimAdiMi, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
-import { OTO_ALAKASIZ, OTO_FIRSAT, anilanOkul, baglantiOrnekleri, birimSiteleri, gecmisDonem, listeSayfasiBul, okulunSehri, otomatikKaynak, sabitSayfaMi, universiteListesi } from "./otomatik.mjs";
+import { OTO_ALAKASIZ, OTO_FIRSAT, anilanOkul, baglantiOrnekleri, birimSiteleri, enstituluBaslik, gecmisDonem, listeSayfasiBul, okulunSehri, otomatikKaynak, sabitSayfaMi, siteninEnstitusu, universiteListesi } from "./otomatik.mjs";
 import { ALAKASIZ_BASLIK, etkinlikGunuGercekMi, ilgiliMi, kuralIleAyristir, tarihleriBul, turkiyeMi, yaklasanDonem, yalnizPersonel } from "./kural.mjs";
 import { belgeGetir, devamdanTarih } from "./belge.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
@@ -81,7 +81,7 @@ function satirYap(kaynak, d, k, yz) {
   const metin = d.aciklama || d.metin;
   const aciklama = yz?.aciklama || (metin ? (metin.length > 320 ? `${metin.slice(0, 320).replace(/\s+\S*$/, "")}…` : metin) : null);
   const satir = {
-    baslik: d.baslik,
+    baslik: kaynak.universite ? enstituluBaslik(d.baslik, d.url) : d.baslik,
     tur: turSec(kaynak, yz?.tur ?? k.tur),
     // Üniversite başka bir üniversitenin öğrenci alımını duyurmuşsa ilanın sahibi o üniversitedir
     kurum: (kaynak.universite && anilanOkul(d.baslik)) || kaynak.ad,
@@ -141,7 +141,8 @@ async function main() {
     const cikti = [];
     // "Lisansüstü Öğrenci Alım İlanı" başlığını onlarca üniversite kullanır: aynı başlık yalnızca aynı kaynakta tekrardır,
     // farklı kurumların gerçekten aynı ilanını tekrarlariAyikla birleştirir
-    const baslikAnahtari = (b) => `${kaynak.id}|${normal(b)}`;
+    // Bir üniversitenin iki enstitüsü de aynı başlığı kullanabilir: enstitü sitesi anahtara girer
+    const baslikAnahtari = (o) => `${kaynak.id}|${siteninEnstitusu(o.url) ?? ""}|${normal(o.baslik)}`;
     const yaz = (s) => cikti.push(s);
     const ele = (neden, baslik) => { if (AYRINTI) yaz(`  - ${neden}: ${baslik}`); };
     let tarayici = false; // içeriği tarayıcıda çizilen site: sayfalar Chrome ile okunur
@@ -228,7 +229,7 @@ async function main() {
       if (adresler.has(oge.url)) { ele("tekrar (adres)", oge.baslik); continue; }
       if (oge.kapandi) { ele("başvurular kapandı", oge.baslik); continue; }
       if (oge.yayin && gunFarki(bugun, oge.yayin) > EN_ESKI_GUN) { ele("eski", oge.baslik); continue; }
-      if (basliklar.has(baslikAnahtari(oge.baslik))) { ele("tekrar", oge.baslik); continue; }
+      if (basliklar.has(baslikAnahtari(oge))) { ele("tekrar", oge.baslik); continue; }
       if (GENEL_BASLIK.test(oge.baslik.trim())) { ele("liste sayfası başlığı", oge.baslik); continue; }
       if (ALAKASIZ_BASLIK.test(oge.baslik.toLocaleLowerCase("tr"))) { ele("ilgisiz (başlık)", oge.baslik); continue; }
       if (kaynak.kartSart && !kaynak.kartSart.test(`${oge.baslik} ${oge.ozet}`)) { ele("başvuruya açık değil (kart)", oge.baslik); continue; }
@@ -301,7 +302,7 @@ async function main() {
       if (kaynak.otomatik && /\s[|–]\s/.test(satir.baslik)) { ele("başlık yerine site adı geldi", satir.baslik); continue; }
       if (GENEL_BASLIK.test(satir.baslik.trim())) { ele("liste sayfası başlığı", satir.baslik); continue; }
       if (!guncelMi(satir, d.yayin, kaynak)) { ele(`güncel değil (son ${satir.son_basvuru_tarihi ?? "-"}, gün ${satir.etkinlik_tarihi ?? "-"}, yayın ${d.yayin})`, d.baslik); continue; }
-      basliklar.add(baslikAnahtari(oge.baslik));
+      basliklar.add(baslikAnahtari(oge));
       adresler.add(oge.url);
       satirlar.push(satir);
       alinan++;

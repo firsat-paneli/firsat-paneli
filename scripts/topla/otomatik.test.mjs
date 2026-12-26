@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { OTO_ALAKASIZ, anilanOkul, baglantiOrnekleri, birimSiteleri, gecmisDonem, ilanDeseni, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, serbestDesen, universiteListesi } from "./otomatik.mjs";
+import { OTO_ALAKASIZ, anilanOkul, baglantiOrnekleri, birimSiteleri, enstituluBaslik, gecmisDonem, ilanDeseni, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, serbestDesen, universiteListesi } from "./otomatik.mjs";
 import { genelListe } from "./genel.mjs";
 
 test("üniversite listesi: tekrar yok, alanlar geçerli", () => {
@@ -109,4 +109,15 @@ test("geçmiş dönemin tarihsiz ilanı açılmadan elenir", () => {
   const g = "2026-12-25";
   for (const b of ["2026-2027 Eğitim-Öğretim Yılı Güz Yarıyılı Lisansüstü Programlara Başvuru İlanı", "2023-2024 Bahar Lisansüstü Başvuruları", "2024 Yaz Stajı Başvuruları"]) assert.ok(gecmisDonem(b, g), b);
   for (const b of ["2026-2027 Bahar Dönemi Başvuruları", "2027-2028 Güz Erasmus İlanı", "2025 Projesi Erasmus+ Staj Hareketliliği", "Burs Başvuruları", "100/2000 YÖK Doktora Bursu", "2026-1-TR01-KA131 İlanı"]) assert.ok(!gecmisDonem(b, g), b);
+});
+
+test("iki enstitünün aynı başlıklı ilanı ayrı kalır, başlık enstitüyü söyler", async () => {
+  const { ayniIlanMi } = await import("./tekrar.mjs");
+  const i = (alt, son) => { const u = `https://${alt}.ornek.edu.tr/duyuru/1`; return { baslik: enstituluBaslik("Lisansüstü Programlara Yeni Öğrenci Alımı Başvuru İlanı", u), kaynak_url: u, kaynak_id: "oto-ornek", kurum: "Örnek Üniversitesi", tur: "yukseklisans", son_basvuru_tarihi: son }; };
+  assert.equal(i("sbe").baslik, "Sosyal Bilimler Enstitüsü: Lisansüstü Programlara Yeni Öğrenci Alımı Başvuru İlanı");
+  assert.equal(ayniIlanMi(i("sbe", "2026-12-30"), i("fbe", "2027-01-10")), false);
+  assert.equal(ayniIlanMi(i("sbe", "2026-12-30"), i("fbe", "2026-12-30")), false);
+  assert.equal(enstituluBaslik("Fen Bilimleri Enstitüsü Öğrenci Alımı", "https://fbe.ornek.edu.tr/1"), "Fen Bilimleri Enstitüsü Öğrenci Alımı");
+  assert.equal(enstituluBaslik("Bahar Şenliği", "https://fbe.ornek.edu.tr/1"), "Bahar Şenliği");
+  assert.equal(enstituluBaslik("Lisansüstü Başvuruları", "https://lee.ornek.edu.tr/1"), "Lisansüstü Başvuruları");
 });
