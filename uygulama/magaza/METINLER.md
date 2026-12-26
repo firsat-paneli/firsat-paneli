@@ -18,7 +18,7 @@ SANA UYANLAR ÖNDE
 Okulunu, bölümünü ve sınıfını seç. Uygulama her ilanın şartlarını profilinle karşılaştırır, sana uyanları öne çıkarır ve neden uyduğunu madde madde gösterir.
 
 SON TARİHİ KAÇIRMA
-Kaydettiğin ilanlar için son başvuru gününden 7 gün ve 1 gün önce telefonuna hatırlatma gelir. İstersen tarihleri takvimine de aktarabilirsin.
+Kaydettiğin ilanlar için son başvuru gününden 7 gün ve 1 gün önce telefonuna hatırlatma gelir. İstersen tarihleri takvimine de aktarabilirsin. Her kayıt için kendi hazırlık listeni tutabilir, son tarihi değişen ilanı görebilir, istersen pazartesi sabahları haftalık özet alabilirsin.
 
 BAŞVURULARINI TAKİP ET
 Kaydettiğin ilanlara not ekle, başvurduklarını ve sonuç beklediklerini işaretle.

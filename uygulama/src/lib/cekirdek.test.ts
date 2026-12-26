@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { aramayaUyar } from "./arama";
-import { coz, type YerelKayit } from "./depo";
+import { coz, depo, type YerelKayit } from "./depo";
 import { firsatTamamla } from "./firsat";
 import { hatirlatmaPlani, numara } from "./hatirlatmaPlani";
+import { haftalikPlan } from "./haftalikPlan";
+import { hazirlikEkle, onerilenler } from "./hazirlik";
 import { benzerIlanlar } from "./benzer";
 import { adresAdi, konulariCikar } from "./konular";
 import { sanaUygunMu, uygunlukOzeti, uygunlukSatirlari } from "./uygunluk";
@@ -111,4 +113,36 @@ test("başka kampüsteki buluşma yalnızca o şehirdeki öğrenciye önerilir",
   assert.equal(e("TÜSİAD Bu Gençlikte İŞ Var! Sivas Bilim ve Teknoloji Üniversitesi'nde", { kurum: "Sivas Bilim ve Teknoloji Üniversitesi" }), "uygun_degil");
   assert.equal(e("Kariyer Buluşması", { sehir: "İzmir" }), "uygun");
   assert.equal(e("Fulbright Bursu Webinarı", { online: true, sehir: "Şırnak" }), "uygun");
+});
+
+test("hazırlık listesi boş ve tekrar maddeyi almaz, öneriler eklenince azalır", () => {
+  const l = hazirlikEkle(hazirlikEkle([], "  Öğrenci   belgesi "), "öğrenci belgesi");
+  assert.deepEqual(l, [{ ad: "Öğrenci belgesi", tamam: false }]);
+  assert.equal(hazirlikEkle(l, "  "), l);
+  assert.ok(!onerilenler("burs", l).includes("Öğrenci belgesi"));
+  const s = coz(JSON.stringify({ surum: 1, kayitlar: { a: { ...k(), hazirlik: [{ ad: "CV", tamam: true }, { ad: 5 }, null], eskiTarih: "yarın" } } }))!;
+  assert.deepEqual(s.kayitlar.a.hazirlik, [{ ad: "CV", tamam: true }]);
+  assert.equal(s.kayitlar.a.eskiTarih, undefined);
+});
+test("kayıtlı ilanın son tarihi değişince eskisi hatırlanır, geri dönerse uyarı kalkar", () => {
+  depo.guncelle((d) => ({ ...d, kayitlar: { a: k() } }));
+  const gelen = (son: string | null) => { depo.ilanlariTazele([f({ son_basvuru_tarihi: son })]); return depo.al().kayitlar.a.eskiTarih; };
+  assert.equal(gelen("2027-01-15"), "2027-01-10");
+  assert.equal(gelen("2027-01-20"), "2027-01-10");
+  assert.equal(gelen("2027-01-10"), undefined);
+  assert.equal(gelen(null), undefined);
+  assert.equal(gelen("2027-01-12"), undefined); // tarih ilk kez belli oldu
+  const silinen = depo.kayitlariCikar(["a"]);
+  assert.deepEqual(Object.keys(depo.al().kayitlar), []);
+  depo.kayitlariGeriKoy(silinen);
+  assert.deepEqual(Object.keys(depo.al().kayitlar), ["a"]);
+});
+test("haftalık özet pazartesi 10.00'da, yalnızca uyan ilan varsa", () => {
+  const i = (id: string, son: string, x = {}) => f({ id, son_basvuru_tarihi: son, ...x });
+  const h = [i("a", "2026-12-28"), i("b", "2027-01-03"), i("c", "2027-01-04"), i("d", "2026-12-30")];
+  const ozet = (simdi: string, l = h, gizli: string[] = []) => haftalikPlan(l, null, gizli, new Date(simdi)).map((p) => `${p.zaman.toISOString()} ${p.baslik}`);
+  assert.deepEqual(ozet("2026-12-27T12:00:00Z"), ["2026-12-28T07:00:00.000Z Bu hafta 3 başvuru bitiyor", "2027-01-04T07:00:00.000Z Bu hafta 1 başvuru bitiyor"]);
+  assert.deepEqual(ozet("2026-12-28T06:00:00Z", h, ["a"])[0], "2026-12-28T07:00:00.000Z Bu hafta 2 başvuru bitiyor");
+  assert.deepEqual(ozet("2026-12-28T08:00:00Z"), ["2027-01-04T07:00:00.000Z Bu hafta 1 başvuru bitiyor"]);
+  assert.deepEqual(ozet("2026-12-27T12:00:00Z", []), []);
 });

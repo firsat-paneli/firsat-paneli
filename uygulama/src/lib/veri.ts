@@ -51,6 +51,8 @@ export function ilanlariYenile(zorla = false) {
   return suren;
 }
 
+export const eldekiIlanlar = () => veri.ilanlar;
+
 function abone(d: () => void) { dinleyiciler.add(d); return () => { dinleyiciler.delete(d); }; }
 export function useIlanlar(): Veri {
   const v = useSyncExternalStore(abone, () => veri, () => BAS);

@@ -2,6 +2,7 @@
 import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
 import { FirsatKarti } from "@/components/akis/FirsatKarti";
 import { KaydetButonu } from "@/components/KaydetButonu";
@@ -9,11 +10,12 @@ import { YzOzetKutusu } from "@/components/YzRozeti";
 import { SonTarihKutusu } from "@/components/detay/SonTarihKutusu";
 import { UygunlukKutusu } from "@/components/detay/UygunlukKutusu";
 import { DetayEylemleri } from "@/components/detay/DetayEylemleri";
+import { BasvuruHazirligi } from "@/components/detay/BasvuruHazirligi";
 import { Bolum } from "@/components/tasarim/Sayfa";
 import { TurEtiketi } from "@/components/tasarim/tur";
 import { hataBildirAdresi } from "@/lib/bildirim";
 import { benzerIlanlar } from "@/lib/benzer";
-import { useDepo, useHazir } from "@/lib/depo";
+import { depo, useDepo, useHazir } from "@/lib/depo";
 import { geriVarMi, gezildi } from "@/lib/gezinti";
 import { uygunlukOzeti } from "@/lib/uygunluk";
 import { useGorunenIlanlar } from "@/lib/veri";
@@ -43,6 +45,11 @@ export function FirsatDetayi({ firsat: f }: { firsat: Firsat }) {
   const siniflar = f.uygun_siniflar.length ? f.uygun_siniflar.map((n) => `${n}.`).join(", ").replace(/, ([^,]*)$/, " ve $1") + " sınıf" : herkes;
   const dil = !f.dil_sarti_dil ? herkes && "Yok" : `${f.dil_sarti_dil} (seviye: ${f.dil_sarti_seviye ?? "Belirsiz"})`;
   const konum = konumYazisi(f);
+  // Başvuru sitesine giden öğrenci döndüğünde kaydın durumunu tek dokunuşla güncelleyebilsin
+  function basvuruyaGidildi() {
+    if (depo.al().kayitlar[f.id]?.durum !== "kaydedildi") return;
+    toast("Başvurunu tamamladın mı?", { id: "basvurdun-mu", duration: 60_000, action: { label: "Başvurdum", onClick: () => { depo.kayitDegistir(f.id, { durum: "basvurdum" }); toast.success("Başvurdum olarak işaretlendi"); } } });
+  }
   const hataAdresi = hataBildirAdresi(f);
   return (
     <>
@@ -55,7 +62,7 @@ export function FirsatDetayi({ firsat: f }: { firsat: Firsat }) {
         <h1 className="mt-1.5 text-[26px] leading-tight font-bold tracking-tight md:text-[34px]">{f.baslik}</h1>
         {f.kurum && <p className="mt-1 text-[15px] text-[var(--ikincil)]">{f.kurum}</p>}
       </div>
-      {hazir && <><DetayEylemleri firsat={f} /><SonTarihKutusu firsat={f} /><UygunlukKutusu firsat={f} profil={profil} /></>}
+      {hazir && <><DetayEylemleri firsat={f} /><SonTarihKutusu firsat={f} /><UygunlukKutusu firsat={f} profil={profil} /><BasvuruHazirligi firsat={f} /></>}
       <YzOzetKutusu firsat={f} />
       {f.aciklama && (
         <section className="mt-7">
@@ -93,7 +100,7 @@ export function FirsatDetayi({ firsat: f }: { firsat: Firsat }) {
         <div className="mx-auto flex max-w-[760px] gap-3">
           {f.basvuru_linki ? (<>
             <a href={f.detay_linki} target="_blank" rel="noopener noreferrer" className="cam flex h-12 flex-1 items-center justify-center rounded-[14px] font-semibold transition-transform active:scale-[0.98]">Detaylar</a>
-            <a href={f.basvuru_linki} target="_blank" rel="noopener noreferrer" className="btn-vurgu flex h-12 flex-[1.6] items-center justify-center gap-1.5 rounded-[14px] font-semibold">Başvuruya git<ArrowUpRight className="size-4" aria-hidden /></a>
+            <a href={f.basvuru_linki} onClick={basvuruyaGidildi} target="_blank" rel="noopener noreferrer" className="btn-vurgu flex h-12 flex-[1.6] items-center justify-center gap-1.5 rounded-[14px] font-semibold">Başvuruya git<ArrowUpRight className="size-4" aria-hidden /></a>
           </>) : (
             <a href={f.detay_linki} target="_blank" rel="noopener noreferrer" className="btn-vurgu flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[14px] font-semibold">İlan sayfasına git<ArrowUpRight className="size-4" aria-hidden /></a>
           )}

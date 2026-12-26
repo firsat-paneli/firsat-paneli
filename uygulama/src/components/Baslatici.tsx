@@ -18,7 +18,7 @@ export function Baslatici() {
     const sonra = () => { clearTimeout(sayac); sayac = setTimeout(() => void hatirlatmalariEsitle(), 500); };
     const birak = depoAbone(sonra);
     const tiklamaBirak = bildirimTiklamasi(git), geriBirak = geriTusu();
-    const tazele = () => { if (document.visibilityState === "visible") void ilanlariYenile().then(() => tarayicidaHatirlat(git)); };
+    const tazele = () => { if (document.visibilityState === "visible") void ilanlariYenile().then(() => { tarayicidaHatirlat(git); sonra(); }); };
     void depoyuGeriYukle().then(() => { sonra(); tazele(); });
     document.addEventListener("visibilitychange", tazele);
     if (!uygulamaMi() && process.env.NODE_ENV === "production" && "serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js").catch(() => {});

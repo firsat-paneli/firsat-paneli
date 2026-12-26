@@ -2,8 +2,10 @@
 import { App } from "@capacitor/app";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { depo } from "./depo";
+import { haftalikPlan } from "./haftalikPlan";
 import { hatirlatmaPlani } from "./hatirlatmaPlani";
 import { ilanYolu, uygulamaMi } from "./site";
+import { eldekiIlanlar } from "./veri";
 import { bildirimIzniDegisti } from "./useBildirimIzni";
 import { kalanGun } from "./yardimcilar";
 
@@ -29,8 +31,9 @@ async function esitle() {
   const d = depo.al();
   const { notifications } = await LocalNotifications.getPending();
   if (notifications.length) await LocalNotifications.cancel({ notifications: notifications.map(({ id }) => ({ id })) });
-  if (!d.hatirlatma || (await LocalNotifications.checkPermissions()).display !== "granted") return;
-  const plan = hatirlatmaPlani(Object.values(d.kayitlar), new Date());
+  if ((!d.hatirlatma && !d.haftalik) || (await LocalNotifications.checkPermissions()).display !== "granted") return;
+  const simdi = new Date();
+  const plan = [...(d.haftalik ? haftalikPlan(eldekiIlanlar(), d.profil, d.gizli, simdi) : []), ...(d.hatirlatma ? hatirlatmaPlani(Object.values(d.kayitlar), simdi) : [])];
   if (!plan.length) return;
   await LocalNotifications.schedule({
     notifications: plan.map((p) => ({ id: p.id, title: p.baslik, body: p.govde, schedule: { at: p.zaman, allowWhileIdle: true }, isExactNotification: false, extra: { firsatId: p.firsatId } })),
@@ -42,7 +45,7 @@ export function bildirimTiklamasi(git: Git) {
   if (!uygulamaMi()) return () => {};
   const kayit = LocalNotifications.addListener("localNotificationActionPerformed", (o) => {
     const id = o.notification.extra?.firsatId;
-    if (typeof id === "string") git(ilanYolu(id));
+    if (typeof id === "string") git(id ? ilanYolu(id) : "/firsatlar/");
   });
   return () => { void kayit.then((k) => k.remove()); };
 }
