@@ -12,7 +12,7 @@ import { DOGRULAMA, detayAyristir, listeAyristir, sayfaGetir, tarayiciylaGetir }
 import { GENEL_BASLIK, aciklamaMetni, baslikSec, baslikTemizle, birimAdiMi, genelDetay, genelListe, ingilizceyiCevir } from "./genel.mjs";
 import { adresleriEsle, tekrarlariAyikla } from "./tekrar.mjs";
 import { aktifIlanlar, veritabaniTemizle } from "./temizlik.mjs";
-import { OTO_ALAKASIZ, OTO_FIRSAT, anilanOkul, baglantiOrnekleri, birimSiteleri, enstituluBaslik, gecmisDonem, listeSayfasiBul, okulunSehri, otomatikKaynak, sabitSayfaMi, siteninEnstitusu, universiteListesi } from "./otomatik.mjs";
+import { OTO_ALAKASIZ, OTO_FIRSAT, anilanOkul, baglantiOrnekleri, birimSiteleri, digerEnstituler, enstituluBaslik, gecmisDonem, listeSayfasiBul, okulunSehri, otomatikKaynak, sabitSayfaMi, siteninEnstitusu, universiteListesi } from "./otomatik.mjs";
 import { ALAKASIZ_BASLIK, etkinlikGunuGercekMi, ilgiliMi, kuralIleAyristir, tarihleriBul, turkiyeMi, yaklasanDonem, yalnizPersonel } from "./kural.mjs";
 import { belgeGetir, devamdanTarih } from "./belge.mjs";
 import { yzAcik, yzIleAyristir } from "./yz.mjs";
@@ -192,10 +192,12 @@ async function main() {
         // Adresinden anlaşılmıyorsa: duyuru sayfasındaki uzun başlıklı bağlantılar (menü bağlantıları kısadır)
         if (liste.length < 2) liste = topla(kaynak.serbestDesen).filter((o) => o.baslik.length >= 25);
         if (AYRINTI && liste.length < 2) yaz(`  · bağlantı örnekleri: ${baglantiOrnekleri(listeHtml ?? html, listeUrl ?? url).join(" ¦ ") || `yok (${html.length} harf: ${html.replace(/\s+/g, " ").slice(0, 500)})`}`);
-        for (const b of birimSiteleri(html, url, kaynak.alan)) {
+        const birimler = birimSiteleri(html, url, kaynak.alan);
+        for (const b of birimler) { // sıradaki enstitüler döngü sürerken eklenir
           const { adres, ogeler } = await birimListesi(b, kaynak);
           const yeni = ogeler.filter((o) => !liste.some((x) => x.url === o.url));
           liste.push(...yeni.map((o) => ({ ...o, birim: b.tur })));
+          if (b.tur === "enstitu" && adres) birimler.push(...digerEnstituler(html, url, kaynak.alan, adres));
           if (AYRINTI && adres) yaz(`  · ${b.tur}: ${adres} · ${yeni.length} ilan bağlantısı`);
         }
         if (AYRINTI) yaz(`  · liste: ${listeUrl ?? "(bulunamadı, ana sayfa)"} · ${liste.length} ilan bağlantısı`);

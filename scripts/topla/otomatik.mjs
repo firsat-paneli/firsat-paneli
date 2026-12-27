@@ -132,11 +132,8 @@ const BIRIMLER = [
   { tur: "ogrenci", desen: /öğrenci işleri/, alt: ["oidb", "ogrenciisleri"] },
 ];
 
-/**
- * Ana sayfadaki enstitü, Erasmus, kariyer ve öğrenci işleri sitelerinin adresleri; her türden en uygun biri.
- * Döner: [{ tur, adresler }]. Bağlantısı bulunamayan birimde denenecek olası adresler listelenir (tahmin: true).
- */
-export function birimSiteleri(html, tabanUrl, alan) {
+/** Ana sayfadaki birim bağlantılarından her tür için en uygun olanı: Map(tür -> adres). turBul(metin) türü ya da undefined döndürür. */
+function enUygunBaglanti(html, tabanUrl, alan, turBul) {
   const $ = cheerio.load(html);
   const ayni = new RegExp(`^https?:\\/\\/([a-z0-9-]+\\.)*${kacis(alan)}(\\/|$)`, "i");
   const ana = new URL(tabanUrl).hostname.replace(/^www\./, "");
@@ -150,13 +147,22 @@ export function birimSiteleri(html, tabanUrl, alan) {
     if (!ayni.test(u.toString()) || metin.length > 60 || /başvur|sonuç|ilan|\.(pdf|docx?)$|takvim|yönerge|form/.test(`${metin} ${u.pathname}`)) return;
     const altSite = u.hostname.replace(/^www\./, "") !== ana;
     if (!altSite && u.pathname.length < 2) return;
-    const birim = BIRIMLER.find((b) => b.desen.test(metin));
-    if (!birim) return;
+    const tur = turBul(metin);
+    if (!tur) return;
     const puan = (altSite ? 4 : 0) + (u.pathname.length < 5 ? 2 : 0) - metin.length / 60;
-    if (!(bulunan.get(birim.tur)?.puan >= puan)) bulunan.set(birim.tur, { puan, adres: u.toString() });
+    if (!(bulunan.get(tur)?.puan >= puan)) bulunan.set(tur, { puan, adres: u.toString() });
   });
+  return new Map([...bulunan].map(([tur, b]) => [tur, b.adres]));
+}
+
+/**
+ * Ana sayfadaki enstitü, Erasmus, kariyer ve öğrenci işleri sitelerinin adresleri; her türden en uygun biri.
+ * Döner: [{ tur, adresler }]. Bağlantısı bulunamayan birimde denenecek olası adresler listelenir (tahmin: true).
+ */
+export function birimSiteleri(html, tabanUrl, alan) {
+  const bulunan = enUygunBaglanti(html, tabanUrl, alan, (metin) => BIRIMLER.find((b) => b.desen.test(metin))?.tur);
   return BIRIMLER.map((b) => (bulunan.has(b.tur)
-    ? { tur: b.tur, adresler: [bulunan.get(b.tur).adres], tahmin: false }
+    ? { tur: b.tur, adresler: [bulunan.get(b.tur)], tahmin: false }
     : { tur: b.tur, adresler: b.alt.map((x) => `https://${x}.${alan}/`), tahmin: true }));
 }
 
@@ -178,16 +184,30 @@ export function otomatikKaynak(u) {
   };
 }
 
+// [site adı, enstitü, ana sayfada bağlantı yoksa denenecek yaygın alt alan adları]
 const ENSTITULER = [
-  [/^(fbe|fenbil|fen-?bilimleri|fenbilim)/, "Fen Bilimleri Enstitüsü"],
-  [/^(sbe\.|sosyal-?bil)/, "Sosyal Bilimler Enstitüsü"],
-  [/^(sabe\.|sagbe\.|sagbil|saglik-?b)/, "Sağlık Bilimleri Enstitüsü"],
-  [/^(ebe\.|egitim-?bil)/, "Eğitim Bilimleri Enstitüsü"],
+  [/^(fbe|fenbil|fen-?bilimleri|fenbilim)/, "Fen Bilimleri Enstitüsü", ["fbe", "fenbilimleri"]],
+  [/^(sbe\.|sosyal-?bil|sosbil)/, "Sosyal Bilimler Enstitüsü", ["sbe", "sosyalbilimler", "sosbil"]],
+  [/^(sabe\.|sagbe\.|sagbil|saglik-?b)/, "Sağlık Bilimleri Enstitüsü", ["sabe", "sagbe", "saglikbilimleri", "sagbil"]],
+  [/^(ebe\.|egitim-?bil)/, "Eğitim Bilimleri Enstitüsü", ["ebe", "egitimbilimleri", "egitimbil"]],
 ];
 /** Sitesinin adından belli olan enstitü ("fbe.ornek.edu.tr"); belli değilse null. */
 export function siteninEnstitusu(url) {
   let ad; try { ad = new URL(url).hostname.replace(/^www\./, ""); } catch { return null; }
   return ENSTITULER.find(([desen]) => desen.test(ad))?.[1] ?? null;
+}
+
+/**
+ * Lisansüstü işleri tek çatıda olmayan üniversitenin, taranan enstitü dışındaki enstitüleri (birimSiteleri biçiminde).
+ * Taranan site tek bir alanın enstitüsü değilse ("lee.ornek.edu.tr") hepsi oradadır: boş döner.
+ */
+export function digerEnstituler(html, tabanUrl, alan, taranan) {
+  const ilk = siteninEnstitusu(taranan);
+  if (!ilk) return [];
+  const bulunan = enUygunBaglanti(html, tabanUrl, alan, (metin) => ENSTITULER.find(([, ad]) => metin.includes(ad.toLocaleLowerCase("tr").replace("enstitüsü", "enstitü")))?.[1]);
+  return ENSTITULER.filter(([, ad]) => ad !== ilk).map(([, ad, alt]) => (bulunan.has(ad)
+    ? { tur: ad, adresler: [bulunan.get(ad)], tahmin: false }
+    : { tur: ad, adresler: alt.map((x) => `https://${x}.${alan}/`), tahmin: true }));
 }
 
 /**

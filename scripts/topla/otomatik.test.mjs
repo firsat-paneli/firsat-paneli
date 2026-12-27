@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { OTO_ALAKASIZ, anilanOkul, baglantiOrnekleri, birimSiteleri, enstituluBaslik, gecmisDonem, ilanDeseni, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, serbestDesen, universiteListesi } from "./otomatik.mjs";
+import { OTO_ALAKASIZ, anilanOkul, baglantiOrnekleri, birimSiteleri, digerEnstituler, enstituluBaslik, gecmisDonem, ilanDeseni, listeSayfasiBul, otomatikKaynak, sabitSayfaMi, serbestDesen, universiteListesi } from "./otomatik.mjs";
 import { genelListe } from "./genel.mjs";
 
 test("üniversite listesi: tekrar yok, alanlar geçerli", () => {
@@ -87,6 +87,15 @@ test("birim siteleri ana sayfadan bulunur, haber başlığı birim sanılmaz", (
   assert.deepEqual(b.enstitu.adresler, ["https://lee.ege.edu.tr/"]);
   assert.equal(b.kariyer.tahmin, true);
   assert.deepEqual(b.ogrenci.adresler, ["https://oidb.ege.edu.tr/", "https://ogrenciisleri.ege.edu.tr/"]);
+});
+
+test("ayrı enstitüleri olan üniversitede ötekiler de taranır, tek çatıda olanda taranmaz", () => {
+  const html = `<a href="https://sosyal.ege.edu.tr/">Sosyal Bilimler Enstitüsü</a><a href="/duyuru/1">Sağlık Bilimleri Enstitüsü başvuruları</a>`;
+  const b = digerEnstituler(html, "https://www.ege.edu.tr/", "ege.edu.tr", "https://fbe.ege.edu.tr/duyurular");
+  assert.deepEqual(b.map((x) => x.tur), ["Sosyal Bilimler Enstitüsü", "Sağlık Bilimleri Enstitüsü", "Eğitim Bilimleri Enstitüsü"]);
+  assert.deepEqual(b[0], { tur: "Sosyal Bilimler Enstitüsü", adresler: ["https://sosyal.ege.edu.tr/"], tahmin: false });
+  assert.equal(b[1].adresler[0], "https://sabe.ege.edu.tr/");
+  assert.deepEqual(digerEnstituler(html, "https://www.ege.edu.tr/", "ege.edu.tr", "https://lee.ege.edu.tr/"), []);
 });
 
 test("tanıtım ve mevzuat sayfaları ilan sayılmaz, duyurular elenmez", () => {
