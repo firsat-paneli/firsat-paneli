@@ -68,7 +68,7 @@ export function baglantiOrnekleri(html, tabanUrl, adet = 12) {
 
 /** Otomatik kaynaklarda (kimsenin elle ayarlamadığı) yalnızca başlığında açık bir fırsat işareti olan duyurular alınır. */
 export const OTO_FIRSAT = /başvuru|burs|staj|erasmus|mevlana|farabi|hackathon|hackaton|ideathon|datathon|yarışma|kariyer|fuar|kurs|bootcamp|sertifika|tübitak|teknofest|ünides|iş ilanı|uzmanlık programı|zirve|konferans|kongre|seminer|söyleşi|panel|atölye|çağrı|lisansüstü|yüksek lisans|doktora|araştırma görevlisi|öğrenci alım|değişim program|hareketlili|yatay geçiş|kısmi zamanlı|iş ?kur gençlik|gençlik program|teknoloji|girişim/i;
-export const OTO_ALAKASIZ = /sınav (programı|takvimi|salon|yerleri|tarihleri)|final|bütünleme|ara sınav|vize|mazeret|ders (programı|kayıt)|kayıt yenileme|lojman|parola|şifre|çalışma saatleri|müsabaka|maç|anket|af kanunu|tez (teslim|savunma)|yatay geçiş sonuç|kesin kayıt|kayıt hakkı kazanan|danışman(?!lık)|yemekhane|menü|ulaşım|servis|kapanış|tatil|bakım|kesinti|seçim|başarıyla tamamlandı|ziyaret|tebrik|akademik teşvik|(?<!öğrenci ve (?:akademik )?)personel(?! (?:ve )?öğrenci)|öğretim (üyesi|elemanı|görevlisi)|kamu konut|tahsisli konut|azami (öğrenim )?süre|madalya|ödül (al|kazan|tören)|ödülle (dön|ayrıl)|sahiplerini buldu|sonu[çc](u|lar|ları)\b|ön değerlendirme|(gerçekleştirildi|düzenlendi|tamamla(n)?dı|ele alındı|buluştu(rdu)?|imzalandı|anıldı|kutlandı|konuşuldu|tanıtıldı)$/iu;
+export const OTO_ALAKASIZ = /sınav (programı|takvimi|salon|yerleri|tarihleri)|final|bütünleme|ara sınav|vize|mazeret|ders (programı|kayıt)|kayıt yenileme|lojman|parola|şifre|çalışma saatleri|müsabaka|maç|anket|af kanunu|tez (teslim|savunma|izleme)|seminer sunu|yatay geçiş sonuç|kesin kayıt|kayıt hakkı kazanan|danışman(?!lık)|yemekhane|menü|ulaşım|servis|kapanış|tatil|bakım|kesinti|seçim|başarıyla tamamlandı|ziyaret|tebrik|akademik teşvik|(?<!öğrenci ve (?:akademik )?)personel(?! (?:ve )?öğrenci)|öğretim (üyesi|elemanı|görevlisi)|kamu konut|tahsisli konut|azami (öğrenim )?süre|madalya|ödül (al|kazan|tören)|ödülle (dön|ayrıl)|sahiplerini buldu|sonu[çc](u|lar|ları)\b|ön değerlendirme|(gerçekleştirildi|düzenlendi|tamamla(n)?dı|ele alındı|buluştu(rdu)?|imzalandı|anıldı|kutlandı|konuşuldu|tanıtıldı)$/iu;
 
 /**
  * Yayın tarihi olmayan tanıtım/mevzuat sayfaları: ilan değildir, açılıp tarama sınırını doldurmasın.
@@ -184,10 +184,11 @@ export function otomatikKaynak(u) {
   };
 }
 
+// "sbe" burada yok: kimi okulda Sosyal, kiminde Sağlık Bilimleri Enstitüsü demek; hangisi olduğu sayfasından okunur.
 // [site adı, enstitü, ana sayfada bağlantı yoksa denenecek yaygın alt alan adları]
 const ENSTITULER = [
   [/^(fbe|fenbil|fen-?bilimleri|fenbilim)/, "Fen Bilimleri Enstitüsü", ["fbe", "fenbilimleri"]],
-  [/^(sbe\.|sosyal-?bil|sosbil)/, "Sosyal Bilimler Enstitüsü", ["sbe", "sosyalbilimler", "sosbil"]],
+  [/^(sobe\.|sosyal-?b|sosbil)/, "Sosyal Bilimler Enstitüsü", ["sbe", "sosyalbilimler", "sosbil"]],
   [/^(sabe\.|sagbe\.|sagbil|saglik-?b)/, "Sağlık Bilimleri Enstitüsü", ["sabe", "sagbe", "saglikbilimleri", "sagbil"]],
   [/^(ebe\.|egitim-?bil)/, "Eğitim Bilimleri Enstitüsü", ["ebe", "egitimbilimleri", "egitimbil"]],
 ];
@@ -197,12 +198,25 @@ export function siteninEnstitusu(url) {
   return ENSTITULER.find(([desen]) => desen.test(ad))?.[1] ?? null;
 }
 
+const enstituSay = (metin) => ENSTITULER.map(([, ad]) => [ad, metin.split(ad.toLocaleLowerCase("tr").replace("enstitüsü", "enstitü")).length - 1]).filter(([, n]) => n).sort((x, y) => y[1] - x[1]);
+/** Açılan enstitü sitesinin adı: önce sayfa başlığından, sonra sayfada en çok geçen addan, en son adresinden. Tek çatı enstitüde null. */
+export function sayfaninEnstitusu(html, url) {
+  const $ = cheerio.load(html);
+  const baslik = temiz($("title").first().text()).toLocaleLowerCase("tr");
+  if (/lisansüstü eğitim/.test(baslik)) return null;
+  const [ilk] = enstituSay(baslik);
+  if (ilk) return ilk[0];
+  $("script, style").remove();
+  const sayilan = enstituSay(temiz($("body").text()).toLocaleLowerCase("tr"));
+  if (sayilan.length && sayilan[0][1] >= 2 * (sayilan[1]?.[1] ?? 0)) return sayilan[0][0];
+  return siteninEnstitusu(url);
+}
+
 /**
- * Lisansüstü işleri tek çatıda olmayan üniversitenin, taranan enstitü dışındaki enstitüleri (birimSiteleri biçiminde).
- * Taranan site tek bir alanın enstitüsü değilse ("lee.ornek.edu.tr") hepsi oradadır: boş döner.
+ * Lisansüstü işleri tek çatıda olmayan üniversitenin, taranan enstitü (ilk) dışındaki enstitüleri (birimSiteleri biçiminde).
+ * Taranan site tek bir alanın enstitüsü değilse (ilk: null, ör. "lee.ornek.edu.tr") hepsi oradadır: boş döner.
  */
-export function digerEnstituler(html, tabanUrl, alan, taranan) {
-  const ilk = siteninEnstitusu(taranan);
+export function digerEnstituler(html, tabanUrl, alan, ilk) {
   if (!ilk) return [];
   const bulunan = enUygunBaglanti(html, tabanUrl, alan, (metin) => ENSTITULER.find(([, ad]) => metin.includes(ad.toLocaleLowerCase("tr").replace("enstitüsü", "enstitü")))?.[1]);
   return ENSTITULER.filter(([, ad]) => ad !== ilk).map(([, ad, alt]) => (bulunan.has(ad)
@@ -214,8 +228,7 @@ export function digerEnstituler(html, tabanUrl, alan, taranan) {
  * Aynı üniversitenin iki enstitüsü "Lisansüstü Öğrenci Alım İlanı" gibi aynı başlığı kullanıyor.
  * Başlık enstitüyü söylemiyorsa başına eklenir: ilanlar karışmaz, öğrenci hangisi olduğunu görür.
  */
-export function enstituluBaslik(baslik, url) {
-  const enstitu = siteninEnstitusu(url);
+export function enstituluBaslik(baslik, enstitu) {
   if (!enstitu || /enstit/i.test(baslik) || !/lisansüstü|yüksek lisans|doktora|öğrenci alım/.test(baslik.toLocaleLowerCase("tr"))) return baslik;
   return `${enstitu}: ${baslik}`;
 }
