@@ -80,7 +80,8 @@ test("uzun başlıkta ayırt edici son korunur, bitmiş öğretim yılının ila
 
 test("birim sitelerinin haberleri ve iç duyuruları gizlenir, başvuru ilanları kalır", () => {
   const d = (baslik, tur = "duyuru") => kaliteDuzelt({ baslik, kurum: "X", tur, otomatik: true, universite: "tumu" }, "2026-12-25");
-  for (const b of ["ASÜ Kariyer Merkezi, Kariyer Temsilcileriyle Bir Araya Geldi", "Enstitü Lisansüstü Öğrencileri İçin Whatsapp Grubu", "Lisansüstü seminer sunumları hakkında", "İşletme Doktora Programı Yeterlik Sınav Bilgileri", "Lisansüstü Programları Tanıtım Toplantıları Devam Ediyor", "Turna portal başvuru sistemi değişikliği hk."]) assert.equal(d(b, "yukseklisans"), null, b);
+  for (const b of ["Doktora Savunma Sınavı AYŞE ÖRNEK", "Doktora TİK Rapor Sunumu Ayşe Örnek", "Güz Yarıyılı Seminer Sunuş Tarihleri", "ASÜ Kariyer Merkezi, Kariyer Temsilcileriyle Bir Araya Geldi", "Enstitü Lisansüstü Öğrencileri İçin Whatsapp Grubu", "Lisansüstü seminer sunumları hakkında", "İşletme Doktora Programı Yeterlik Sınav Bilgileri", "Lisansüstü Programları Tanıtım Toplantıları Devam Ediyor", "Turna portal başvuru sistemi değişikliği hk."]) assert.equal(d(b, "yukseklisans"), null, b);
+  assert.equal(d("Doktora Savunma Sınavı AYŞE ÖRNEK", "sinav"), null);
   for (const b of ["Tezsiz Yüksek Lisans Programları için Öğrenci Kabulü", "2026/2027 Bahar dönemi lisansüstü eğitim ilan metni", "Avrupa Koleji Yüksek Lisans Burs Programı"]) assert.equal(d(b)?.tur, "yukseklisans", b);
   assert.equal(d("Commencis “Future Commencer Summer Internship Program” İçin Başvurular").tur, "staj");
   assert.equal(d("16 Aralık 2026, Çarşamba 2026-2027 Bahar Dönemi Lisansüstü Programlara Öğrenci Alımı").baslik, "2026-2027 Bahar Dönemi Lisansüstü Programlara Öğrenci Alımı");

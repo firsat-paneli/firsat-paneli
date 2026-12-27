@@ -114,7 +114,7 @@ test("tanıtım ve mevzuat sayfaları ilan sayılmaz, duyurular elenmez", () => 
 
 test("öğrenciyi de kapsayan personel ilanı ve psikolojik danışmanlık programı elenmez", () => {
   for (const b of ["Erasmus KA131 Öğrenci Ve Personel Başvuruları Başlıyor", "Rehberlik ve Psikolojik Danışmanlık Yüksek Lisans Programı"]) assert.ok(!OTO_ALAKASIZ.test(b), b);
-  for (const b of ["Personel Hareketliliği Başvuruları", "Danışman Atamaları"]) assert.ok(OTO_ALAKASIZ.test(b), b);
+  for (const b of ["Doktora Savunma Sınavı AYŞE ÖRNEK", "Doktora Tik Rapor Sunumu Ayşe Örnek", "Doktora/Sanatta Yeterlik Tez İzleme Toplantıları", "Personel Hareketliliği Başvuruları", "Danışman Atamaları"]) assert.ok(OTO_ALAKASIZ.test(b), b);
 });
 
 test("başlığın başındaki üniversite ilanın sahibidir", () => {

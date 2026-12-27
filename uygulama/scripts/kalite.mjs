@@ -9,6 +9,7 @@ const soz = (...desenler) => new RegExp(`(?<![\\p{L}\\d])(?:${desenler.join("|")
 
 // Öğrenciye açık bir fırsat olmayan duyurular: personel işleri, sonuçlar, haberler, idari işlemler
 const GIZLE = [
+  /(?:tez|doktora|lisans) savunma|savunma sınav|tez izleme|tik (?:rapor|sunum|toplant)|seminer sunu/, // enstitülerin iç duyuruları; öğrenci adı da içerebiliyor
   soz("akademik teşvik.*", "yayın teşvik.*", "öğretim üyesi.*", "kurum içi öğretim.*", "sözleşmeli.*", "personel alım.*"),
   soz("sonu[cç](?:u|ları|lar)(?:-?\\d{4})?", "katılımcı listeler?i", "asil ve yedek.*", "değerlendirme tablosu.*", "ön değerlendirme.*"),
   soz("gerçekleştirildi", "düzenlendi", "tamamlandı", "sona erdi", "imzalandı", "sunuldu", "yetişiyor", "ödül aldı", "ödül kazandı", "buluşturdu", "tamamladı", "paylaşıldı", "başarısı", "konuk editör.*", "iş birliği adımları", "program daha eklendi", "madalya", "ödülle döndü", "ödül$", "ödül töreni.*", "ele alındı", "(?:bir|iki|üç|dört|beş) ödül", "önemli artış.*"),
