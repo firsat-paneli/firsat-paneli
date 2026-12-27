@@ -34,7 +34,7 @@ const cek = async (ad) => {
     for (let u = e.parentElement; u; u = u.parentElement) if (["auto", "scroll"].includes(getComputedStyle(u).overflowX) && u !== document.body && u !== document.documentElement) return false;
     const k = e.getBoundingClientRect();
     return k.width > 1 && k.right > innerWidth + 1;
-  }).map((e) => (e.getAttribute("aria-label") ?? e.textContent.slice(0, 40)) + ` (+${Math.round(e.getBoundingClientRect().right - innerWidth)})`);
+  }).map((e) => (e.getAttribute("aria-label") ?? e.textContent.slice(0, 40)) + ` (+${Math.round(e.getBoundingClientRect().right - innerWidth)})`));
   sina(`${ad}: yana taşma yok ${tasan.join(" | ")}`, !tasan.length && await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await s.screenshot({ path: `safari-testi/${ad}.png` });
 };
