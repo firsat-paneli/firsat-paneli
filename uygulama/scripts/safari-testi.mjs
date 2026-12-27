@@ -27,12 +27,14 @@ s.on("pageerror", (e) => hatalar.push(e.message));
 const sina = (ad, dogru) => { if (!dogru) throw new Error(`Olmadı: ${ad}`); console.log(`OK  ${ad}`); };
 const cek = async (ad) => {
   await s.waitForTimeout(800);
+  // Giriş hareketi sürerken sayfa sağa kaymış durur: ölçmeden önce bitmesi beklenir (sonsuz dönen logo hariç)
+  await s.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))));
   // Kaydırılabilen sekme şeritleri dışında hiçbir şey ekranın sağından çıkmamalı
   const tasan = await s.evaluate(() => [...document.querySelectorAll("a, button, input, select, textarea, p, h1, h2")].filter((e) => {
     for (let u = e.parentElement; u; u = u.parentElement) if (["auto", "scroll"].includes(getComputedStyle(u).overflowX) && u !== document.body && u !== document.documentElement) return false;
     const k = e.getBoundingClientRect();
     return k.width > 1 && k.right > innerWidth + 1;
-  }).map((e) => e.getAttribute("aria-label") ?? e.textContent.slice(0, 40)));
+  }).map((e) => (e.getAttribute("aria-label") ?? e.textContent.slice(0, 40)) + ` (+${Math.round(e.getBoundingClientRect().right - innerWidth)})`);
   sina(`${ad}: yana taşma yok ${tasan.join(" | ")}`, !tasan.length && await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await s.screenshot({ path: `safari-testi/${ad}.png` });
 };

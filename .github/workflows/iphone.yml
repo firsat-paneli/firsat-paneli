@@ -47,8 +47,6 @@ jobs:
           xcrun simctl launch "$T" com.firsatradari.app
           sleep 45
           xcrun simctl io "$T" screenshot /tmp/iphone/1-acilis.png
-          xcrun simctl ui "$T" appearance dark; sleep 5
-          xcrun simctl io "$T" screenshot /tmp/iphone/2-koyu.png
           xcrun simctl spawn "$T" launchctl list | grep com.firsatradari.app # çöktüyse listede yoktur
       - uses: actions/upload-artifact@v4
         if: always()
