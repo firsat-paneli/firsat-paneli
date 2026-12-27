@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AltMenu } from "@/components/AltMenu";
 import { Baslatici } from "@/components/Baslatici";
 import { TemaSaglayici } from "@/components/TemaSaglayici";
+import { PAYLASIM_KARTI } from "@/lib/paylasimKarti";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext"] });
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   title: { default: "Fırsat Radarı: burs, staj, Erasmus ve sınavlar tek yerde", template: "%s · Fırsat Radarı" },
   description: "Üniversite öğrencileri için burs, staj, Erasmus, yarışma ve sınav duyuruları. Sana uyanlar öne çıkar, son tarihi kaçırmazsın. Üyelik yok.",
   applicationName: "Fırsat Radarı",
-  openGraph: { siteName: "Fırsat Radarı", locale: "tr_TR", type: "website", images: [{ url: "/paylasim.png", width: 1200, height: 630, alt: "Fırsat Radarı" }] },
+  openGraph: { ...PAYLASIM_KARTI, type: "website" },
   appleWebApp: { capable: true, title: "Fırsat Radarı", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };

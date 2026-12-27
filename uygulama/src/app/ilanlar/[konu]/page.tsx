@@ -5,6 +5,7 @@ import { KonuListesi } from "@/components/konu/KonuListesi";
 import { SayfaBasligi } from "@/components/tasarim/Sayfa";
 import { ilanlariOku } from "@/lib/derleme";
 import { konulariCikar } from "@/lib/konular";
+import { PAYLASIM_KARTI } from "@/lib/paylasimKarti";
 
 export const dynamicParams = false;
 export async function generateStaticParams() { return konulariCikar(await ilanlariOku()).map((k) => ({ konu: k.yol })); }
@@ -15,7 +16,7 @@ const bul = async (p: Props["params"]) => { const { konu } = await p; return kon
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const k = await bul(params);
   if (!k) return { title: "Sayfa bulunamadı" };
-  return { title: k.baslik, description: k.aciklama, alternates: { canonical: `/ilanlar/${k.yol}/` }, openGraph: { title: k.baslik, description: k.aciklama, images: [{ url: "/paylasim.png", width: 1200, height: 630, alt: "Fırsat Radarı" }] } };
+  return { title: k.baslik, description: k.aciklama, alternates: { canonical: `/ilanlar/${k.yol}/` }, openGraph: { ...PAYLASIM_KARTI, title: k.baslik, description: k.aciklama, type: "website" } };
 }
 
 export default async function Sayfa({ params }: Props) {

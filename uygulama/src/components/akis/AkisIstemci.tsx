@@ -161,9 +161,9 @@ export function AkisIstemci({ firsatlar, profil, ilkSiralama, ilkTur }: { firsat
     govde = (
       <>
         <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="text-sm text-[var(--soluk)]" aria-live="polite">
+          <p className="min-w-0 text-sm text-[var(--soluk)]" aria-live="polite">
             {sonuc.length} fırsat{kontrolSayisi > 0 && <> · <span className="text-[var(--turuncu)]">{kontrolSayisi} tanesinde kontrol gerekli</span></>}
-            {sonGuncelleme && <> · <span className="whitespace-nowrap" title="Kaynaklar her gün otomatik taranır">Son güncelleme: {sonGuncelleme}</span></>}
+            {sonGuncelleme && <> · <span className="inline-block" title="Kaynaklar her gün otomatik taranır">Son güncelleme: {sonGuncelleme}</span></>}
           </p>
           <label className="flex shrink-0 items-center gap-1.5 text-sm text-[var(--ikincil)]">
             <span className="hidden sm:inline">Sırala:</span>
