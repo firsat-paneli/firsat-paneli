@@ -105,9 +105,10 @@ export function belgedenTarih(metin, yayin, yayinKesin = true) {
   return { son_basvuru_tarihi: son, basvuru_baslangic_tarihi: bas && bas <= son ? bas : null };
 }
 
-/** Tarihi ilan metninde yazmayan ilan için ekleri ve devam sayfasını sırayla okur; bulamazsa null. */
+/** Tarihi ilan metninde yazmayan ilan için ekleri ve devam sayfasını sırayla okur; bulamazsa null, bir ek o an açılmadıysa { okunamadi: true }. */
 export async function devamdanTarih({ baslik, metin, baglantilar, url, yayin, yayinKesin = true }, sayfaMetni, not) {
   const adaylar = devamAdaylari(baglantilar, url, metin);
+  let okunamadi = false;
   for (const aday of adaylar) {
     try {
       let icerik, tarih;
@@ -133,7 +134,7 @@ export async function devamdanTarih({ baslik, metin, baglantilar, url, yayin, ya
           .map((t) => icerik.slice(Math.max(0, t.konum - 130), t.konum + 90).replace(/\s+/g, " ").trim()).join(" // ");
         return { ...tarih, kaynak: aday.url, cumle };
       }
-    } catch { /* okunamayan ek: ilan tarihsiz kalır */ }
+    } catch { okunamadi = true; }
   }
-  return null;
+  return okunamadi ? { okunamadi: true } : null;
 }

@@ -1,0 +1,61 @@
+name: iPhone derlemesi
+
+# iPhone uygulamasını GitHub'ın Mac bilgisayarında imzasız derler ve sanal iPhone'da açar.
+# Örnek ilanlarla çalışır; Apple hesabına ya da gizli anahtara ihtiyaç duymaz.
+on:
+  push:
+    paths: ["uygulama/ios/**", "uygulama/package-lock.json", "uygulama/capacitor.config.ts", ".github/workflows/iphone.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  derle:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: uygulama
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: uygulama/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run veri -- --dosya scripts/ornek/ilanlar.json --kaydir 2026-12-27
+      - run: npm run build
+      - run: npm run ios
+      - name: İmzasız derleme
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO -quiet build
+          ls /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
+      - name: Sanal iPhone'da aç
+        run: |
+          mkdir -p /tmp/iphone
+          T=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([c['udid'] for r in sorted(d) if 'iOS' in r for c in d[r] if c['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$T" && xcrun simctl bootstatus "$T" -b >/dev/null
+          xcrun simctl install "$T" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$T" com.firsatradari.app
+          sleep 45
+          xcrun simctl io "$T" screenshot /tmp/iphone/1-acilis.png
+          xcrun simctl ui "$T" appearance dark; sleep 5
+          xcrun simctl io "$T" screenshot /tmp/iphone/2-koyu.png
+          xcrun simctl spawn "$T" launchctl list | grep com.firsatradari.app # çöktüyse listede yoktur
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-goruntuleri
+          path: /tmp/iphone
+          retention-days: 30
+      - name: Küçük görüntüleri kayda yaz
+        if: always()
+        run: for f in /tmp/iphone/*.png; do sips -Z 900 -s format jpeg -s formatOptions 60 "$f" --out /tmp/k.jpg >/dev/null; echo "RESIM $(basename "$f") $(base64 -i /tmp/k.jpg | tr -d '\n')"; done

@@ -26,7 +26,8 @@ async function indir(adres: string, sakla = false) {
   if (!y.ok) throw new Error(`HTTP ${y.status}`);
   const kopya = sakla ? y.clone() : null;
   const oldu = isle(await y.json());
-  if (oldu && kopya && "caches" in window) await (await caches.open("veri")).put(YOL, kopya);
+  // Anahtar https adresidir: iPhone uygulaması kendi "capacitor://" adresiyle önbelleğe yazamaz
+  if (oldu && kopya && "caches" in window) try { await (await caches.open("veri")).put(adres, kopya); } catch { /* yer yok */ }
   return oldu;
 }
 
@@ -34,7 +35,7 @@ async function yukle() {
   let oldu = false;
   if (uygulamaMi()) {
     // Önce son indirilen, yoksa uygulamayla gelen liste; ardından internetten güncel hâli
-    try { const c = await caches.match(YOL); if (c) oldu = isle(await c.json()); } catch { /* önbellek yok */ }
+    if (SITE) try { const c = await caches.match(SITE + YOL); if (c) oldu = isle(await c.json()); } catch { /* önbellek yok */ }
     try { oldu = (await indir(YOL)) || oldu; } catch { /* paketli liste yok */ }
     if (SITE) try { oldu = (await indir(SITE + YOL, true)) || oldu; } catch { /* çevrimdışı */ }
   } else {

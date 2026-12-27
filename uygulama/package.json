@@ -10,13 +10,15 @@
     "test": "tsx --test \"src/**/*.test.ts\" \"scripts/*.test.mjs\"",
     "lint": "eslint",
     "tip": "tsc --noEmit",
-    "android": "cap sync android"
+    "android": "cap sync android",
+    "ios": "cap sync ios"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
     "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.1",
     "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
     "@capacitor/local-notifications": "^9.0.1",
     "@capacitor/preferences": "^9.0.3",
     "@capacitor/share": "^9.0.3",

@@ -39,3 +39,10 @@ test("kaydet: tekrarlanan ilanlar tek yazılır, elle eklenenlere dokunulmaz, ok
   assert.equal(sonuc.atlanan, 1);
   assert.ok(!sb.kayit.yazilan.some((s) => s.kaynak_url === "https://x.edu.tr/3"));
 });
+
+test("ek açılmadıysa önceki son tarih korunur, ek okunup tarih çıkmadıysa korunmaz", async () => {
+  const mevcut = [1, 2].map((i) => ({ kaynak_url: `https://x.edu.tr/${i}`, otomatik: true, son_basvuru_tarihi: "2027-01-10", basvuru_baslangic_tarihi: "2027-01-01" }));
+  const sb = sahteIstemci(mevcut);
+  await kaydet(sb, [{ kaynak_url: "https://x.edu.tr/1", son_basvuru_tarihi: null, _ekOkunamadi: true }, { kaynak_url: "https://x.edu.tr/2", son_basvuru_tarihi: null }], () => {});
+  assert.deepEqual(sb.kayit.yazilan, [{ kaynak_url: "https://x.edu.tr/1", son_basvuru_tarihi: "2027-01-10", basvuru_baslangic_tarihi: "2027-01-01" }, { kaynak_url: "https://x.edu.tr/2", son_basvuru_tarihi: null }]);
+});

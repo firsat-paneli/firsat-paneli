@@ -212,6 +212,8 @@ body::before {
 @media (hover: hover) {
   .kart-yatay:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04), 0 14px 30px -16px rgba(47, 91, 234, 0.28); border-color: rgba(47, 91, 234, 0.18); }
 }
+/* iPhone, 16 pikselden küçük yazılı alana dokununca sayfayı büyütüyor */
+@supports (-webkit-touch-callout: none) { input, select, textarea { font-size: 16px !important; } }
 @media (min-width: 768px) { .kart-yatay { padding: 16px 20px; gap: 16px; } }
 
 /* geçişler */

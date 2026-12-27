@@ -16,7 +16,7 @@ Node 24 gerekir (Capacitor aracı daha eskisinde çalışmaz).
 
 ```bash
 npm ci
-npm run veri -- --dosya scripts/ornek/ilanlar.json   # örnek ilanlarla
+npm run veri -- --dosya scripts/ornek/ilanlar.json --kaydir 2026-12-27   # örnek ilanlarla
 npm run dev          # geliştirme
 npm test             # testler
 npm run build        # out/ klasörüne site

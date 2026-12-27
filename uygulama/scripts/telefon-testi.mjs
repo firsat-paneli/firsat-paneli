@@ -77,13 +77,20 @@ try {
   if (!onde()) throw new Error("Geri tuşu uygulamadan çıkardı");
   oldu("geri tuşu listeye döndü");
 
+  await sayfa.click("a[href='/profil/']:visible");
+  const ozet = sayfa.getByRole("switch", { name: "Haftalık özet" });
+  await ozet.click();
+  await olana("haftalık özetin açılması", async () => (await ozet.getAttribute("aria-checked")) === "true");
+  oldu("haftalık özet açıldı");
+  await cek("4-haftalik");
+
   kabuk(`am force-stop ${PAKET}`);
   ac();
   sayfa = await sayfaAl();
   await sayfa.click("a[href='/kaydettiklerim/']:visible");
   await sayfa.waitForSelector("text=TEKNOFEST Mavi Vatan");
   oldu("kayıt, uygulama kapanınca kaybolmadı");
-  await cek("4-kayitlar");
+  await cek("5-kayitlar");
   await bekle(3000); // hatırlatmalar yeniden kurulsun
 
   kabuk("input keyevent KEYCODE_BACK"); await bekle(1500);
@@ -93,11 +100,18 @@ try {
 
   adb("root"); adb("wait-for-device"); await bekle(3000);
   kabuk("settings put global auto_time 0");
-  kabuk("date -u 010312002027.00"); // 3 Ocak 2027 15.00 İstanbul: son tarihe 7 gün kala, 10.00 geçti
-  await olana("bildirim gelmesi", () => kabuk("dumpsys notification --noredact").includes("Son 7 gün: TEKNOFEST"), 90_000);
+  // Saat, bildirimin geleceği günün 15.00'ine (İstanbul) alınır: 10.00 geçmiş olur
+  const bugun = Date.parse(new Date().toISOString().slice(0, 10)), GUN = 86_400_000;
+  const saatiAl = (gun) => { const t = new Date(gun).toISOString(); kabuk(`date -u ${t.slice(5, 7)}${t.slice(8, 10)}1200${t.slice(0, 4)}.00`); };
+  const geldi = (metin) => olana(`"${metin}" bildirimi`, () => new RegExp(metin).test(kabuk("dumpsys notification --noredact")), 90_000);
+  saatiAl(bugun + (((8 - new Date(bugun).getUTCDay()) % 7) || 7) * GUN); // sıradaki pazartesi
+  await geldi("Bu hafta \\d+ başvuru bitiyor");
+  oldu("pazartesi haftalık özet bildirimi geldi");
+  saatiAl(bugun + 7 * GUN); // örnek listede TEKNOFEST'in son günü testten 14 gün sonradır
+  await geldi("Son 7 gün: TEKNOFEST");
   oldu("uygulama kapalıyken hatırlatma bildirimi geldi");
   kabuk("cmd statusbar expand-notifications"); await bekle(5000); // sanal telefon paneli geç çiziyor
-  await cek("5-bildirim");
+  await cek("6-bildirim");
 } catch (e) {
   await cek("hata").catch(() => {});
   console.log(adb("logcat", "-d", "-t", "400").split("\n").filter((s) => /Capacitor|firsatradari|AndroidRuntime/i.test(s)).slice(-60).join("\n"));

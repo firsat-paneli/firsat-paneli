@@ -32,9 +32,20 @@ jobs:
       - run: npm test
       - run: npm run lint
       - name: Örnek ilanlar
-        run: npm run veri -- --dosya scripts/ornek/ilanlar.json
+        run: npm run veri -- --dosya scripts/ornek/ilanlar.json --kaydir 2026-12-27
       - name: Site derlemesi (tür denetimi dahil)
         run: npm run build
+      - name: Siteyi iPhone ekranında Safari motoruyla dene
+        run: |
+          mkdir -p /tmp/safari && cp scripts/safari-testi.mjs /tmp/safari/ && cd /tmp/safari
+          npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1 && npx playwright install --with-deps webkit >/dev/null
+          node safari-testi.mjs $GITHUB_WORKSPACE/uygulama/out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: safari-testi-goruntuleri
+          path: /tmp/safari/safari-testi
+          retention-days: 30
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

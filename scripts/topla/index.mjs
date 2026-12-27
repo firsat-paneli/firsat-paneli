@@ -289,7 +289,9 @@ async function main() {
           if (/^\s*%PDF/.test(icerik)) return { metin: await belgeGetir({ url: adres, tur: "pdf" }) }; // uzantısı olmayan belge bağlantısı
           return genelDetay(icerik, adres, baslik);
         }, AYRINTI ? (m) => yaz(`    ~ ${m}`) : undefined);
-        if (ek) {
+        // Ek bu sefer açılmadıysa veritabanındaki önceki tarih silinmez (kaydet.mjs)
+        if (ek?.okunamadi) satir._ekOkunamadi = true;
+        if (ek?.son_basvuru_tarihi) {
           satir.son_basvuru_tarihi = ek.son_basvuru_tarihi;
           satir.basvuru_baslangic_tarihi = ek.basvuru_baslangic_tarihi ?? satir.basvuru_baslangic_tarihi;
           if (satir.basvuru_baslangic_tarihi > satir.son_basvuru_tarihi) satir.basvuru_baslangic_tarihi = null;
